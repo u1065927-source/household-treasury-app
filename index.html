@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nordic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#121924" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Household Treasury · Private Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       4 DISTINCT THEMES WITH TEXTURED CANVAS & FLOATING ELEVATION
+       ============================================================ */
+    :root,
+    html[data-theme="nordic"] {
+      --bg-canvas: #101722;
+      --bg-surface: #1b2638;
+      --bg-sub: #141d2c;
+      --bg-pill: #0d131d;
+      --bg-modal: #1b2638;
+      --bg-input: #0d131d;
+      --border-hairline: rgba(226, 238, 250, 0.15);
+      --border-subtle: rgba(226, 238, 250, 0.08);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #f43f5e;
+      --accent-text: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-border: rgba(56, 189, 248, 0.36);
+      --cyan: #10b981;
+      --cyan-soft: rgba(16, 185, 129, 0.16);
+      --cyan-text: #6ee7b7;
+      --cyan-border: rgba(16, 185, 129, 0.36);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --amber-text: #fcd34d;
+      --amber-border: rgba(245, 158, 11, 0.36);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --rose-text: #fda4af;
+      --rose-border: rgba(251, 113, 133, 0.36);
+      --split-ceiling: #38bdf8;
+      --split-bills: #10b981;
+      --split-holds: #f59e0b;
+      --split-fuel: #fb7185;
+      --hero-bg: linear-gradient(145deg, rgba(56, 189, 248, 0.22) 0%, #1b2638 54%, rgba(16, 185, 129, 0.13) 100%);
+      --hero-border: rgba(56, 189, 248, 0.38);
+      --hero-num-grad: linear-gradient(180deg, #ffffff 15%, #cbd5e1 100%);
+      --card-shadow: 0 24px 50px -12px rgba(2, 6, 14, 0.72), 0 10px 20px -6px rgba(2, 6, 14, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+      --card-shadow-hover: 0 32px 62px -14px rgba(2, 6, 14, 0.82), 0 14px 28px -8px rgba(2, 6, 14, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      --sub-shadow: 0 10px 20px -6px rgba(2, 6, 14, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --ring-track: rgba(226, 238, 250, 0.12);
+      --ambient-1: rgba(56, 189, 248, 0.18);
+      --ambient-2: rgba(251, 113, 133, 0.12);
+      --ambient-3: rgba(10, 17, 30, 0.75);
+      /* Subtle dot-matrix texture for Nordic Frost */
+      --texture-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='2' cy='2' r='1.05' fill='%2394a3b8' fill-opacity='0.18'/%3E%3C/svg%3E");
+      --texture-size: 20px 20px;
+      --texture-opacity: 0.9;
+      --btn-grad: linear-gradient(135deg, #38bdf8, #2dd4bf);
+      --btn-text: #041521;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+    }
+
+    html[data-theme="daylight"] {
+      --bg-canvas: #e5ebf2;
+      --bg-surface: #ffffff;
+      --bg-sub: #f8fafc;
+      --bg-pill: #dce3ec;
+      --bg-modal: #ffffff;
+      --bg-input: #f8fafc;
+      --border-hairline: rgba(15, 23, 42, 0.12);
+      --border-subtle: rgba(15, 23, 42, 0.07);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-2: #e11d48;
+      --accent-text: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.11);
+      --accent-border: rgba(37, 99, 235, 0.28);
+      --cyan: #059669;
+      --cyan-soft: rgba(5, 150, 105, 0.12);
+      --cyan-text: #047857;
+      --cyan-border: rgba(5, 150, 105, 0.30);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --amber-text: #b45309;
+      --amber-border: rgba(217, 119, 6, 0.30);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.11);
+      --rose-text: #be123c;
+      --rose-border: rgba(225, 29, 72, 0.28);
+      --split-ceiling: #2563eb;
+      --split-bills: #059669;
+      --split-holds: #d97706;
+      --split-fuel: #e11d48;
+      --hero-bg: linear-gradient(145deg, rgba(37, 99, 235, 0.11) 0%, #ffffff 55%, rgba(5, 150, 105, 0.08) 100%);
+      --hero-border: rgba(37, 99, 235, 0.26);
+      --hero-num-grad: linear-gradient(180deg, #0f172a 15%, #334155 100%);
+      --card-shadow: 0 24px 48px -14px rgba(15, 23, 42, 0.20), 0 8px 16px -6px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --card-shadow-hover: 0 32px 60px -16px rgba(15, 23, 42, 0.26), 0 12px 24px -8px rgba(15, 23, 42, 0.13), inset 0 1px 0 rgba(255, 255, 255, 1);
+      --sub-shadow: 0 8px 16px -6px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --ring-track: rgba(15, 23, 42, 0.10);
+      --ambient-1: rgba(37, 99, 235, 0.09);
+      --ambient-2: rgba(5, 150, 105, 0.07);
+      --ambient-3: rgba(203, 213, 225, 0.55);
+      /* Fine architectural ledger grid for Daylight */
+      --texture-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M24 0H0V24' fill='none' stroke='%230f172a' stroke-opacity='0.075' stroke-width='1'/%3E%3C/svg%3E");
+      --texture-size: 24px 24px;
+      --texture-opacity: 0.95;
+      --btn-grad: linear-gradient(135deg, #059669, #0284c7);
+      --btn-text: #ffffff;
+    }
+
+    html[data-theme="copper"] {
+      --bg-canvas: #120e0c;
+      --bg-surface: #211c19;
+      --bg-sub: #191513;
+      --bg-pill: #100d0b;
+      --bg-modal: #211c19;
+      --bg-input: #100d0b;
+      --border-hairline: rgba(250, 244, 236, 0.14);
+      --border-subtle: rgba(250, 244, 236, 0.07);
+      --text-primary: #fbf7f1;
+      --text-secondary: #d8cdc0;
+      --text-muted: #a69a8c;
+      --accent: #e07a3d;
+      --accent-2: #38bdf8;
+      --accent-text: #f6ad7b;
+      --accent-soft: rgba(224, 122, 61, 0.17);
+      --accent-border: rgba(224, 122, 61, 0.38);
+      --cyan: #10b981;
+      --cyan-soft: rgba(16, 185, 129, 0.16);
+      --cyan-text: #6ee7b7;
+      --cyan-border: rgba(16, 185, 129, 0.34);
+      --amber: #eab308;
+      --amber-soft: rgba(234, 179, 8, 0.16);
+      --amber-text: #fde047;
+      --amber-border: rgba(234, 179, 8, 0.34);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --rose-text: #fda4af;
+      --rose-border: rgba(251, 113, 133, 0.34);
+      --split-ceiling: #38bdf8;
+      --split-bills: #10b981;
+      --split-holds: #eab308;
+      --split-fuel: #f97316;
+      --hero-bg: linear-gradient(145deg, rgba(224, 122, 61, 0.21) 0%, #211c19 52%, rgba(234, 179, 8, 0.12) 100%);
+      --hero-border: rgba(224, 122, 61, 0.36);
+      --hero-num-grad: linear-gradient(180deg, #fffcf7 15%, #e5d8c8 100%);
+      --card-shadow: 0 24px 50px -12px rgba(4, 2, 1, 0.76), 0 10px 20px -6px rgba(4, 2, 1, 0.52), inset 0 1px 0 rgba(255, 240, 224, 0.13);
+      --card-shadow-hover: 0 32px 62px -14px rgba(4, 2, 1, 0.85), 0 14px 28px -8px rgba(4, 2, 1, 0.60), inset 0 1px 0 rgba(255, 240, 224, 0.18);
+      --sub-shadow: 0 10px 20px -6px rgba(4, 2, 1, 0.48), inset 0 1px 0 rgba(255, 240, 224, 0.08);
+      --ring-track: rgba(250, 244, 236, 0.12);
+      --ambient-1: rgba(224, 122, 61, 0.19);
+      --ambient-2: rgba(234, 179, 8, 0.11);
+      --ambient-3: rgba(18, 14, 12, 0.75);
+      /* Warm micro-noise grain for Copper */
+      --texture-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='%23f6ad7b' fill-opacity='0.12'%3E%3Ccircle cx='3' cy='5' r='0.9'/%3E%3Ccircle cx='16' cy='11' r='1.1'/%3E%3Ccircle cx='24' cy='22' r='0.8'/%3E%3Ccircle cx='9' cy='23' r='1'/%3E%3C/g%3E%3C/svg%3E");
+      --texture-size: 28px 28px;
+      --texture-opacity: 0.9;
+      --btn-grad: linear-gradient(135deg, #e07a3d, #eab308);
+      --btn-text: #1a1008;
+    }
+
+    html[data-theme="plum"] {
+      --bg-canvas: #120d1a;
+      --bg-surface: #22192f;
+      --bg-sub: #191224;
+      --bg-pill: #0f0b16;
+      --bg-modal: #22192f;
+      --bg-input: #0f0b16;
+      --border-hairline: rgba(237, 228, 250, 0.15);
+      --border-subtle: rgba(237, 228, 250, 0.08);
+      --text-primary: #f8f5fc;
+      --text-secondary: #d4c6e8;
+      --text-muted: #9d8cb8;
+      --accent: #c084fc;
+      --accent-2: #fb923c;
+      --accent-text: #dfb8ff;
+      --accent-soft: rgba(192, 132, 252, 0.18);
+      --accent-border: rgba(192, 132, 252, 0.38);
+      --cyan: #2dd4bf;
+      --cyan-soft: rgba(45, 212, 191, 0.16);
+      --cyan-text: #5eead4;
+      --cyan-border: rgba(45, 212, 191, 0.34);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --amber-text: #fde68a;
+      --amber-border: rgba(251, 191, 36, 0.35);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --rose-text: #fda4af;
+      --rose-border: rgba(251, 113, 133, 0.35);
+      --split-ceiling: #c084fc;
+      --split-bills: #2dd4bf;
+      --split-holds: #fbbf24;
+      --split-fuel: #fb7185;
+      --hero-bg: linear-gradient(145deg, rgba(192, 132, 252, 0.22) 0%, #22192f 52%, rgba(244, 114, 182, 0.15) 100%);
+      --hero-border: rgba(192, 132, 252, 0.38);
+      --hero-num-grad: linear-gradient(180deg, #ffffff 15%, #ead6ff 100%);
+      --card-shadow: 0 24px 50px -12px rgba(4, 2, 10, 0.76), 0 10px 20px -6px rgba(4, 2, 10, 0.52), inset 0 1px 0 rgba(240, 224, 255, 0.13);
+      --card-shadow-hover: 0 32px 62px -14px rgba(4, 2, 10, 0.85), 0 14px 28px -8px rgba(4, 2, 10, 0.60), inset 0 1px 0 rgba(240, 224, 255, 0.18);
+      --sub-shadow: 0 10px 20px -6px rgba(4, 2, 10, 0.48), inset 0 1px 0 rgba(240, 224, 255, 0.08);
+      --ring-track: rgba(237, 228, 250, 0.12);
+      --ambient-1: rgba(192, 132, 252, 0.19);
+      --ambient-2: rgba(244, 114, 182, 0.13);
+      --ambient-3: rgba(18, 13, 26, 0.75);
+      /* Diagonal silk weave for Velvet Plum */
+      --texture-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M0 16L16 0M-4 4L4 -4M12 20L20 12' stroke='%23c084fc' stroke-opacity='0.11' stroke-width='1'/%3E%3C/svg%3E");
+      --texture-size: 16px 16px;
+      --texture-opacity: 0.92;
+      --btn-grad: linear-gradient(135deg, #c084fc, #f472b6);
+      --btn-text: #180826;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.2s ease;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums lining-nums; }
+
+    /* Fixed textured backdrop that panels scroll over */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(640px circle at 15% -5%, var(--ambient-1), transparent 60%),
+        radial-gradient(560px circle at 92% 8%, var(--ambient-2), transparent 58%),
+        radial-gradient(720px circle at 50% 100%, var(--ambient-3), transparent 70%);
+    }
+
+    .ambient-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--texture-pattern);
+      background-size: var(--texture-size);
+      opacity: var(--texture-opacity);
+      -webkit-mask-image: radial-gradient(ellipse 95% 90% at 50% 45%, #000 55%, transparent 100%);
+      mask-image: radial-gradient(ellipse 95% 90% at 50% 45%, #000 55%, transparent 100%);
+      transition: background-image 0.25s ease, opacity 0.25s ease;
+    }
+
+    .app-shell {
+      position: relative; overflow-x: clip; z-index: 1; max-width: 480px; margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(44px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      display: flex; flex-direction: column; gap: 15px;
+    }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px 2px; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 11px; background: var(--accent-soft);
+      border: 1px solid var(--accent-border); display: grid; place-items: center;
+      font-size: 16px; font-weight: 800; color: var(--accent-text); flex-shrink: 0;
+      box-shadow: var(--sub-shadow);
+    }
+    .brand-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .concierge-chip { font-size: 9px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--btn-grad); color: var(--btn-text); }
+    .ver-pill { font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--bg-pill); border: 1px solid var(--border-hairline); color: var(--text-secondary); }
+    .brand-sub { font-size: 11px; color: var(--text-secondary); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .refresh-btn {
+      display: inline-flex; align-items: center; gap: 5px; background: var(--bg-surface);
+      border: 1px solid var(--border-hairline); color: var(--text-primary); font-size: 11.5px;
+      font-weight: 700; padding: 7px 10px; border-radius: 999px; cursor: pointer;
+      box-shadow: var(--sub-shadow);
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .refresh-btn:hover { transform: translateY(-1px); box-shadow: var(--card-shadow-hover); }
+    .refresh-btn:active { transform: scale(0.95); }
+    .refresh-btn.spinning svg { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .glass-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 42%), var(--bg-surface);
+      border: 1px solid var(--border-hairline); border-radius: var(--radius-xl);
+      padding: 15px; box-shadow: var(--card-shadow); min-width: 0;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .glass-card:hover { transform: translateY(-2px); box-shadow: var(--card-shadow-hover); }
+    html[data-theme="daylight"] .glass-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 48%), var(--bg-surface);
+    }
+    .hero-card {
+      background: var(--hero-bg); border: 1px solid var(--hero-border);
+      box-shadow: 0 28px 60px -14px rgba(2, 6, 14, 0.78), 0 12px 26px -8px rgba(2, 6, 14, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    html[data-theme="daylight"] .hero-card {
+      box-shadow: 0 28px 56px -16px rgba(37, 99, 235, 0.22), 0 12px 22px -6px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .hero-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-secondary); }
+
+    .health-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
+    .health-pill.healthy { background: var(--cyan-soft); color: var(--cyan-text); border: 1px solid var(--cyan-border); }
+    .health-pill.tight { background: var(--amber-soft); color: var(--amber-text); border: 1px solid var(--amber-border); }
+    .health-pill.alert { background: var(--rose-soft); color: var(--rose-text); border: 1px solid var(--rose-border); }
+
+    .hero-amount {
+      font-size: 42px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05;
+      background: var(--hero-num-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin: 2px 0 6px;
+    }
+    .hero-amount.negative { background: linear-gradient(180deg, #fda4af 10%, #e11d48 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .hero-caption { font-size: 12px; color: var(--text-secondary); line-height: 1.4; display: flex; align-items: center; gap: 6px; }
+    .live-pulse-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--split-bills); box-shadow: 0 0 8px var(--split-bills); flex-shrink: 0; }
+
+    .runway-wrap { margin-top: 11px; }
+    .runway-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    .runway-bar { width: 100%; height: 6px; background: var(--ring-track); border-radius: 999px; overflow: hidden; }
+    .runway-fill { height: 100%; border-radius: 999px; background: var(--btn-grad); transition: width 0.35s ease; }
+
+    .visual-chart-box {
+      margin-top: 12px; padding: 11px 12px; border-radius: var(--radius-lg);
+      background: var(--bg-sub); border: 1px solid var(--border-hairline); box-shadow: var(--sub-shadow);
+    }
+    .visual-chart-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+    .visual-chart-title { font-size: 10.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-secondary); }
+    .visual-chart-note { font-size: 10.5px; color: var(--text-muted); }
+
+    .stacked-bar {
+      width: 100%; height: 12px; border-radius: 999px; background: var(--ring-track);
+      overflow: hidden; display: flex; gap: 2px; padding: 1px;
+    }
+    .stack-seg { height: 100%; border-radius: 4px; transition: width 0.35s ease; min-width: 0; }
+    .stack-seg.seg-ceiling { background: var(--split-ceiling); }
+    .stack-seg.seg-bills   { background: var(--split-bills); }
+    .stack-seg.seg-holds   { background: var(--split-holds); }
+    .stack-seg.seg-fuel    { background: var(--split-fuel); }
+
+    .legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; margin-top: 9px; font-size: 11px; color: var(--text-secondary); }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+    .legend-left { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .legend-swatch { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+
+    .vault-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .vault-kpi-cell { background: var(--bg-sub); border: 1px solid var(--border-hairline); border-radius: 14px; padding: 9px 10px; min-width: 0; box-shadow: var(--sub-shadow); }
+    .vault-kpi-label { font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+    .vault-kpi-val { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vault-kpi-sub { font-size: 10px; color: var(--text-secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .fuel-inline-panel { margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-sub); border: 1px solid var(--border-hairline); box-shadow: var(--sub-shadow); }
+    .fuel-inline-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-secondary); }
+    .fuel-pot-bar { width: 100%; height: 6px; background: var(--ring-track); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .fuel-pot-fill { height: 100%; border-radius: 999px; background: var(--split-fuel); transition: width 0.25s ease; }
+    .fuel-adj-btn { background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--amber-text); font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
+
+    .holds-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .hold-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: var(--cyan-soft); border: 1px solid var(--cyan-border); color: var(--cyan-text); }
+    .hold-chip.fuel { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose-text); }
+    .hold-chip.pot { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
+
+    .quick-dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .dock-btn {
+      background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: 15px;
+      padding: 10px 6px; color: var(--text-primary); font-family: inherit; font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      cursor: pointer; box-shadow: var(--card-shadow);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .dock-btn:hover { transform: translateY(-2px); box-shadow: var(--card-shadow-hover); }
+    .dock-btn:active { transform: translateY(0) scale(0.96); }
+    .dock-btn.accent-dock { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
+    .dock-icon { font-size: 14px; line-height: 1; }
+
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+    .sec-title { font-size: 12px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-secondary); }
+
+    .acct-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; width: 100%; }
+    .acct-box { background: var(--bg-sub); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); padding: 12px; min-width: 0; overflow: hidden; box-shadow: var(--sub-shadow); }
+    .acct-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 4px; }
+    .acct-name { font-size: 12.5px; font-weight: 700; }
+    .acct-tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .acct-tag.ok { background: var(--cyan-soft); color: var(--cyan-text); }
+    .acct-tag.short { background: var(--rose-soft); color: var(--rose-text); }
+    .acct-cash { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .acct-line { font-size: 11px; color: var(--text-secondary); margin-top: 5px; line-height: 1.38; }
+
+    .split-ratio-bar { width: 100%; height: 7px; border-radius: 999px; background: var(--ring-track); overflow: hidden; display: flex; margin-top: 10px; gap: 2px; }
+    .split-bar-b { height: 100%; background: var(--accent); transition: width 0.3s ease; }
+    .split-bar-h { height: 100%; background: var(--cyan); transition: width 0.3s ease; }
+
+    .seg-pills { display: inline-flex; background: var(--bg-pill); border: 1px solid var(--border-hairline); border-radius: 999px; padding: 3px; gap: 2px; flex-shrink: 0; }
+    .seg-pills.full { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; margin-bottom: 10px; }
+    .seg-btn { border: none; background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+    .seg-btn.active { background: var(--accent-soft); color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--accent-border); }
+
+    .pot-bars-chart { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; padding: 11px 12px; border-radius: var(--radius-lg); background: var(--bg-sub); border: 1px solid var(--border-hairline); box-shadow: var(--sub-shadow); }
+    .pot-hbar-row { display: flex; flex-direction: column; gap: 4px; }
+    .pot-hbar-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-secondary); gap: 8px; }
+    .pot-hbar-track { width: 100%; height: 6px; border-radius: 999px; background: var(--ring-track); overflow: hidden; }
+    .pot-hbar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Hide duplicate horizontal bars */
+    #potBarsChart { display: none; }
+
+    .pots-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+    .pot-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 13px;
+      border-radius: 20px;
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 55%),
+        var(--bg-sub);
+      border: 1px solid var(--border-hairline);
+      box-shadow:
+        0 10px 22px -8px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      min-width: 0;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    html[data-theme="daylight"] .pot-tile {
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.85) 100%),
+        var(--bg-sub);
+      box-shadow:
+        0 8px 18px -6px rgba(15, 23, 42, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    .pot-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--pot-color, var(--accent-border));
+      box-shadow:
+        0 14px 26px -10px rgba(0, 0, 0, 0.52),
+        0 0 0 1px var(--pot-color-soft, var(--accent-soft));
+    }
+    .pot-tile:active { transform: scale(0.96); }
+
+    .pot-tile-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ring-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; display: grid; place-items: center; }
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 54px;
+      height: 54px;
+      filter: drop-shadow(0 0 6px var(--pot-color-soft, transparent));
+    }
+    .ring-pct { position: absolute; font-size: 11px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
+    .pot-status-chip {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: var(--pot-color-soft, var(--accent-soft));
+      color: var(--pot-color, var(--accent-text));
+      white-space: nowrap;
+    }
+    .pot-info { width: 100%; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow: hidden; }
+    .pot-name { font-size: 12.5px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pot-figures { font-size: 13.5px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pot-cap { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .pot-left-sub { font-size: 10.5px; font-weight: 600; color: var(--text-secondary); }
+    .pot-tile.burn-action {
+      background: linear-gradient(135deg, var(--cyan-soft) 0%, var(--bg-sub) 68%);
+      border-color: var(--cyan-border);
+      cursor: default;
+    }
+
+    .cycle-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .cycle-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cycle-name { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .state-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
+    .state-badge.active { background: var(--cyan-soft); color: var(--cyan-text); border: 1px solid var(--cyan-border); }
+    .cycle-dates { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+
+    .info-banner { background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: var(--radius-md); padding: 9px 11px; font-size: 11.5px; line-height: 1.4; margin-bottom: 10px; }
+
+    .cycle-total-bar { background: var(--bg-sub); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; box-shadow: var(--sub-shadow); }
+    .total-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+    .total-figure { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+
+    .list-group-label { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); margin: 10px 2px 6px; }
+    .bill-list { display: flex; flex-direction: column; gap: 6px; }
+    .bill-row { background: var(--bg-sub); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: var(--sub-shadow); }
+    .bill-row.rent-highlight { border-color: var(--cyan-border); }
+    .bill-name { font-size: 13.5px; font-weight: 600; }
+    .bill-meta { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+    .bill-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .bill-amt { font-size: 14px; font-weight: 700; }
+    .pay-btn { background: var(--cyan-soft); border: 1px solid var(--cyan-border); color: var(--cyan-text); font-size: 11.5px; font-weight: 700; padding: 6px 11px; border-radius: 9px; cursor: pointer; }
+    .cleared-pill { background: var(--cyan-soft); border: 1px solid var(--cyan-border); color: var(--cyan-text); font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
+
+    .feed-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+    .feed-search { width: 100%; background: var(--bg-input); border: 1px solid var(--border-hairline); border-radius: 10px; padding: 8px 11px; color: var(--text-primary); font-size: 12.5px; outline: none; font-family: inherit; }
+    .feed-search:focus { border-color: var(--accent); }
+    .feed-filter-row { display: flex; gap: 6px; }
+    .feed-chip { background: var(--bg-sub); border: 1px solid var(--border-hairline); color: var(--text-secondary); font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+    .feed-chip.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
+
+    .tx-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 2px; border-bottom: 1px solid var(--border-subtle); gap: 10px; }
+    .tx-row:last-child { border-bottom: none; }
+    .tx-desc { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .tx-amt { font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    .tx-amt.credit { color: var(--cyan-text); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 14, 0.72); z-index: 50; display: none; align-items: flex-end; justify-content: center; padding: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { width: 100%; max-width: 460px; background: var(--bg-modal); border: 1px solid var(--border-hairline); border-radius: 22px; padding: 18px; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.45); max-height: 84vh; overflow-y: auto; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .modal-close { background: var(--bg-pill); border: 1px solid var(--border-hairline); color: var(--text-secondary); width: 28px; height: 28px; border-radius: 999px; font-size: 15px; cursor: pointer; }
+    .field-input { width: 100%; background: var(--bg-input); border: 1px solid var(--border-hairline); border-radius: 12px; padding: 11px 12px; color: var(--text-primary); font-size: 14px; margin-bottom: 10px; outline: none; font-family: inherit; }
+    .field-input:focus { border-color: var(--accent); }
+    .primary-btn { width: 100%; background: var(--btn-grad); border: none; border-radius: 12px; padding: 12px; color: var(--btn-text); font-size: 14px; font-weight: 800; cursor: pointer; }
+
+    .empty-state { text-align: center; padding: 10px 8px; font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+    .pot-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .pot-quick-chip { background: var(--bg-sub); border: 1px solid var(--border-hairline); color: var(--text-secondary); font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+    .pot-quick-chip.selected { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
+
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+    .theme-card { background: var(--bg-sub); border: 2px solid var(--border-hairline); border-radius: 16px; padding: 12px; cursor: pointer; text-align: left; }
+    .theme-card.active { border-color: var(--accent); }
+    .theme-swatches { display: flex; gap: 6px; margin-bottom: 8px; }
+    .theme-dot { width: 20px; height: 20px; border-radius: 999px; border: 1px solid rgba(128, 128, 128, 0.35); }
+    .theme-card-title { font-size: 13px; font-weight: 700; }
+    .theme-card-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .drill-clickable { cursor: pointer; }
+    .drill-hint-pill { font-size: 9.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent-text); }
+
+    .analysis-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .analysis-stat-card { background: var(--bg-sub); border: 1px solid var(--border-hairline); border-radius: 14px; padding: 10px 12px; }
+    .analysis-stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+    .analysis-stat-val { font-size: 16px; font-weight: 800; margin-top: 3px; }
+    .analysis-breakdown-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .analysis-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 12px; background: var(--bg-sub); border: 1px solid var(--border-subtle); font-size: 12.5px; }
+
+    .toast-host { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 90; display: flex; flex-direction: column; align-items: center; gap: 8px; width: calc(100% - 28px); max-width: 440px; pointer-events: none; }
+    .toast-pill { pointer-events: auto; background: var(--bg-surface); border: 1px solid var(--border-hairline); color: var(--text-primary); box-shadow: var(--card-shadow); padding: 10px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; opacity: 0; transform: translateY(14px); transition: opacity 0.22s ease, transform 0.22s ease; }
+    .toast-pill.show { opacity: 1; transform: translateY(0); }
+    .toast-pill.success { border-color: var(--cyan-border); }
+    .toast-pill.error { border-color: var(--rose-border); color: var(--rose-text); }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">£</div>
+        <div style="min-width:0;">
+          <div class="brand-title">
+            <span>Household Treasury</span>
+            <span class="concierge-chip">Private</span>
+            <span class="ver-pill" id="appVersionBadge">v2.2.1</span>
+          </div>
+          <div class="brand-sub" id="activeCycleHeader">Cycle A · 18 Dec – 11 Jan (Preview)</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="refresh-btn" style="background:var(--cyan-soft); border-color:var(--cyan-border); color:var(--cyan-text);" onclick="openQuickPotModal()">+ Receipt</button>
+        <button class="refresh-btn" id="refreshBtn" onclick="loadData(true)" aria-label="Refresh">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="glass-card hero-card">
+      <div class="hero-top">
+        <span class="eyebrow">Real Cash Ceiling <span class="drill-hint-pill" onclick="openCeilingAnalysis()" style="margin-left:6px; cursor:pointer;">Analyze ↗</span></span>
+        <span class="health-pill tight" id="ceilingBadge">● Tight Buffer</span>
+      </div>
+      <div class="hero-amount tabular" id="realCashCeiling">£78.00</div>
+      <div class="hero-caption" id="ceilingCaption">
+        <span class="live-pulse-dot" aria-hidden="true"></span>Net non-fuel cash after pending holds &amp; active bills.
+      </div>
+
+      <div class="runway-wrap" id="runwayWrap">
+        <div class="runway-meta tabular">
+          <span id="runwayLabel">Cycle A progress (4%)</span>
+          <span id="runwayDays">25d left of 25d</span>
+        </div>
+        <div class="runway-bar"><div class="runway-fill" id="runwayFill" style="width:4%"></div></div>
+      </div>
+
+      <div class="visual-chart-box" id="liquidityVisualBox" onclick="openCeilingAnalysis()" style="cursor:pointer;">
+        <div class="visual-chart-head">
+          <span class="visual-chart-title">Cash &amp; Commitments Split</span>
+          <span class="visual-chart-note tabular" id="liquidityTotalNote">Pool £1,289.06</span>
+        </div>
+        <div class="stacked-bar" role="img" aria-label="Liquidity allocation bar">
+          <div class="stack-seg seg-ceiling" id="segCeiling" style="width:12%"></div>
+          <div class="stack-seg seg-bills" id="segBills" style="width:68%"></div>
+          <div class="stack-seg seg-holds" id="segHolds" style="width:6%"></div>
+          <div class="stack-seg seg-fuel" id="segFuel" style="width:14%"></div>
+        </div>
+        <div class="legend-grid tabular">
+          <div class="legend-item">
+            <span class="legend-left"><span class="legend-swatch" style="background:var(--split-ceiling);"></span>Ceiling</span>
+            <strong id="legCeiling">£78.00</strong>
+          </div>
+          <div class="legend-item">
+            <span class="legend-left"><span class="legend-swatch" style="background:var(--split-bills);"></span>Active Bills</span>
+            <strong id="legBills">£1,085.01</strong>
+          </div>
+          <div class="legend-item">
+            <span class="legend-left"><span class="legend-swatch" style="background:var(--split-holds);"></span>Holds</span>
+            <strong id="legHolds">£0.00</strong>
+          </div>
+          <div class="legend-item">
+            <span class="legend-left"><span class="legend-swatch" style="background:var(--split-fuel);"></span>Fuel Pot</span>
+            <strong id="legFuel">£126.05</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="vault-kpis tabular">
+        <div class="vault-kpi-cell">
+          <div class="vault-kpi-label">Non-Fuel Cash</div>
+          <div class="vault-kpi-val" id="nonFuelCash">£1,163.01</div>
+          <div class="vault-kpi-sub" id="upcomingSub">Due: £1,085.01</div>
+        </div>
+        <div class="vault-kpi-cell">
+          <div class="vault-kpi-label">Fuel Reserve</div>
+          <div class="vault-kpi-val" id="fuelReserve">£126.05</div>
+          <div class="vault-kpi-sub" id="fuelSub">~50% (25L) · 18 Jan</div>
+        </div>
+        <div class="vault-kpi-cell">
+          <div class="vault-kpi-label">Pending Holds</div>
+          <div class="vault-kpi-val" id="stripHoldsVal">£0.00</div>
+          <div class="vault-kpi-sub">Due: <span id="stripDueVal">£1,085.01</span></div>
+        </div>
+      </div>
+
+      <div class="fuel-inline-panel">
+        <div class="fuel-inline-top tabular">
+          <span id="fuelPotBarLabel">Fuel Cap: £5.94 / £131.99 (5%)</span>
+          <button class="fuel-adj-btn" onclick="openFuelAdjustModal()">Gauge &amp; Cap</button>
+        </div>
+        <div class="fuel-pot-bar"><div class="fuel-pot-fill" id="fuelPotFill" style="width:5%"></div></div>
+      </div>
+
+      <div class="holds-wrap" id="holdsContainer"></div>
+    </section>
+
+    <div class="quick-dock" role="group" aria-label="Quick actions">
+      <button type="button" class="dock-btn accent-dock" onclick="openQuickPotModal()">
+        <span class="dock-icon">🧾</span><span>+ Receipt</span>
+      </button>
+      <button type="button" class="dock-btn" onclick="openFuelAdjustModal()">
+        <span class="dock-icon">⛽</span><span>Fuel Gauge</span>
+      </button>
+      <button type="button" class="dock-btn" onclick="openThemeModal()">
+        <span class="dock-icon">🎨</span><span>Themes</span>
+      </button>
+      <button type="button" class="dock-btn" onclick="loadData(true)">
+        <span class="dock-icon">↻</span><span>Sync Now</span>
+      </button>
+    </div>
+
+    <section class="glass-card">
+      <div class="sec-head">
+        <span class="sec-title drill-clickable" onclick="openAccountsAnalysis()">Accounts · Barclays vs HSBC <span class="drill-hint-pill" style="margin-left:4px;">Analyze ↗</span></span>
+        <span class="health-pill healthy tabular" id="accountsGrandTotal">Total: £1,289.06</span>
+      </div>
+      <div class="acct-grid" id="accountsGrid"></div>
+      <div class="split-ratio-bar" role="img" aria-label="Barclays versus HSBC share">
+        <div class="split-bar-b" id="splitBarB" style="width:100%"></div>
+        <div class="split-bar-h" id="splitBarH" style="width:0%"></div>
+      </div>
+      <div class="legend-grid tabular" style="margin-top:6px;">
+        <div class="legend-item">
+          <span class="legend-left"><span class="legend-swatch" style="background:var(--accent);"></span>Barclays Share</span>
+          <strong id="shareBarclaysPct">100%</strong>
+        </div>
+        <div class="legend-item">
+          <span class="legend-left"><span class="legend-swatch" style="background:var(--cyan);"></span>HSBC Share</span>
+          <strong id="shareHsbcPct">0%</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-card">
+      <div class="sec-head">
+        <span class="sec-title">Spending Pots</span>
+        <div class="seg-pills">
+          <button class="seg-btn active" id="potTabA" onclick="selectPotCycle('A')">Cycle A</button>
+          <button class="seg-btn" id="potTabB" onclick="selectPotCycle('B')">Cycle B</button>
+        </div>
+      </div>
+      <div class="pot-bars-chart" id="potBarsChart"></div>
+      <div class="pots-grid" id="potsGrid"></div>
+    </section>
+
+    <section class="glass-card">
+      <div class="sec-head"><span class="sec-title">Bill Cycles</span></div>
+      <div class="seg-pills full">
+        <button class="seg-btn active" id="billCycleTabA" onclick="selectBillCycle('A')">Cycle A</button>
+        <button class="seg-btn" id="billCycleTabB" onclick="selectBillCycle('B')">Cycle B</button>
+      </div>
+      <div class="cycle-header-row">
+        <div>
+          <div class="cycle-title-wrap">
+            <span class="cycle-name" id="cycleCardTitle">Cycle A</span>
+            <span class="state-badge active" id="cycleStateBadge">Active</span>
+          </div>
+          <div class="cycle-dates" id="cycleCardDates">18 Dec – 11 Jan</div>
+        </div>
+        <div class="seg-pills">
+          <button class="seg-btn active" id="modeCurrentBtn" onclick="selectBillMode('current')">Current</button>
+          <button class="seg-btn" id="modePreviousBtn" onclick="selectBillMode('previous')">Previous</button>
+        </div>
+      </div>
+      <div id="cycleBannerArea">
+        <div class="info-banner">Display note: Rent / Housing is shown at £650.00 (sheet pending update from £600.00).</div>
+      </div>
+      <div class="cycle-total-bar drill-clickable" onclick="openCycleAnalysis()">
+        <div>
+          <div class="eyebrow" id="cycleTotalEyebrow">Total Due / Overdue</div>
+          <div class="total-sub tabular" id="cycleTotalBreakdown">Overdue: £0.00 · Due: £1,085.01</div>
+        </div>
+        <div class="total-figure tabular" id="cycleTotalAmount">£1,085.01</div>
+      </div>
+      <div id="billsContentArea"></div>
+    </section>
+
+    <section class="glass-card">
+      <div class="sec-head">
+        <span class="sec-title">Recent Feed · Family</span>
+        <span style="font-size: 11px; color: var(--text-muted);" id="feedCount">Last 3</span>
+      </div>
+      <div class="feed-controls">
+        <input type="search" id="feedSearchInput" class="feed-search" placeholder="Filter merchant or category…" oninput="setFeedSearch(this.value)" />
+        <div class="feed-filter-row">
+          <button type="button" class="feed-chip active" data-feed-filter="all" onclick="setFeedFilter('all')">All</button>
+          <button type="button" class="feed-chip" data-feed-filter="debit" onclick="setFeedFilter('debit')">Debits</button>
+          <button type="button" class="feed-chip" data-feed-filter="credit" onclick="setFeedFilter('credit')">Credits</button>
+        </div>
+      </div>
+      <div id="recentFeedList"></div>
+    </section>
+  </div>
+
+  <!-- Theme Picker Modal -->
+  <div class="modal-backdrop" id="themeModal" onclick="if(event.target===this) closeThemeModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="cycle-name">App Theme</div>
+          <div class="cycle-dates">Saved per device — each has its own canvas texture</div>
+        </div>
+        <button class="modal-close" onclick="closeThemeModal()">✕</button>
+      </div>
+      <div class="theme-grid">
+        <button type="button" class="theme-card" data-theme-choice="nordic" onclick="setTheme('nordic')">
+          <div class="theme-swatches">
+            <span class="theme-dot" style="background:#101722;"></span>
+            <span class="theme-dot" style="background:#10b981;"></span>
+            <span class="theme-dot" style="background:#fb7185;"></span>
+          </div>
+          <div class="theme-card-title">Nordic Frost</div>
+          <div class="theme-card-sub">Dot matrix · sky &amp; coral</div>
+        </button>
+        <button type="button" class="theme-card" data-theme-choice="daylight" onclick="setTheme('daylight')">
+          <div class="theme-swatches">
+            <span class="theme-dot" style="background:#e5ebf2;"></span>
+            <span class="theme-dot" style="background:#059669;"></span>
+            <span class="theme-dot" style="background:#e11d48;"></span>
+          </div>
+          <div class="theme-card-title">Daylight Ledger</div>
+          <div class="theme-card-sub">Fine grid · crisp light</div>
+        </button>
+        <button type="button" class="theme-card" data-theme-choice="copper" onclick="setTheme('copper')">
+          <div class="theme-swatches">
+            <span class="theme-dot" style="background:#120e0c;"></span>
+            <span class="theme-dot" style="background:#10b981;"></span>
+            <span class="theme-dot" style="background:#f97316;"></span>
+          </div>
+          <div class="theme-card-title">Copper &amp; Charcoal</div>
+          <div class="theme-card-sub">Warm grain · copper gold</div>
+        </button>
+        <button type="button" class="theme-card" data-theme-choice="plum" onclick="setTheme('plum')">
+          <div class="theme-swatches">
+            <span class="theme-dot" style="background:#120d1a;"></span>
+            <span class="theme-dot" style="background:#2dd4bf;"></span>
+            <span class="theme-dot" style="background:#fb7185;"></span>
+          </div>
+          <div class="theme-card-title">Velvet Plum</div>
+          <div class="theme-card-sub">Silk weave · mint &amp; rose</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="analysisModal" onclick="if(event.target===this) closeAnalysisModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="cycle-name" id="analysisModalTitle">Deep Analysis</div>
+          <div class="cycle-dates" id="analysisModalSub">Breakdown &amp; runway metrics</div>
+        </div>
+        <button class="modal-close" onclick="closeAnalysisModal()">✕</button>
+      </div>
+      <div id="analysisModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="potModal" onclick="if(event.target===this) closePotModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="cycle-name" id="potModalTitle">Pot Details</div>
+          <div class="cycle-dates tabular" id="potModalSub">£0.00 / £0.00</div>
+        </div>
+        <button class="modal-close" onclick="closePotModal()">✕</button>
+      </div>
+      <div id="potModalList"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="quickPotModal" onclick="if(event.target===this) closeQuickPotModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="cycle-name">Receipt &amp; Spend Logger</div>
+          <div class="cycle-dates">Logs spend to preview holds</div>
+        </div>
+        <button class="modal-close" onclick="closeQuickPotModal()">✕</button>
+      </div>
+      <div class="pot-chip-row" id="quickPotChipRow">
+        <button type="button" class="pot-quick-chip selected" data-pot="Groceries" onclick="selectQuickPotChip('Groceries')">Groceries</button>
+        <button type="button" class="pot-quick-chip" data-pot="Fuel & Transport" onclick="selectQuickPotChip('Fuel & Transport')">Fuel</button>
+        <button type="button" class="pot-quick-chip" data-pot="Takeaways & Eating Out" onclick="selectQuickPotChip('Takeaways & Eating Out')">Eating Out</button>
+        <button type="button" class="pot-quick-chip" data-pot="Retail Shopping" onclick="selectQuickPotChip('Retail Shopping')">Retail</button>
+        <button type="button" class="pot-quick-chip" data-pot="ATM Cash" onclick="selectQuickPotChip('ATM Cash')">ATM Cash</button>
+      </div>
+      <select id="quickPotSelect" class="field-input" onchange="syncQuickPotChips()">
+        <option value="Groceries">Groceries</option>
+        <option value="Fuel &amp; Transport">Fuel &amp; Transport</option>
+        <option value="Takeaways &amp; Eating Out">Takeaways &amp; Eating Out</option>
+        <option value="Retail Shopping">Retail Shopping</option>
+        <option value="ATM Cash">ATM Cash</option>
+      </select>
+      <input type="text" id="quickPotLabel" class="field-input" placeholder="Merchant / Store (e.g. Tesco, Shell, Uber)" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <input type="number" step="0.01" id="quickPotAmt" class="field-input" placeholder="Total Amount (£)" />
+        <input type="date" id="quickPurchaseDate" class="field-input" value="2026-12-18" />
+      </div>
+      <button class="primary-btn" id="saveQuickPotBtn" onclick="submitQuickPotSpend()">Log Spend &amp; Hold</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="fuelAdjustModal" onclick="if(event.target===this) closeFuelAdjustModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="cycle-name">Fuel Gauge &amp; Pot Cap</div>
+          <div class="cycle-dates tabular" id="fuelAdjustCalcInfo">Cap: £131.99 · Spent: £5.94 · Left: £126.05</div>
+        </div>
+        <button class="modal-close" onclick="closeFuelAdjustModal()">✕</button>
+      </div>
+      <div class="info-banner">£5.94 spent this cycle came from an Uber trip tagged to Fuel &amp; Transport.</div>
+      <div style="background:var(--bg-sub); border:1px solid var(--border-hairline); border-radius:14px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-secondary);">Tank Gauge Level (50L)</span>
+          <span id="tankSliderReadout" class="tabular" style="font-size:13px; font-weight:800; color:var(--accent-text);">50% · 25.0L (~£37.23)</span>
+        </div>
+        <input type="range" id="tankGaugeSlider" min="0" max="100" step="5" value="50"
+          style="width:100%; accent-color:var(--split-fuel); margin:4px 0 8px; cursor:pointer;"
+          oninput="updateTankSliderReadout(this.value)" />
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Burn: £12.11/d wkdy · £6.06/d wknd · £1.489/L</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="pay-btn" style="padding:8px; font-size:11.5px; background:var(--accent-soft); border-color:var(--accent-border); color:var(--accent-text);" onclick="submitTankGauge()">Set Tank Gauge</button>
+          <button class="pay-btn" style="padding:8px; font-size:11.5px;" onclick="resetTankGauge()">Auto from Fills</button>
+        </div>
+      </div>
+      <input type="number" step="0.01" min="0" id="fuelAmountInput" class="field-input" placeholder="Amount (£) to adjust Fuel Pot Cap" />
+      <button class="primary-btn" onclick="submitFuelExactTotal()">Apply Preview Cap</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbynaEn1IRThcqMP8DrLYR-Tghqh9bfMnyvZD1R36Iv2v5AQl6a5pAt0zbVLmUkth4eZzQ/exec';
+    const UI_VERSION = 'v2.2.1';
+
+    const DEMO_STATE = {
+      version: UI_VERSION,
+      cycleLabel: 'Cycle A · 18 Dec – 11 Jan',
+      activeCycleName: 'Cycle A',
+      cycleADaysTotal: 25,
+      cycleADaysRemaining: 25,
+      realCashCeiling: 78.00,
+      nonFuelCash: 1163.01,
+      fuelReserve: 126.05,
+      upcomingCommitments: 1085.01,
+      fuelReserveMeta: { cycleKey: 'A', fuelCap: 131.99, spentInCycle: 5.94, estFullnessPct: 50, fullTankCost: 74.45 },
+      accountBreakdown: {
+        barclaysCash: 1289.48, barclaysCurrent: 1289.48, barclaysSavings: 0, barclaysActiveRemaining: 1007.39,
+        hsbcCash: -0.42, hsbcCurrent: -0.44, hsbcFlex: 0.02, hsbcActiveRemaining: 77.62
+      },
+      pendingWebPayments: [], pendingPotSpends: [], pendingFuelSpends: [],
+      cycleAPots: [
+        { name: 'Groceries', spent: 42.10, cap: 260, transactions: [{ desc: 'Tesco Express', date: '18 Dec', amount: 42.10 }] },
+        { name: 'Fuel & Transport', spent: 5.94, cap: 131.99, transactions: [{ desc: 'Uber Trip', date: '18 Dec', amount: 5.94 }] },
+        { name: 'Takeaways & Eating Out', spent: 18.50, cap: 120, transactions: [] },
+        { name: 'Retail Shopping', spent: 0, cap: 100, transactions: [] },
+        { name: 'ATM Cash', spent: 0, cap: 60, transactions: [] }
+      ],
+      cycleBPots: [
+        { name: 'Groceries', spent: 94.20, cap: 120, transactions: [] },
+        { name: 'Fuel & Transport', spent: 38.00, cap: 80, transactions: [] }
+      ],
+      cycleA: [
+        { row: 10, name: 'Rent / Housing', due: 'Day 18', account: 'Barclays', dueAmount: 650.00, remaining: 650.00, status: 'Pending' },
+        { row: 11, name: 'Bennett Jones', due: 'Day 27', account: 'Barclays', dueAmount: 230.00, remaining: 230.00, status: 'Pending' },
+        { row: 12, name: 'Klarna', due: 'Day 30', account: 'HSBC', dueAmount: 28.38, remaining: 28.38, status: 'Pending' },
+        { row: 13, name: 'Calderdale MBC', due: 'Day 1', account: 'Barclays', dueAmount: 176.63, remaining: 176.63, status: 'Pending' }
+      ],
+      cycleB: [
+        { row: 20, name: 'Netflix', due: 'Day 20', account: 'HSBC', dueAmount: 20.99, remaining: 0, status: 'Cleared' }
+      ],
+      recentTransactions: [
+        { desc: 'Uber Trip', date: '18 Dec', category: 'Fuel & Transport', amount: 5.94, isCredit: false },
+        { desc: 'Tesco Express', date: '18 Dec', category: 'Groceries', amount: 42.10, isCredit: false },
+        { desc: 'Household Transfer', date: '18 Dec', category: 'Transfer', amount: 500.00, isCredit: true }
+      ]
+    };
+
+    const THEME_META = {
+      nordic:   { color: '#101722', ringTrack: 'rgba(226,238,250,0.12)', label: 'Nordic Frost' },
+      daylight: { color: '#e5ebf2', ringTrack: 'rgba(15,23,42,0.10)',    label: 'Daylight Ledger' },
+      copper:   { color: '#120e0c', ringTrack: 'rgba(250,244,236,0.12)', label: 'Copper & Charcoal' },
+      plum:     { color: '#120d1a', ringTrack: 'rgba(237,228,250,0.12)', label: 'Velvet Plum' }
+    };
+
+    let state = JSON.parse(JSON.stringify(DEMO_STATE));
+    let selectedPotCycle = 'A', selectedBillCycle = 'A', selectedBillMode = 'current', feedFilter = 'all', feedSearchQuery = '';
+
+    const gbp = (n) => (Number(n) < 0 ? '-' : '') + '£' + Math.abs(Number(n) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function showToast(msg, type) {
+      const host = document.getElementById('toastHost');
+      const pill = document.createElement('div');
+      pill.className = 'toast-pill' + (type ? ' ' + type : '');
+      pill.innerHTML = `<span style="font-weight:800;">${type === 'success' ? '✓' : (type === 'error' ? '!' : '•')}</span><span>${escapeHtml(msg)}</span>`;
+      host.appendChild(pill);
+      requestAnimationFrame(() => pill.classList.add('show'));
+      setTimeout(() => { pill.classList.remove('show'); setTimeout(() => pill.remove(), 250); }, 2600);
+    }
+
+    function applyTheme(name) {
+      const key = THEME_META[name] ? name : 'nordic';
+      document.documentElement.setAttribute('data-theme', key);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', THEME_META[key].color);
+      document.querySelectorAll('.theme-card').forEach((el) => el.classList.toggle('active', el.getAttribute('data-theme-choice') === key));
+    }
+
+    function setTheme(name) {
+      try { localStorage.setItem('treasury-theme', name); } catch (e) {}
+      applyTheme(name); closeThemeModal(); renderPots();
+      showToast('Theme: ' + THEME_META[name].label, 'success');
+    }
+
+    function openThemeModal() { applyTheme(document.documentElement.getAttribute('data-theme') || 'nordic'); document.getElementById('themeModal').classList.add('open'); }
+    function closeThemeModal() { document.getElementById('themeModal').classList.remove('open'); }
+
+    async function loadData(isManual) {
+      const btn = document.getElementById('refreshBtn');
+      btn.classList.add('spinning');
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 15000);
+        const resp = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getDashboardData', args: [] }),
+          signal: ctrl.signal
+        });
+        clearTimeout(t);
+        const json = await resp.json();
+        if (json && json.ok && json.data) {
+          state = json.data;
+          if (isManual) showToast('Synced with live sheet', 'success');
+        } else {
+          throw new Error((json && json.error) || 'Empty response from Code.gs');
+        }
+      } catch (e) {
+        showToast('Sync error: ' + (e && e.message ? e.message : e), 'error');
+      } finally {
+        btn.classList.remove('spinning');
+        renderAll();
+      }
+    }
+
+    function setSplitSeg_(el, pct, hasVal) {
+      if (!el) return;
+      if (!hasVal) { el.style.width = '0%'; el.style.minWidth = '0px'; return; }
+      el.style.width = `${pct.toFixed(1)}%`; el.style.minWidth = '6px';
+    }
+
+    function renderAll() {
+      const ceiling = Number(state.realCashCeiling) || 0;
+      const el = document.getElementById('realCashCeiling');
+      el.textContent = gbp(ceiling); el.classList.toggle('negative', ceiling < 0);
+
+      const badge = document.getElementById('ceilingBadge');
+      if (ceiling < 0) { badge.className = 'health-pill alert'; badge.textContent = '● Deficit Alert'; }
+      else if (ceiling < 120) { badge.className = 'health-pill tight'; badge.textContent = '● Tight Buffer'; }
+      else { badge.className = 'health-pill healthy'; badge.textContent = '● Healthy'; }
+
+      const totalDays = state.cycleADaysTotal || 25, daysLeft = state.cycleADaysRemaining || totalDays;
+      const pct = Math.round((Math.max(0, totalDays - daysLeft + 1) / totalDays) * 100);
+      document.getElementById('runwayLabel').textContent = `Cycle A progress (${pct}%)`;
+      document.getElementById('runwayDays').textContent = `${daysLeft}d left of ${totalDays}d`;
+      document.getElementById('runwayFill').style.width = `${pct}%`;
+
+      const pWeb = (state.pendingWebPayments || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const pPot = (state.pendingPotSpends || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const pFuel = (state.pendingFuelSpends || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const holds = Math.round((pWeb + pPot + pFuel) * 100) / 100;
+      const netCash = Math.round(((Number(state.nonFuelCash) || 0) - (pWeb + pPot)) * 100) / 100;
+      const fuelVal = Math.max(0, Number(state.fuelReserve) || 0);
+      const billsVal = Math.max(0, Number(state.upcomingCommitments) || 0);
+      const ceilPos = Math.max(0, ceiling);
+      const sumAlloc = ceilPos + billsVal + holds + fuelVal;
+
+      setSplitSeg_(document.getElementById('segCeiling'), sumAlloc ? (ceilPos / sumAlloc) * 100 : 0, ceilPos > 0);
+      setSplitSeg_(document.getElementById('segBills'),   sumAlloc ? (billsVal / sumAlloc) * 100 : 0, billsVal > 0);
+      setSplitSeg_(document.getElementById('segHolds'),   sumAlloc ? (holds / sumAlloc) * 100 : 0, holds > 0);
+      setSplitSeg_(document.getElementById('segFuel'),    sumAlloc ? (fuelVal / sumAlloc) * 100 : 0, fuelVal > 0);
+
+      document.getElementById('legCeiling').textContent = gbp(ceiling);
+      document.getElementById('legBills').textContent = gbp(billsVal);
+      document.getElementById('legHolds').textContent = gbp(holds);
+      document.getElementById('legFuel').textContent = gbp(fuelVal);
+      document.getElementById('liquidityTotalNote').textContent = `Pool ${gbp(sumAlloc)}`;
+
+      document.getElementById('nonFuelCash').textContent = gbp(netCash);
+      document.getElementById('upcomingSub').textContent = `Due: ${gbp(billsVal)}`;
+      document.getElementById('fuelReserve').textContent = gbp(fuelVal);
+      document.getElementById('stripHoldsVal').textContent = gbp(holds);
+      document.getElementById('stripDueVal').textContent = gbp(billsVal);
+
+      const fm = state.fuelReserveMeta || {}, cap = Number(fm.fuelCap) || 0, spent = Number(fm.spentInCycle) || 0;
+      const usedPct = cap > 0 ? Math.round((spent / cap) * 100) : 0;
+      document.getElementById('fuelPotBarLabel').textContent = `Fuel Cap: ${gbp(spent)} / ${gbp(cap)} (${usedPct}%)`;
+      const fill = document.getElementById('fuelPotFill');
+      fill.style.width = `${Math.min(100, usedPct)}%`;
+      fill.style.background = usedPct >= 100 ? '#e11d48' : (usedPct >= 75 ? '#f59e0b' : 'var(--split-fuel)');
+
+      renderHolds(); renderAccounts(); renderPots(); renderBills(); renderFeed();
+    }
+
+    function renderHolds() {
+      const items = [
+        ...(state.pendingWebPayments || []).map((x) => ({ cls: '', label: `Web Paid: ${x.name} (${gbp(x.amount)})` })),
+        ...(state.pendingPotSpends || []).map((x) => ({ cls: 'pot', label: `Pot Hold: ${x.label} (${gbp(x.amount)})` })),
+        ...(state.pendingFuelSpends || []).map((x) => ({ cls: 'fuel', label: `Fuel Hold: ${x.label} (${gbp(x.amount)})` }))
+      ];
+      document.getElementById('holdsContainer').innerHTML = items.map((i) => `<span class="hold-chip ${i.cls}">${escapeHtml(i.label)}</span>`).join('');
+    }
+
+    function renderAccounts() {
+      const a = state.accountBreakdown, bCash = Number(a.barclaysCash) || 0, hCash = Number(a.hsbcCash) || 0;
+      document.getElementById('accountsGrandTotal').textContent = 'Total: ' + gbp(bCash + hCash);
+      const pos = Math.max(0, bCash) + Math.max(0, hCash), bPct = pos > 0 ? Math.round((Math.max(0, bCash) / pos) * 100) : 100;
+      document.getElementById('splitBarB').style.width = `${bPct}%`; document.getElementById('splitBarH').style.width = `${100 - bPct}%`;
+      document.getElementById('shareBarclaysPct').textContent = `${bPct}%`; document.getElementById('shareHsbcPct').textContent = `${100 - bPct}%`;
+      document.getElementById('accountsGrid').innerHTML = `
+        <div class="acct-box"><div class="acct-top"><span class="acct-name">Barclays</span><span class="acct-tag ${bCash >= a.barclaysActiveRemaining ? 'ok' : 'short'}">${bCash >= a.barclaysActiveRemaining ? 'Active OK' : 'Top-Up Needed'}</span></div><div class="acct-cash tabular">${gbp(bCash)}</div><div class="acct-line tabular">Curr: ${gbp(a.barclaysCurrent)} · Sav: ${gbp(a.barclaysSavings)}<br/>Active due: ${gbp(a.barclaysActiveRemaining)}</div></div>
+        <div class="acct-box"><div class="acct-top"><span class="acct-name">HSBC</span><span class="acct-tag ${hCash >= a.hsbcActiveRemaining ? 'ok' : 'short'}">${hCash >= a.hsbcActiveRemaining ? 'Active OK' : 'Top-Up Needed'}</span></div><div class="acct-cash tabular">${gbp(hCash)}</div><div class="acct-line tabular">Bank: ${gbp(a.hsbcCurrent)} · Flex: ${gbp(a.hsbcFlex)}<br/>Active due: ${gbp(a.hsbcActiveRemaining)}</div></div>`;
+    }
+
+    function selectPotCycle(c) { selectedPotCycle = c; renderPots(); }
+    function potVisualMeta_(name) {
+      const n = String(name || '').toLowerCase();
+      if (n.includes('grocer')) return { color: '#38bdf8', soft: 'rgba(56, 189, 248, 0.16)', grad: ['#38bdf8', '#2dd4bf'] };
+      if (n.includes('fuel'))   return { color: '#fb7185', soft: 'rgba(251, 113, 133, 0.16)', grad: ['#fb7185', '#f97316'] };
+      if (n.includes('takeaway') || n.includes('eating'))
+                                return { color: '#f59e0b', soft: 'rgba(245, 158, 11, 0.16)', grad: ['#fbbf24', '#f97316'] };
+      if (n.includes('retail')) return { color: '#a78bfa', soft: 'rgba(167, 139, 250, 0.16)', grad: ['#c084fc', '#f472b6'] };
+      if (n.includes('atm') || n.includes('cash'))
+                                return { color: '#10b981', soft: 'rgba(16, 185, 129, 0.16)', grad: ['#34d399', '#10b981'] };
+      return { color: 'var(--accent)', soft: 'var(--accent-soft)', grad: ['var(--accent)', 'var(--cyan)'] };
+    }
+
+    function shortPotTileName_(fullName) {
+      const n = String(fullName || '').trim();
+      const map = { 'Takeaways & Eating Out': 'Takeaways & Food', 'Fuel & Transport': 'Fuel & Travel', 'Retail Shopping': 'Retail', 'Personal Care': 'Personal Care' };
+      return map[n] || n;
+    }
+
+    function renderPots() {
+      const isA = selectedPotCycle === 'A';
+      document.getElementById('potTabA').classList.toggle('active', isA); document.getElementById('potTabB').classList.toggle('active', !isA);
+      const pots = isA ? (state.cycleAPots || []) : (state.cycleBPots || []);
+      const barsChart = document.getElementById('potBarsChart');
+      if (barsChart) barsChart.innerHTML = '';
+      const grid = document.getElementById('potsGrid');
+      if (!pots.length) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">No cycle pots configured.</div>';
+        return;
+      }
+
+      const tKey = document.documentElement.getAttribute('data-theme') || 'nordic';
+      const track = (THEME_META[tKey] && THEME_META[tKey].ringTrack) || 'rgba(255,255,255,0.12)';
+      const r = 21, circ = 2 * Math.PI * r;
+
+      const tilesHtml = pots.map((p, idx) => {
+        const spent = Number(p.spent) || 0, cap = Number(p.cap) || 0;
+        const left = Math.round((cap - spent) * 100) / 100;
+        const pct = cap > 0 ? Math.round((spent / cap) * 100) : 0;
+        const offset = circ - (Math.min(100, Math.max(0, pct)) / 100) * circ;
+        const meta = potVisualMeta_(p.name);
+        const isOver = pct >= 100, isWarn = pct >= 75 && pct < 100;
+        const color = isOver ? '#f43f5e' : (isWarn ? '#f59e0b' : meta.color);
+        const soft = isOver ? 'rgba(244, 63, 94, 0.16)' : (isWarn ? 'rgba(245, 158, 11, 0.16)' : meta.soft);
+        const chipLabel = isOver ? 'Over' : (isWarn ? 'Watch' : `${gbp(Math.max(0, left))} left`);
+        const gradId = `potGrad_${selectedPotCycle}_${idx}`;
+
+        return `
+          <div class="pot-tile" style="--pot-color:${color}; --pot-color-soft:${soft};" onclick="openPotModal(${idx})">
+            <div class="pot-tile-top">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 54 54">
+                  <defs>
+                    <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="${isOver ? '#fb7185' : meta.grad[0]}" />
+                      <stop offset="100%" stop-color="${isOver ? '#e11d48' : meta.grad[1]}" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="27" cy="27" r="${r}" fill="none" stroke="${track}" stroke-width="5"/>
+                  <circle cx="27" cy="27" r="${r}" fill="none" stroke="url(#${gradId})" stroke-width="5"
+                    stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"/>
+                </svg>
+                <span class="ring-pct tabular">${pct}%</span>
+              </div>
+              <span class="pot-status-chip tabular">${chipLabel}</span>
+            </div>
+            <div class="pot-info">
+              <div class="pot-name" title="${escapeHtml(p.name)}">${escapeHtml(shortPotTileName_(p.name))}</div>
+              <div class="pot-figures tabular">${gbp(spent)} <span class="pot-cap">/ ${gbp(cap)}</span></div>
+              <div class="pot-left-sub tabular">${left >= 0 ? `${gbp(left)} remaining` : `${gbp(Math.abs(left))} over cap`}</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const isUpcoming = isA ? state.cycleAIsUpcoming : state.cycleBIsUpcoming;
+      const totalDays = isA ? (state.cycleADaysTotal || 25) : (state.cycleBDaysTotal || 7);
+      const daysLeft = isA ? (state.cycleADaysRemaining || totalDays) : (state.cycleBDaysRemaining || totalDays);
+      const totalPotCap = pots.reduce((s, p) => s + (Number(p.cap) || 0), 0);
+      const ceiling = Math.max(0, Number(state.realCashCeiling) || 0);
+      const dailyRate = isUpcoming ? (totalDays > 0 ? totalPotCap / totalDays : 0) : (daysLeft > 0 ? ceiling / daysLeft : 0);
+      const pacePct = isUpcoming ? 0 : Math.min(100, Math.max(0, Math.round(((totalDays - daysLeft + 1) / totalDays) * 100)));
+      const paceOffset = circ - (pacePct / 100) * circ;
+
+      grid.innerHTML = tilesHtml + `
+        <div class="pot-tile burn-action" style="--pot-color:var(--cyan); --pot-color-soft:var(--cyan-soft);">
+          <div class="pot-tile-top">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 54 54">
+                <circle cx="27" cy="27" r="${r}" fill="none" stroke="${track}" stroke-width="5"/>
+                <circle cx="27" cy="27" r="${r}" fill="none" stroke="var(--cyan)" stroke-width="5"
+                  stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${paceOffset.toFixed(2)}"/>
+              </svg>
+              <span class="ring-pct tabular">${isUpcoming ? `${totalDays}d` : `${daysLeft}d`}</span>
+            </div>
+            <span class="pot-status-chip tabular">${isUpcoming ? 'Planned' : 'Pace'}</span>
+          </div>
+          <div class="pot-info">
+            <div class="pot-name">${isUpcoming ? 'Pot Pace' : 'Safe Burn'}</div>
+            <div class="pot-figures tabular">${gbp(dailyRate)} <span class="pot-cap">/ day</span></div>
+            <div class="pot-left-sub tabular">${daysLeft}d left of ${totalDays}d cycle</div>
+          </div>
+        </div>`;
+    }
+
+    function openPotModal(idx) {
+      const pot = (selectedPotCycle === 'A' ? state.cycleAPots : state.cycleBPots)[idx]; if (!pot) return;
+      document.getElementById('potModalTitle').textContent = `${pot.name} · Cycle ${selectedPotCycle}`;
+      document.getElementById('potModalSub').textContent = `${gbp(pot.spent)} spent of ${gbp(pot.cap)} cap`;
+      const txs = pot.transactions || [];
+      document.getElementById('potModalList').innerHTML = txs.length ? txs.map((t) => `<div class="tx-row"><div><div class="tx-desc">${escapeHtml(t.desc)}</div><div class="tx-sub">${escapeHtml(t.date)}</div></div><div class="tx-amt tabular">-${gbp(t.amount)}</div></div>`).join('') : '<div class="empty-state">No transactions logged in this pot yet.</div>';
+      document.getElementById('potModal').classList.add('open');
+    }
+    function closePotModal() { document.getElementById('potModal').classList.remove('open'); }
+
+    function selectBillCycle(c) { selectedBillCycle = c; renderBills(); }
+    function selectBillMode(m) { selectedBillMode = m; renderBills(); }
+    function renderBills() {
+      const isA = selectedBillCycle === 'A';
+      document.getElementById('billCycleTabA').classList.toggle('active', isA); document.getElementById('billCycleTabB').classList.toggle('active', !isA);
+      document.getElementById('modeCurrentBtn').classList.toggle('active', selectedBillMode === 'current'); document.getElementById('modePreviousBtn').classList.toggle('active', selectedBillMode === 'previous');
+      document.getElementById('cycleCardTitle').textContent = isA ? 'Cycle A' : 'Cycle B';
+      document.getElementById('cycleCardDates').textContent = isA ? '18 Dec – 11 Jan' : '11 Dec – 17 Dec';
+      const bills = isA ? state.cycleA : state.cycleB, pending = bills.filter((b) => b.status !== 'Cleared'), cleared = bills.filter((b) => b.status === 'Cleared');
+      const totalDue = pending.reduce((s, b) => s + (Number(b.remaining) || 0), 0);
+      document.getElementById('cycleTotalBreakdown').textContent = `Overdue: £0.00 · Due: ${gbp(totalDue)}`;
+      document.getElementById('cycleTotalAmount').textContent = gbp(totalDue);
+      let html = '';
+      if (pending.length) {
+        html += `<div class="list-group-label"><span>Due &amp; Upcoming</span><span>${pending.length}</span></div><div class="bill-list">` + pending.map((b) => `<div class="bill-row ${/\brent\b|\bhousing\b/i.test(b.name) ? 'rent-highlight' : ''}"><div><div class="bill-name">${escapeHtml(b.name)}</div><div class="bill-meta">${escapeHtml(b.due)} · ${escapeHtml(b.account)}</div></div><div class="bill-right"><span class="bill-amt tabular">${gbp(b.remaining)}</span><button class="pay-btn" onclick="handleMarkPaid(${b.row}, '${escapeHtml(b.name)}', ${b.remaining})">Mark Paid</button></div></div>`).join('') + '</div>';
+      }
+      if (cleared.length) {
+        html += `<div class="list-group-label" style="margin-top:10px;"><span>Cleared</span><span>${cleared.length}</span></div><div class="bill-list">` + cleared.map((b) => `<div class="bill-row"><div><div class="bill-name">${escapeHtml(b.name)}</div><div class="bill-meta">${escapeHtml(b.due)} · ${escapeHtml(b.account)}</div></div><div class="bill-right"><span class="bill-amt tabular">${gbp(b.dueAmount)}</span><span class="cleared-pill">Cleared</span></div></div>`).join('') + '</div>';
+      }
+      document.getElementById('billsContentArea').innerHTML = html;
+    }
+
+    function handleMarkPaid(row, name, amount) {
+      const target = (selectedBillCycle === 'A' ? state.cycleA : state.cycleB).find((b) => b.row === row);
+      if (target) { target.status = 'Cleared'; target.remaining = 0; }
+      state.pendingWebPayments.push({ id: 'web_' + Date.now(), name, amount });
+      state.upcomingCommitments = Math.max(0, (Number(state.upcomingCommitments) || 0) - amount);
+      state.realCashCeiling = (Number(state.realCashCeiling) || 0) - amount;
+      renderAll(); showToast(`Hold added: ${name} (${gbp(amount)})`, 'success');
+    }
+
+    function setFeedFilter(f) { feedFilter = f; document.querySelectorAll('.feed-chip').forEach((ch) => ch.classList.toggle('active', ch.getAttribute('data-feed-filter') === f)); renderFeed(); }
+    function setFeedSearch(q) { feedSearchQuery = String(q || '').trim().toLowerCase(); renderFeed(); }
+    function renderFeed() {
+      const filtered = (state.recentTransactions || []).filter((tx) => {
+        if (feedFilter === 'credit' && !tx.isCredit) return false;
+        if (feedFilter === 'debit' && tx.isCredit) return false;
+        if (feedSearchQuery && !(((tx.desc || '') + ' ' + (tx.category || '')).toLowerCase().includes(feedSearchQuery))) return false;
+        return true;
+      });
+      document.getElementById('feedCount').textContent = `Last ${filtered.length}`;
+      document.getElementById('recentFeedList').innerHTML = filtered.length ? filtered.map((tx, idx) => `<div class="tx-row drill-clickable" onclick="openTxAnalysis(${idx})"><div style="min-width:0;"><div class="tx-desc">${escapeHtml(tx.desc)}</div><div class="tx-sub">${escapeHtml(tx.date)} · ${escapeHtml(tx.category)}</div></div><div class="tx-amt tabular ${tx.isCredit ? 'credit' : ''}">${tx.isCredit ? '+' : '-'}${gbp(tx.amount)}</div></div>`).join('') : '<div class="empty-state">No matching transactions.</div>';
+    }
+
+    function openAnalysisModal_(t, s, h) { document.getElementById('analysisModalTitle').textContent = t; document.getElementById('analysisModalSub').textContent = s; document.getElementById('analysisModalBody').innerHTML = h; document.getElementById('analysisModal').classList.add('open'); }
+    function closeAnalysisModal() { document.getElementById('analysisModal').classList.remove('open'); }
+    function openCeilingAnalysis() { openAnalysisModal_('Ceiling & Runway Analysis', state.cycleLabel, `<div class="analysis-stat-grid tabular"><div class="analysis-stat-card"><div class="analysis-stat-label">Real Cash Ceiling</div><div class="analysis-stat-val">${gbp(state.realCashCeiling)}</div></div><div class="analysis-stat-card"><div class="analysis-stat-label">Safe Daily Burn</div><div class="analysis-stat-val">${gbp((state.realCashCeiling || 0) / 25)}/d</div></div></div><div class="analysis-breakdown-list tabular"><div class="analysis-row"><div>Net Non-Fuel Cash</div><strong>${gbp(state.nonFuelCash)}</strong></div><div class="analysis-row"><div>Active Cycle Due</div><strong>${gbp(state.upcomingCommitments)}</strong></div><div class="analysis-row"><div>Fuel Reserve</div><strong>${gbp(state.fuelReserve)}</strong></div></div>`); }
+    function openAccountsAnalysis() { const a = state.accountBreakdown; openAnalysisModal_('Accounts Breakdown', 'Barclays vs HSBC', `<div class="analysis-breakdown-list tabular"><div class="analysis-row"><div>Barclays Total</div><strong>${gbp(a.barclaysCash)}</strong></div><div class="analysis-row"><div>HSBC Total</div><strong>${gbp(a.hsbcCash)}</strong></div></div>`); }
+    function openCycleAnalysis() { const pending = (selectedBillCycle === 'A' ? state.cycleA : state.cycleB).filter((b) => b.status !== 'Cleared').reduce((s, b) => s + (Number(b.remaining) || 0), 0); openAnalysisModal_(`Cycle ${selectedBillCycle} Breakdown`, 'Obligations', `<div class="analysis-breakdown-list tabular"><div class="analysis-row"><div>Pending Balance</div><strong>${gbp(pending)}</strong></div><div class="analysis-row"><div>Rent / Housing</div><strong>£650.00</strong></div></div>`); }
+    function openTxAnalysis(idx) { const tx = (state.recentTransactions || [])[idx]; if (!tx) return; openAnalysisModal_('Transaction Details', tx.category, `<div class="analysis-breakdown-list tabular"><div class="analysis-row"><div>Merchant</div><strong>${escapeHtml(tx.desc)}</strong></div><div class="analysis-row"><div>Amount</div><strong>${tx.isCredit ? '+' : '-'}${gbp(tx.amount)}</strong></div><div class="analysis-row"><div>Date</div><strong>${escapeHtml(tx.date)}</strong></div></div>`); }
+
+    function syncQuickPotChips() { const cur = document.getElementById('quickPotSelect').value; document.querySelectorAll('#quickPotChipRow .pot-quick-chip').forEach((ch) => ch.classList.toggle('selected', ch.getAttribute('data-pot') === cur)); }
+    function selectQuickPotChip(v) { document.getElementById('quickPotSelect').value = v; syncQuickPotChips(); }
+    function openQuickPotModal() { document.getElementById('quickPotModal').classList.add('open'); }
+    function closeQuickPotModal() { document.getElementById('quickPotModal').classList.remove('open'); }
+    function submitQuickPotSpend() {
+      const pot = document.getElementById('quickPotSelect').value, label = document.getElementById('quickPotLabel').value.trim() || pot, amt = parseFloat(document.getElementById('quickPotAmt').value);
+      if (!amt || amt <= 0) { showToast('Enter an amount > £0.00', 'error'); return; }
+      if (pot.toLowerCase().includes('fuel')) { state.pendingFuelSpends.push({ id: 'f_' + Date.now(), label, amount: amt }); state.fuelReserveMeta.spentInCycle = (Number(state.fuelReserveMeta.spentInCycle) || 0) + amt; state.fuelReserve = Math.max(0, (Number(state.fuelReserve) || 0) - amt); }
+      else { state.pendingPotSpends.push({ id: 'p_' + Date.now(), label, amount: amt }); state.realCashCeiling = (Number(state.realCashCeiling) || 0) - amt; }
+      state.recentTransactions.unshift({ desc: label, date: '18 Dec', category: pot, amount: amt, isCredit: false });
+      closeQuickPotModal(); renderAll(); showToast(`Logged ${gbp(amt)} to ${pot}`, 'success');
+    }
+
+    function openFuelAdjustModal() { document.getElementById('fuelAdjustModal').classList.add('open'); }
+    function closeFuelAdjustModal() { document.getElementById('fuelAdjustModal').classList.remove('open'); }
+    function updateTankSliderReadout(pct) { const p = Number(pct) || 0; document.getElementById('tankSliderReadout').textContent = `${p}% · ${((p / 100) * 50).toFixed(1)}L (~${gbp((p / 100) * 74.45)})`; }
+    function submitTankGauge() { state.fuelReserveMeta.estFullnessPct = Number(document.getElementById('tankGaugeSlider').value); closeFuelAdjustModal(); renderAll(); showToast('Tank gauge updated', 'success'); }
+    function resetTankGauge() { state.fuelReserveMeta.estFullnessPct = 50; closeFuelAdjustModal(); renderAll(); showToast('Tank gauge reset to auto', 'success'); }
+    function submitFuelExactTotal() { const v = parseFloat(document.getElementById('fuelAmountInput').value); if (!isNaN(v) && v >= 0) state.fuelReserveMeta.fuelCap = v; closeFuelAdjustModal(); renderAll(); showToast('Fuel cap updated in preview', 'success'); }
+
+    (function init() {
+      let saved = 'nordic';
+      try { saved = localStorage.getItem('treasury-theme') || 'nordic'; } catch (e) {}
+      applyTheme(saved);
+      renderAll();
+      loadData(false);
+    })();
+  </script>
+</body>
+</html>

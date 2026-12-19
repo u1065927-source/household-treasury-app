@@ -681,6 +681,17 @@
       border-radius: 8px;
       flex-shrink: 0;
     }
+    .chore-edit-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 4px 6px;
+      cursor: pointer;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .chore-edit-btn:hover { color: var(--accent-text); background: var(--accent-soft); }
     .chore-del-btn:hover { color: var(--rose-text); background: var(--rose-soft); }
   </style>
 </head>
@@ -1078,11 +1089,12 @@
     <div class="modal-sheet">
       <div class="modal-head">
         <div>
-          <div class="cycle-name">Add Chore</div>
-          <div class="cycle-dates">Saves straight to your Chores tab</div>
+          <div class="cycle-name" id="choreModalTitle">Add Chore</div>
+          <div class="cycle-dates" id="choreModalSub">Saves straight to your Chores tab</div>
         </div>
         <button class="modal-close" onclick="closeAddChoreModal()">✕</button>
       </div>
+      <input type="hidden" id="choreEditIdInput" value="" />
       <input type="text" id="choreTaskInput" class="field-input" placeholder="Task (e.g. Empty dishwasher, Bins out)" />
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <select id="choreAssignedInput" class="field-input">
@@ -1229,6 +1241,7 @@
       } finally {
         btn.classList.remove('spinning');
         renderAll();
+        if (isManual) flushChoreQueue_(true);
       }
     }
 
@@ -1498,21 +1511,221 @@
 
 
     // ============================================================
-    // HOUSEHOLD CHORES SUB-APP (App-in-App)
+    // HOUSEHOLD CHORES SUB-APP (App-in-App + Retry Queue & ID Sync)
     // ============================================================
     let activeView = 'treasury';
     let choreFilter = 'all';
+    let isFlushingChoreQueue_ = false;
+
+    const CHORE_CACHE_KEY_ = 'treasury-chores-cache';
+    const CHORE_QUEUE_KEY_ = 'treasury-chores-queue-v1';
+    const CHORE_IDMAP_KEY_ = 'treasury-chores-id-map-v1';
 
     function saveChoresLocal_() {
-      try { localStorage.setItem('treasury-chores-cache', JSON.stringify(state.chores || [])); } catch (e) {}
+      try { localStorage.setItem(CHORE_CACHE_KEY_, JSON.stringify(state.chores || [])); } catch (e) {}
     }
 
     function loadChoresLocal_() {
       try {
-        const raw = localStorage.getItem('treasury-chores-cache');
-        if (raw) return JSON.parse(raw);
+        const raw = localStorage.getItem(CHORE_CACHE_KEY_);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
       } catch (e) {}
       return [];
+    }
+
+    function loadChoreQueue_() {
+      try {
+        const raw = localStorage.getItem(CHORE_QUEUE_KEY_);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveChoreQueue_(q) {
+      try { localStorage.setItem(CHORE_QUEUE_KEY_, JSON.stringify(q || [])); } catch (e) {}
+    }
+
+    function loadChoreIdMap_() {
+      try {
+        const raw = localStorage.getItem(CHORE_IDMAP_KEY_);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    function saveChoreIdMap_(m) {
+      try { localStorage.setItem(CHORE_IDMAP_KEY_, JSON.stringify(m || {})); } catch (e) {}
+    }
+
+    function resolveChoreId_(id) {
+      const map = loadChoreIdMap_();
+      let cur = String(id || '');
+      const seen = new Set();
+      while (map[cur] && !seen.has(cur)) {
+        seen.add(cur);
+        cur = String(map[cur]);
+      }
+      return cur;
+    }
+
+    function remapChoreIdEverywhere_(oldId, newId) {
+      const o = String(oldId || '');
+      const n = String(newId || '');
+      if (!o || !n || o === n) return;
+
+      const map = loadChoreIdMap_();
+      map[o] = n;
+      saveChoreIdMap_(map);
+
+      if (Array.isArray(state.chores)) {
+        state.chores.forEach((c) => {
+          if (String(c.id) === o) c.id = n;
+        });
+        saveChoresLocal_();
+      }
+
+      const q = loadChoreQueue_().map((op) => {
+        if (op.type === 'add' && String(op.tempId) === o) {
+          return Object.assign({}, op, { tempId: n });
+        }
+        if (String(op.id) === o) {
+          return Object.assign({}, op, { id: n });
+        }
+        return op;
+      });
+      saveChoreQueue_(q);
+    }
+
+    function enqueueChoreOp_(op) {
+      let q = loadChoreQueue_();
+      if (op.type === 'toggle') {
+        q = q.filter((item) => !(item.type === 'toggle' && String(item.id) === String(op.id)));
+        q.push(op);
+      } else if (op.type === 'update') {
+        q = q.filter((item) => !(item.type === 'update' && String(item.id) === String(op.id)));
+        q.push(op);
+      } else if (op.type === 'delete') {
+        const isUnsyncedTemp = String(op.id).startsWith('c_') && !resolveChoreId_(op.id).startsWith('c_') === false &&
+          q.some((item) => item.type === 'add' && String(item.tempId) === String(op.id));
+        q = q.filter((item) => {
+          if (item.type === 'add' && String(item.tempId) === String(op.id)) return false;
+          if ((item.type === 'toggle' || item.type === 'update') && String(item.id) === String(op.id)) return false;
+          return true;
+        });
+        if (!isUnsyncedTemp) {
+          q.push(op);
+        }
+      } else {
+        q.push(op);
+      }
+      saveChoreQueue_(q);
+      updateChoreSyncLabel_();
+    }
+
+    function updateChoreSyncLabel_() {
+      const el = document.getElementById('choreSyncLabel');
+      if (!el) return;
+      const qLen = loadChoreQueue_().length;
+      if (qLen > 0) {
+        el.textContent = `${qLen} pending sync`;
+        el.style.color = 'var(--amber-text)';
+      } else {
+        el.textContent = 'Synced with Sheet';
+        el.style.color = '';
+      }
+    }
+
+    async function postChoreAction_(action, args) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 12000);
+      try {
+        const resp = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, args }),
+          signal: ctrl.signal
+        });
+        const json = await resp.json();
+        if (!json || !json.ok) {
+          throw new Error((json && json.error) || (action + ' failed'));
+        }
+        return json;
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    async function flushChoreQueue_(showResultToast) {
+      if (isFlushingChoreQueue_) return;
+      let q = loadChoreQueue_();
+      if (!q.length) {
+        updateChoreSyncLabel_();
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        updateChoreSyncLabel_();
+        return;
+      }
+
+      isFlushingChoreQueue_ = true;
+      let syncedAny = false;
+      try {
+        while (q.length > 0) {
+          const op = q[0];
+          if (op.type === 'add') {
+            const json = await postChoreAction_('addChore', [op.task, op.assigned, op.frequency, op.due]);
+            if (json && json.id) {
+              remapChoreIdEverywhere_(op.tempId, json.id);
+            }
+            syncedAny = true;
+          } else if (op.type === 'update') {
+            const realId = resolveChoreId_(op.id);
+            if (String(realId).startsWith('c_')) {
+              // Still waiting on an unsynced add; keep in queue
+              break;
+            }
+            await postChoreAction_('updateChore', [realId, op.task, op.assigned, op.frequency, op.due]);
+            syncedAny = true;
+          } else if (op.type === 'toggle') {
+            const realId = resolveChoreId_(op.id);
+            if (String(realId).startsWith('c_')) {
+              break;
+            }
+            await postChoreAction_('toggleChore', [realId, Boolean(op.done)]);
+            syncedAny = true;
+          } else if (op.type === 'delete') {
+            const realId = resolveChoreId_(op.id);
+            if (String(realId).startsWith('c_')) {
+              // Never existed on sheet
+              syncedAny = true;
+            } else {
+              await postChoreAction_('deleteChore', [realId]);
+              syncedAny = true;
+            }
+          }
+          q = loadChoreQueue_();
+          q.shift();
+          saveChoreQueue_(q);
+        }
+        renderChores();
+        if (syncedAny && showResultToast && loadChoreQueue_().length === 0) {
+          showToast('Pending chores synced to sheet', 'success');
+        }
+      } catch (e) {
+        // Leave remaining ops in queue for next retry
+      } finally {
+        isFlushingChoreQueue_ = false;
+        updateChoreSyncLabel_();
+      }
     }
 
     function switchAppView(view) {
@@ -1533,7 +1746,10 @@
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (isChores) renderChores();
+      if (isChores) {
+        renderChores();
+        flushChoreQueue_(false);
+      }
     }
 
     function setChoreFilter(f) {
@@ -1556,6 +1772,7 @@
       document.getElementById('chorePercentText').textContent = `${pct}%`;
       document.getElementById('choreRemainingLabel').textContent = `${all.length - doneCount} task${all.length - doneCount === 1 ? '' : 's'} left`;
       document.getElementById('choreProgressFill').style.width = `${pct}%`;
+      updateChoreSyncLabel_();
 
       const visible = choreFilter === 'all' ? all : all.filter((c) => c.frequency === choreFilter);
       const el = document.getElementById('choresList');
@@ -1575,6 +1792,7 @@
             </div>
           </div>
           <span class="chore-meta-pill">${escapeHtml(c.frequency || 'Weekly')}</span>
+          <button type="button" class="chore-edit-btn" aria-label="Edit chore" onclick="event.stopPropagation(); openEditChoreModal('${escapeHtml(c.id)}')">✎</button>
           <button type="button" class="chore-del-btn" aria-label="Delete chore" onclick="event.stopPropagation(); deleteChore('${escapeHtml(c.id)}')">✕</button>
         </div>
       `).join('');
@@ -1586,50 +1804,111 @@
       saveChoresLocal_();
       renderChores();
 
+      const realId = resolveChoreId_(id);
+      if (String(realId).startsWith('c_')) {
+        enqueueChoreOp_({ type: 'toggle', id: String(id), done: Boolean(done) });
+        showToast('Queued until chore syncs', 'success');
+        return;
+      }
+
       try {
-        const resp = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'toggleChore', args: [id, done] })
-        });
-        const json = await resp.json();
-        if (!json || !json.ok) throw new Error((json && json.error) || 'Failed to update');
+        await postChoreAction_('toggleChore', [realId, Boolean(done)]);
+        updateChoreSyncLabel_();
       } catch (e) {
-        showToast('Saved locally — sync pending', 'error');
+        enqueueChoreOp_({ type: 'toggle', id: realId, done: Boolean(done) });
+        showToast('Queued for retry when online', 'error');
       }
     }
 
     async function deleteChore(id) {
-      state.chores = (state.chores || []).filter((c) => String(c.id) !== String(id));
+      const realId = resolveChoreId_(id);
+      state.chores = (state.chores || []).filter((c) => String(c.id) !== String(id) && String(c.id) !== realId);
       saveChoresLocal_();
       renderChores();
 
+      if (String(realId).startsWith('c_')) {
+        enqueueChoreOp_({ type: 'delete', id: String(id) });
+        showToast('Removed locally', 'success');
+        return;
+      }
+
       try {
-        const resp = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'deleteChore', args: [id] })
-        });
-        const json = await resp.json();
-        if (!json || !json.ok) throw new Error((json && json.error) || 'Delete failed');
+        await postChoreAction_('deleteChore', [realId]);
+        updateChoreSyncLabel_();
         showToast('Chore removed', 'success');
       } catch (e) {
-        showToast('Removed locally', 'success');
+        enqueueChoreOp_({ type: 'delete', id: realId });
+        showToast('Delete queued for retry', 'error');
       }
     }
 
     function openAddChoreModal() {
+      document.getElementById('choreEditIdInput').value = '';
+      document.getElementById('choreModalTitle').textContent = 'Add Chore';
+      document.getElementById('choreModalSub').textContent = 'Saves straight to your Chores tab';
+      document.getElementById('saveChoreBtn').textContent = 'Save Chore';
+      document.getElementById('choreTaskInput').value = '';
+      document.getElementById('choreAssignedInput').value = 'Shared';
+      document.getElementById('choreFreqInput').value = 'Weekly';
+      document.getElementById('choreDueInput').value = '';
       document.getElementById('addChoreModal').classList.add('open');
       setTimeout(() => document.getElementById('choreTaskInput').focus(), 100);
     }
+
+    function openEditChoreModal(id) {
+      const item = (state.chores || []).find((c) => String(c.id) === String(id));
+      if (!item) return;
+      document.getElementById('choreEditIdInput').value = item.id;
+      document.getElementById('choreModalTitle').textContent = 'Edit Chore';
+      document.getElementById('choreModalSub').textContent = 'Updates the row in your Chores tab';
+      document.getElementById('saveChoreBtn').textContent = 'Update Chore';
+      document.getElementById('choreTaskInput').value = item.task || '';
+      document.getElementById('choreAssignedInput').value = item.assigned || 'Shared';
+      document.getElementById('choreFreqInput').value = item.frequency || 'Weekly';
+      document.getElementById('choreDueInput').value = item.due || '';
+      document.getElementById('addChoreModal').classList.add('open');
+      setTimeout(() => document.getElementById('choreTaskInput').focus(), 100);
+    }
+
     function closeAddChoreModal() { document.getElementById('addChoreModal').classList.remove('open'); }
 
     async function submitNewChore() {
+      const editId = document.getElementById('choreEditIdInput').value.trim();
       const task = document.getElementById('choreTaskInput').value.trim();
       if (!task) { showToast('Enter a chore name', 'error'); return; }
       const assigned = document.getElementById('choreAssignedInput').value;
       const frequency = document.getElementById('choreFreqInput').value;
       const due = document.getElementById('choreDueInput').value.trim();
+
+      if (editId) {
+        const item = (state.chores || []).find((c) => String(c.id) === String(editId));
+        if (item) {
+          item.task = task;
+          item.assigned = assigned;
+          item.frequency = frequency;
+          item.due = due;
+        }
+        saveChoresLocal_();
+        closeAddChoreModal();
+        renderChores();
+
+        const realId = resolveChoreId_(editId);
+        if (String(realId).startsWith('c_')) {
+          enqueueChoreOp_({ type: 'update', id: String(editId), task, assigned, frequency, due });
+          showToast('Edit queued until chore syncs', 'success');
+          return;
+        }
+
+        try {
+          await postChoreAction_('updateChore', [realId, task, assigned, frequency, due]);
+          updateChoreSyncLabel_();
+          showToast('Chore updated in sheet', 'success');
+        } catch (e) {
+          enqueueChoreOp_({ type: 'update', id: realId, task, assigned, frequency, due });
+          showToast('Edit queued for retry when online', 'error');
+        }
+        return;
+      }
 
       const tempId = 'c_' + Date.now();
       state.chores = state.chores || [];
@@ -1642,19 +1921,16 @@
       renderChores();
 
       try {
-        const resp = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'addChore', args: [task, assigned, frequency, due] })
-        });
-        const json = await resp.json();
-        if (json && json.ok && json.id) {
-          const target = state.chores.find((c) => c.id === tempId);
-          if (target) { target.id = json.id; saveChoresLocal_(); }
+        const json = await postChoreAction_('addChore', [task, assigned, frequency, due]);
+        if (json && json.id) {
+          remapChoreIdEverywhere_(tempId, json.id);
+          renderChores();
         }
+        updateChoreSyncLabel_();
         showToast('Chore added to sheet', 'success');
       } catch (e) {
-        showToast('Saved locally — sheet sync pending', 'error');
+        enqueueChoreOp_({ type: 'add', tempId, task, assigned, frequency, due });
+        showToast('Saved & queued for sheet sync', 'error');
       }
     }
 
@@ -1669,6 +1945,10 @@
           navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
         });
       }
+      window.addEventListener('online', () => {
+        flushChoreQueue_(true);
+      });
+      setTimeout(() => flushChoreQueue_(false), 1200);
     })();
   </script>
 </body>

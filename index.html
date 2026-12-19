@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#050811" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Treasury · v4.6.0</title>
+  <title>Treasury · v4.7.0</title>
   <style>
     :root {
       --bg: #050811;
@@ -37,7 +37,6 @@
       --topbar-bg: rgba(5, 8, 17, 0.78);
       --dock-bg: rgba(10, 16, 30, 0.88);
     }
-
     [data-theme="obsidian-gold"] {
       --bg: #080706;
       --aurora:
@@ -52,7 +51,6 @@
       --topbar-bg: rgba(8, 7, 6, 0.82);
       --dock-bg: rgba(16, 14, 11, 0.90);
     }
-
     [data-theme="emerald-vault"] {
       --bg: #03100d;
       --aurora:
@@ -65,7 +63,6 @@
       --topbar-bg: rgba(3, 16, 13, 0.82);
       --dock-bg: rgba(6, 20, 17, 0.90);
     }
-
     [data-theme="rose-velvet"] {
       --bg: #120810;
       --aurora:
@@ -82,7 +79,6 @@
       --topbar-bg: rgba(18, 8, 16, 0.82);
       --dock-bg: rgba(26, 11, 22, 0.90);
     }
-
     [data-theme="arctic-glass"] {
       --bg: #eef2f7;
       --aurora:
@@ -103,7 +99,6 @@
       --topbar-bg: rgba(238, 242, 247, 0.84);
       --dock-bg: rgba(255, 255, 255, 0.90);
     }
-
     [data-theme="sunset-ember"] {
       --bg: #120906;
       --aurora:
@@ -144,22 +139,11 @@
       border-bottom: 1px solid var(--hairline);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand h1 {
-      margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.03em;
-      display: flex; align-items: center; gap: 7px;
-    }
-    .ver-pill {
-      font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-      padding: 2.5px 7px; border-radius: 999px; color: var(--gold);
-      background: var(--gold-soft); border: 1px solid var(--hairline-hi);
-    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; display: flex; align-items: center; gap: 7px; }
+    .ver-pill { font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 2.5px 7px; border-radius: 999px; color: var(--gold); background: var(--gold-soft); border: 1px solid var(--hairline-hi); }
     .sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
     .actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
-    .btn {
-      border: 1px solid var(--hairline); background: var(--surface-2); color: var(--text);
-      padding: 7px 10px; border-radius: 11px; font-size: 11.5px; font-weight: 700;
-      cursor: pointer; box-shadow: var(--ring); transition: transform .1s ease;
-    }
+    .btn { border: 1px solid var(--hairline); background: var(--surface-2); color: var(--text); padding: 7px 10px; border-radius: 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; box-shadow: var(--ring); transition: transform .1s ease; }
     .btn:active { transform: scale(0.96); }
     .btn.primary { background: linear-gradient(135deg, rgba(34, 197, 94, 0.24), rgba(16, 185, 129, 0.14)); border-color: rgba(74, 222, 128, 0.45); color: #86efac; }
     [data-theme="arctic-glass"] .btn.primary { color: #15803d; }
@@ -169,59 +153,30 @@
     .btn.icon { padding: 7px 9px; font-size: 13px; }
     .btn.active-toggle { border-color: var(--accent); background: rgba(56, 189, 248, 0.18); color: var(--accent); }
 
-    .badge {
-      font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-      padding: 3px 8px; border-radius: 999px; border: 1px solid var(--hairline);
-      background: var(--surface-2); color: var(--muted); white-space: nowrap;
-    }
+    .badge { font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--hairline); background: var(--surface-2); color: var(--muted); white-space: nowrap; }
     .badge.ok { background: var(--ok-soft); border-color: rgba(34, 197, 94, 0.36); color: #16a34a; }
     [data-theme=""] .badge.ok, [data-theme="obsidian-gold"] .badge.ok, [data-theme="emerald-vault"] .badge.ok, [data-theme="rose-velvet"] .badge.ok, [data-theme="sunset-ember"] .badge.ok { color: #86efac; }
     .badge.warn { background: var(--warn-soft); border-color: rgba(245, 158, 11, 0.36); color: #d97706; }
     .badge.bad { background: var(--bad-soft); border-color: rgba(251, 113, 133, 0.38); color: #e11d48; }
     .badge.fuel { background: var(--fuel-soft); border-color: rgba(244, 114, 182, 0.38); color: #db2777; }
 
-    .card {
-      background: var(--surface); backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);
-      border: 1px solid var(--hairline); border-radius: 22px; padding: 16px; margin-bottom: 12px;
-      box-shadow: var(--shadow), var(--ring);
-      transition: transform 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-    }
+    .card { background: var(--surface); backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%); border: 1px solid var(--hairline); border-radius: 22px; padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow), var(--ring); transition: transform 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
     .card.dragging { opacity: 0.6; transform: scale(0.985); border-color: var(--accent); }
     .card.drag-over { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), var(--shadow); }
 
-    /* Reorder controls (tap Up/Down OR drag handle) */
+    .tappable { cursor: pointer; transition: transform .1s ease, border-color .15s ease; }
+    .tappable:active { transform: scale(0.985); }
+    .drill-hint { font-size: 10px; color: var(--accent); font-weight: 700; opacity: 0.9; }
+
     .reorder-controls { display: none; align-items: center; gap: 4px; }
     body.reorder-mode .reorder-controls { display: inline-flex; }
     body.reorder-mode #viewOverview > section { border-style: dashed; border-color: var(--hairline-hi); }
-    .move-btn {
-      width: 26px; height: 26px; border-radius: 8px;
-      border: 1px solid var(--hairline-hi); background: var(--surface-2);
-      color: var(--text); font-size: 12px; font-weight: 800;
-      display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; padding: 0;
-    }
-    .move-btn:active { transform: scale(0.92); }
-    .drag-handle {
-      display: inline-flex; align-items: center; justify-content: center;
-      height: 26px; padding: 0 7px; border-radius: 8px;
-      border: 1px dashed var(--hairline-hi); color: var(--muted);
-      font-size: 12px; font-weight: 800; cursor: grab; user-select: none; touch-action: none;
-    }
-    .reorder-bar {
-      display: none; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 10px 14px; border-radius: 14px; margin-bottom: 12px;
-      background: var(--surface-2); border: 1px solid var(--accent);
-      font-size: 12px;
-    }
+    .move-btn { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--hairline-hi); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+    .drag-handle { display: inline-flex; align-items: center; justify-content: center; height: 26px; padding: 0 7px; border-radius: 8px; border: 1px dashed var(--hairline-hi); color: var(--muted); font-size: 12px; font-weight: 800; cursor: grab; user-select: none; touch-action: none; }
+    .reorder-bar { display: none; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; margin-bottom: 12px; background: var(--surface-2); border: 1px solid var(--accent); font-size: 12px; }
     body.reorder-mode .reorder-bar { display: flex; }
 
-    .hero {
-      position: relative; overflow: hidden; border-color: var(--hairline-hi);
-      background:
-        radial-gradient(120% 90% at 100% 0%, rgba(56, 189, 248, 0.14), transparent 55%),
-        radial-gradient(90% 80% at 0% 100%, rgba(226, 192, 125, 0.10), transparent 60%),
-        var(--surface);
-    }
+    .hero { position: relative; overflow: hidden; border-color: var(--hairline-hi); background: radial-gradient(120% 90% at 100% 0%, rgba(56, 189, 248, 0.14), transparent 55%), radial-gradient(90% 80% at 0% 100%, rgba(226, 192, 125, 0.10), transparent 60%), var(--surface); }
     .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .label { font-size: 10px; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted); }
     .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -254,20 +209,20 @@
     .pot-name { font-size: 13px; font-weight: 700; }
     .pot-sub { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-top: 5px; font-variant-numeric: tabular-nums; }
 
-    .insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
+    .insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; margin-bottom: 12px; }
     @media (max-width: 480px) { .insights-grid { grid-template-columns: 1fr; } }
-    .donut-wrap { position: relative; width: 150px; height: 150px; margin: 0 auto; }
-    .donut-wrap svg { width: 150px; height: 150px; transform: rotate(-90deg); }
+    .donut-wrap { position: relative; width: 140px; height: 140px; margin: 0 auto; }
+    .donut-wrap svg { width: 140px; height: 140px; transform: rotate(-90deg); }
     .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
-    .donut-center strong { font-size: 16px; font-weight: 850; font-variant-numeric: tabular-nums; }
-    .donut-center span { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
-    .legend { display: flex; flex-direction: column; gap: 7px; }
+    .donut-center strong { font-size: 15px; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .donut-center span { font-size: 8.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+    .legend { display: flex; flex-direction: column; gap: 6px; }
     .legend-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; }
     .legend-l { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
     .legend-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); font-weight: 600; }
     .legend-val { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--muted); flex-shrink: 0; }
-    .spark-wrap { width: 100%; height: 96px; margin-top: 6px; }
+    .spark-wrap { width: 100%; height: 92px; margin-top: 6px; }
     .spark-wrap svg { width: 100%; height: 100%; overflow: visible; }
     .spark-meta { display: flex; justify-content: space-between; margin-top: 6px; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
@@ -276,34 +231,26 @@
     .chip.active { color: var(--text); border-color: var(--accent); background: rgba(56, 189, 248, 0.16); }
     .group-btn { width: 100%; background: transparent; border: none; border-top: 1px solid var(--hairline); color: var(--muted); padding: 11px 0 5px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; cursor: pointer; }
     .group-btn span:last-child { color: var(--gold); }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.10); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.10); }
     .row:last-child { border-bottom: none; }
     .row-l { min-width: 0; flex: 1; }
-    .row-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .row-tags { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
     .row-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .amt { font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .amt { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--surface-2); color: var(--text); font-size: 13px; margin-bottom: 8px; outline: none; }
     .input:focus { border-color: var(--accent); }
     .banner { display: none; padding: 10px 12px; border-radius: 14px; font-size: 12px; margin-bottom: 12px; background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, 0.42); color: #f59e0b; }
     .hold-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 11px; border-radius: 12px; background: var(--surface-2); border: 1px solid rgba(245, 158, 11, 0.24); margin-top: 7px; font-size: 12px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(8px); display: flex; align-items: flex-end; justify-content: center; padding: 14px; z-index: 50; }
-    .modal { width: 100%; max-width: 520px; background: var(--surface-solid); border: 1px solid var(--hairline-hi); border-radius: 24px; padding: 18px; box-shadow: var(--shadow); }
 
-    /* Live Theme Preview Cards */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(8px); display: flex; align-items: flex-end; justify-content: center; padding: 14px; z-index: 50; }
+    .modal { width: 100%; max-width: 540px; max-height: 82vh; overflow-y: auto; background: var(--surface-solid); border: 1px solid var(--hairline-hi); border-radius: 24px; padding: 18px; box-shadow: var(--shadow); }
+
     .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 14px; }
-    .theme-card {
-      border: 1.5px solid var(--hairline); border-radius: 15px; padding: 10px;
-      cursor: pointer; text-align: left; background: var(--surface-2); color: var(--text);
-      transition: transform .1s ease, border-color .15s ease;
-    }
-    .theme-card:active { transform: scale(0.97); }
+    .theme-card { border: 1.5px solid var(--hairline); border-radius: 15px; padding: 10px; cursor: pointer; text-align: left; background: var(--surface-2); color: var(--text); }
     .theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25); }
-    .theme-mini {
-      border-radius: 10px; padding: 8px; margin-bottom: 7px;
-      border: 1px solid rgba(255,255,255,0.12);
-    }
+    .theme-mini { border-radius: 10px; padding: 8px; margin-bottom: 7px; border: 1px solid rgba(255,255,255,0.12); }
     .theme-mini-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
     .theme-mini-bar { height: 4px; border-radius: 99px; width: 65%; opacity: 0.9; }
     .theme-mini-dot { width: 10px; height: 10px; border-radius: 50%; }
@@ -323,7 +270,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.6.0</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.7.0</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -345,6 +292,7 @@
 
     <!-- OVERVIEW -->
     <main id="viewOverview">
+      <!-- 1. HERO -->
       <section class="card hero" data-section="hero" draggable="false">
         <div class="hero-top">
           <div>
@@ -352,9 +300,9 @@
               <span class="label">Real Cash Ceiling</span>
               <span class="badge" id="healthBadge">Checking…</span>
               <span class="reorder-controls">
-                <button class="move-btn" data-move="up" type="button" title="Move up">↑</button>
-                <button class="move-btn" data-move="down" type="button" title="Move down">↓</button>
-                <span class="drag-handle" title="Drag">⋮⋮</span>
+                <button class="move-btn" data-move="up" type="button">↑</button>
+                <button class="move-btn" data-move="down" type="button">↓</button>
+                <span class="drag-handle">⋮⋮</span>
               </span>
             </div>
             <div class="hero-num" id="realCashCeiling">£0.00</div>
@@ -386,9 +334,10 @@
         </div>
       </section>
 
-      <section class="card" data-section="pot-insights" draggable="false">
+      <!-- 2. UNIFIED SPEND & POTS -->
+      <section class="card" data-section="spend-pots" draggable="false">
         <div class="card-head">
-          <span class="label">Spending Pots · Insights</span>
+          <span class="label">Spend &amp; Pots · Cycle A</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="badge" id="potPaceBadge">Cycle A</span>
             <span class="reorder-controls">
@@ -403,21 +352,6 @@
           <div class="kpi"><div class="k">Remaining</div><div class="v" id="potInsRem">£0.00</div><div class="s" id="potInsPct">0% used</div></div>
           <div class="kpi"><div class="k">Daily Safe</div><div class="v" id="potInsDaily">£0.00</div><div class="s" id="potInsDays">0d left</div></div>
         </div>
-        <div id="potInsightsList"></div>
-      </section>
-
-      <section class="card" data-section="donut" draggable="false">
-        <div class="card-head">
-          <span class="label">Spend Breakdown · Visual</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="sub" id="donutSourceSub">Cycle A pots</span>
-            <span class="reorder-controls">
-              <button class="move-btn" data-move="up" type="button">↑</button>
-              <button class="move-btn" data-move="down" type="button">↓</button>
-              <span class="drag-handle">⋮⋮</span>
-            </span>
-          </div>
-        </div>
         <div class="insights-grid">
           <div class="donut-wrap">
             <svg viewBox="0 0 120 120" id="spendDonut"></svg>
@@ -425,13 +359,56 @@
           </div>
           <div class="legend" id="donutLegend"></div>
         </div>
+        <div class="sub" style="margin-bottom:6px;">Tap any pot below to drill into matching transactions:</div>
+        <div id="potInsightsList"></div>
       </section>
 
+      <!-- 3. CASH FLOW & RUNWAY (Inflow/Outflow + Bill Runway + Cycle A vs B) -->
+      <section class="card" data-section="cashflow" draggable="false">
+        <div class="card-head">
+          <span class="label">Cash Flow &amp; Runway</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge" id="netFlowBadge">Recent Feed</span>
+            <span class="reorder-controls">
+              <button class="move-btn" data-move="up" type="button">↑</button>
+              <button class="move-btn" data-move="down" type="button">↓</button>
+              <span class="drag-handle">⋮⋮</span>
+            </span>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="kpi tappable" id="tileRunway">
+            <div class="k">Bill Runway</div>
+            <div class="v" id="runwayValue">£0.00</div>
+            <div class="s" id="runwaySub">After Cycle A bills · <span class="drill-hint">Details →</span></div>
+          </div>
+          <div class="kpi tappable" id="tileFlow">
+            <div class="k">Inflow vs Outflow</div>
+            <div class="v" id="flowNetValue">£0.00</div>
+            <div class="s" id="flowSub">Recent net · <span class="drill-hint">Details →</span></div>
+          </div>
+        </div>
+        <div class="seg-bar" style="margin:4px 0 6px;">
+          <span id="barInflow" style="background: var(--ok); width: 50%;"></span>
+          <span id="barOutflow" style="background: var(--bad); width: 50%;"></span>
+        </div>
+        <div class="kpi tappable" id="tileCycleCmp">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="k">Cycle A vs Cycle B Load</div>
+              <div class="s" id="cycleCmpSub">Comparing remaining obligations · <span class="drill-hint">Compare →</span></div>
+            </div>
+            <strong id="cycleCmpVal" style="font-size:13px;font-variant-numeric:tabular-nums;">£0 / £0</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SPEND VELOCITY & TOP MERCHANTS -->
       <section class="card" data-section="velocity" draggable="false">
         <div class="card-head">
-          <span class="label">Daily Spend Velocity</span>
+          <span class="label">Velocity &amp; Top Merchants</span>
           <div style="display:flex;align-items:center;gap:6px;">
-            <span class="badge" id="velocityBadge">Recent Feed</span>
+            <span class="drill-hint" id="openMerchantsLink" style="cursor:pointer;">Top 5 →</span>
             <span class="reorder-controls">
               <button class="move-btn" data-move="up" type="button">↑</button>
               <button class="move-btn" data-move="down" type="button">↓</button>
@@ -440,9 +417,11 @@
           </div>
         </div>
         <div class="spark-wrap" id="sparkContainer"></div>
-        <div class="spark-meta"><span id="sparkRange">—</span><span id="sparkAvg">Avg/day: £0.00</span></div>
+        <div class="spark-meta" style="margin-bottom:10px;"><span id="sparkRange">—</span><span id="sparkAvg">Avg/day: £0.00</span></div>
+        <div id="topMerchantsList"></div>
       </section>
 
+      <!-- 5. VAULT ACCOUNTS -->
       <section class="card" data-section="accounts" draggable="false">
         <div class="card-head">
           <span class="label">Vault Accounts</span>
@@ -456,13 +435,13 @@
           </div>
         </div>
         <div class="grid-2">
-          <div class="acct-box">
+          <div class="acct-box tappable" id="acctBarclays">
             <span class="label" style="font-size:9px;color:var(--gold);">Barclays</span>
             <div class="acct-bal" id="barclaysCash">£0.00</div>
             <div class="sub" id="barclaysBreakdown">Curr £0.00 · Sav £0.00</div>
             <div class="acct-foot"><span id="barclaysDue" style="color:var(--muted);">Due £0.00</span><span id="barclaysNet">Net £0.00</span></div>
           </div>
-          <div class="acct-box">
+          <div class="acct-box tappable" id="acctHsbc">
             <span class="label" style="font-size:9px;color:var(--accent);">HSBC</span>
             <div class="acct-bal" id="hsbcCash">£0.00</div>
             <div class="sub" id="hsbcBreakdown">Bank £0.00 · Flex £0.00</div>
@@ -471,6 +450,7 @@
         </div>
       </section>
 
+      <!-- 6. UP NEXT -->
       <section class="card" data-section="up-next" draggable="false">
         <div class="card-head">
           <span class="label">Up Next · Pending Bills</span>
@@ -486,6 +466,7 @@
         <div id="upNextList"></div>
       </section>
 
+      <!-- 7. ACTIVE HOLDS -->
       <section class="card hidden" id="holdsCard" data-section="holds" draggable="false">
         <div class="card-head">
           <span class="label">Active Receipt Holds</span>
@@ -560,7 +541,18 @@
     </main>
   </div>
 
-  <!-- Live Theme Preview Selector Modal -->
+  <!-- Drill-Down Insight Modal -->
+  <div class="modal-backdrop hidden" id="insightModal">
+    <div class="modal">
+      <div class="card-head">
+        <span class="label" id="insightModalTitle">Insight Details</span>
+        <button class="btn" id="closeInsightBtn" type="button">✕</button>
+      </div>
+      <div id="insightModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Theme Preview Modal -->
   <div class="modal-backdrop hidden" id="themeModal">
     <div class="modal">
       <div class="card-head">
@@ -602,9 +594,9 @@
     const CACHE_KEY = 'ht_dashboard_cache_v4';
     const OVERLAY_KEY = 'ht_pending_web_payments_v4';
     const HOLDS_KEY = 'ht_receipt_holds_v4';
-    const ORDER_KEY = 'ht_overview_order_v1';
+    const ORDER_KEY = 'ht_overview_order_v2';
     const THEME_KEY = 'ht_theme_name_v2';
-    const DEFAULT_ORDER = ['hero', 'pot-insights', 'donut', 'velocity', 'accounts', 'up-next', 'holds'];
+    const DEFAULT_ORDER = ['hero', 'spend-pots', 'cashflow', 'velocity', 'accounts', 'up-next', 'holds'];
 
     const THEME_OPTIONS = [
       { id: '', name: 'Midnight Aurora', bg: '#050811', card: '#101b33', accent: '#38bdf8', text: '#f8fafc' },
@@ -636,48 +628,31 @@
     function loadJson(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v === null ? fallback : v; } catch { return fallback; } }
     function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
 
+    function openInsightModal(title, html) {
+      document.getElementById('insightModalTitle').textContent = title;
+      document.getElementById('insightModalBody').innerHTML = html;
+      document.getElementById('insightModal').classList.remove('hidden');
+    }
+
     function setBodyTheme(themeId) {
       document.body.dataset.theme = themeId;
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', themeId === 'arctic-glass' ? '#eef2f7' : '#050811');
     }
-
     function applyTheme(themeId) {
-      state.theme = themeId;
-      state.previewTheme = themeId;
-      localStorage.setItem(THEME_KEY, themeId);
-      setBodyTheme(themeId);
+      state.theme = themeId; state.previewTheme = themeId;
+      localStorage.setItem(THEME_KEY, themeId); setBodyTheme(themeId);
     }
-
     function renderThemeGrid() {
-      const grid = document.getElementById('themeGrid');
-      const lbl = document.getElementById('themePreviewLabel');
-      if (!grid) return;
-      grid.innerHTML = '';
+      const grid = document.getElementById('themeGrid'), lbl = document.getElementById('themePreviewLabel');
+      if (!grid) return; grid.innerHTML = '';
       const activeObj = THEME_OPTIONS.find(t => t.id === state.previewTheme) || THEME_OPTIONS[0];
       if (lbl) lbl.textContent = 'Previewing: ' + activeObj.name;
       THEME_OPTIONS.forEach(t => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
+        const btn = document.createElement('button'); btn.type = 'button';
         btn.className = 'theme-card' + (state.previewTheme === t.id ? ' active' : '');
-        btn.innerHTML = `
-          <div class="theme-mini" style="background:${t.bg};">
-            <div class="theme-mini-top">
-              <div class="theme-mini-bar" style="background:${t.accent};"></div>
-              <div class="theme-mini-dot" style="background:${t.accent};"></div>
-            </div>
-            <div style="background:${t.card};border-radius:6px;padding:5px;">
-              <div class="theme-mini-line" style="background:${t.text};width:70%;"></div>
-              <div class="theme-mini-line" style="background:${t.accent};width:40%;"></div>
-            </div>
-          </div>
-          <div class="theme-name"><span>${t.name}</span><span>${state.previewTheme === t.id ? '●' : ''}</span></div>
-        `;
-        btn.addEventListener('click', () => {
-          state.previewTheme = t.id;
-          setBodyTheme(t.id);
-          renderThemeGrid();
-        });
+        btn.innerHTML = `<div class="theme-mini" style="background:${t.bg};"><div class="theme-mini-top"><div class="theme-mini-bar" style="background:${t.accent};"></div><div class="theme-mini-dot" style="background:${t.accent};"></div></div><div style="background:${t.card};border-radius:6px;padding:5px;"><div class="theme-mini-line" style="background:${t.text};width:70%;"></div><div class="theme-mini-line" style="background:${t.accent};width:40%;"></div></div></div><div class="theme-name"><span>${t.name}</span><span>${state.previewTheme === t.id ? '●' : ''}</span></div>`;
+        btn.addEventListener('click', () => { state.previewTheme = t.id; setBodyTheme(t.id); renderThemeGrid(); });
         grid.appendChild(btn);
       });
     }
@@ -685,28 +660,21 @@
     function applySectionOrder() {
       const container = document.getElementById('viewOverview');
       const saved = loadJson(ORDER_KEY, DEFAULT_ORDER);
-      const validIds = [...new Set([...saved, ...DEFAULT_ORDER])];
-      validIds.forEach(id => {
+      [...new Set([...saved, ...DEFAULT_ORDER])].forEach(id => {
         const el = container.querySelector(`[data-section="${id}"]`);
         if (el) container.appendChild(el);
       });
     }
-
     function saveSectionOrder() {
       const container = document.getElementById('viewOverview');
-      const ids = Array.from(container.querySelectorAll('[data-section]')).map(el => el.dataset.section);
-      saveJson(ORDER_KEY, ids);
+      saveJson(ORDER_KEY, Array.from(container.querySelectorAll('[data-section]')).map(el => el.dataset.section));
     }
-
     function setReorderMode(on) {
       state.reorderMode = on;
       document.body.classList.toggle('reorder-mode', on);
       document.getElementById('reorderBtn').classList.toggle('active-toggle', on);
-      document.querySelectorAll('#viewOverview > [data-section]').forEach(sec => {
-        sec.setAttribute('draggable', on ? 'true' : 'false');
-      });
+      document.querySelectorAll('#viewOverview > [data-section]').forEach(sec => sec.setAttribute('draggable', on ? 'true' : 'false'));
     }
-
     function moveSection(card, dir) {
       const container = document.getElementById('viewOverview');
       if (dir === 'up') {
@@ -720,29 +688,20 @@
       }
       saveSectionOrder();
     }
-
     function initDragAndDrop() {
       const container = document.getElementById('viewOverview');
-      // Reliable click Up/Down buttons
       container.addEventListener('click', e => {
         const btn = e.target.closest('[data-move]');
-        if (!btn) return;
-        const card = btn.closest('[data-section]');
-        if (card) moveSection(card, btn.dataset.move);
+        if (btn) moveSection(btn.closest('[data-section]'), btn.dataset.move);
       });
-
       let dragged = null;
       container.addEventListener('dragstart', e => {
         if (!state.reorderMode) { e.preventDefault(); return; }
-        const card = e.target.closest('[data-section]');
-        if (!card) return;
-        dragged = card;
-        card.classList.add('dragging');
-        e.dataTransfer.effectAllowed = 'move';
+        dragged = e.target.closest('[data-section]');
+        if (dragged) dragged.classList.add('dragging');
       });
       container.addEventListener('dragover', e => {
-        if (!state.reorderMode || !dragged) return;
-        e.preventDefault();
+        if (!state.reorderMode || !dragged) return; e.preventDefault();
         const target = e.target.closest('[data-section]');
         container.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
         if (target && target !== dragged) {
@@ -754,34 +713,21 @@
       container.addEventListener('dragend', () => {
         if (dragged) dragged.classList.remove('dragging');
         container.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
-        dragged = null;
-        saveSectionOrder();
+        dragged = null; saveSectionOrder();
       });
-
-      // Touch drag via handle
       let touchCard = null;
       container.addEventListener('touchstart', e => {
         if (!state.reorderMode) return;
-        const handle = e.target.closest('.drag-handle');
-        if (!handle) return;
-        touchCard = handle.closest('[data-section]');
-        if (touchCard) touchCard.classList.add('dragging');
+        const h = e.target.closest('.drag-handle');
+        if (h) { touchCard = h.closest('[data-section]'); if (touchCard) touchCard.classList.add('dragging'); }
       }, { passive: true });
       container.addEventListener('touchmove', e => {
-        if (!state.reorderMode || !touchCard) return;
-        e.preventDefault();
+        if (!state.reorderMode || !touchCard) return; e.preventDefault();
         const y = e.touches[0].clientY;
-        const siblings = Array.from(container.querySelectorAll('[data-section]:not(.dragging):not(.hidden)'));
-        const next = siblings.find(el => y < el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2);
-        if (next) container.insertBefore(touchCard, next);
-        else container.appendChild(touchCard);
+        const next = Array.from(container.querySelectorAll('[data-section]:not(.dragging):not(.hidden)')).find(el => y < el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2);
+        if (next) container.insertBefore(touchCard, next); else container.appendChild(touchCard);
       }, { passive: false });
-      container.addEventListener('touchend', () => {
-        if (!touchCard) return;
-        touchCard.classList.remove('dragging');
-        touchCard = null;
-        saveSectionOrder();
-      });
+      container.addEventListener('touchend', () => { if (touchCard) { touchCard.classList.remove('dragging'); touchCard = null; saveSectionOrder(); } });
     }
 
     function showBanner(msg) { const el = document.getElementById('statusBanner'); if (!msg) { el.style.display = 'none'; return; } el.textContent = msg; el.style.display = 'block'; }
@@ -797,8 +743,7 @@
       return res.json();
     }
     async function syncDashboard() {
-      showBanner('');
-      const btn = document.getElementById('syncBtn'); btn.textContent = '…';
+      showBanner(''); const btn = document.getElementById('syncBtn'); btn.textContent = '…';
       try {
         const json = await apiCall('getDashboardData');
         if (!json || !json.ok || !isValidDashboard(json.data)) showBanner('Sync returned an incomplete payload — keeping last good snapshot.');
@@ -838,7 +783,82 @@
     function undoPaid(key) { saveJson(OVERLAY_KEY, loadJson(OVERLAY_KEY, []).filter(x => x.key !== key)); render(); }
     function deleteHold(id) { saveJson(HOLDS_KEY, loadJson(HOLDS_KEY, []).filter(h => h.id !== id)); render(); }
 
-    function renderPotInsights(d) {
+    /* DRILL-DOWN BUILDERS */
+    function openRunwayDrill(d, rec) {
+      let bal = Number(d.nonFuelCash || 0);
+      const pending = rec.cycleA.filter(b => b.uiStatus === 'Pending');
+      if (!pending.length) { openInsightModal('Bill Runway · Cycle A', '<div class="empty">All Cycle A bills are cleared or marked paid!</div>'); return; }
+      const rows = pending.map(b => {
+        bal = r2(bal - b.remaining);
+        return `<div class="row"><div class="row-l"><div class="row-title">${b.name}</div><div class="row-sub">${b.due} · ${b.account}</div></div><div class="row-r" style="flex-direction:column;align-items:flex-end;gap:1px;"><span class="amt">-${gbp(b.remaining)}</span><span class="sub" style="color:${bal >= 0 ? '#86efac' : '#fda4af'}">Bal: ${gbp(bal)}</span></div></div>`;
+      }).join('');
+      openInsightModal('Bill Runway · Cycle A', `<div class="sub" style="margin-bottom:8px;">Starting non-fuel cash: <strong>${gbp(d.nonFuelCash)}</strong></div>${rows}`);
+    }
+
+    function openFlowDrill(d) {
+      const txs = d.recentTransactions || [];
+      const credits = txs.filter(t => t.isCredit);
+      const debits = txs.filter(t => !t.isCredit);
+      const sumC = r2(credits.reduce((s, t) => s + t.amount, 0));
+      const sumD = r2(debits.reduce((s, t) => s + t.amount, 0));
+      const net = r2(sumC - sumD);
+      const html = `
+        <div class="grid-3" style="margin-top:0;margin-bottom:10px;">
+          <div class="kpi"><div class="k">Inflow</div><div class="v num-ok">+${gbp(sumC)}</div><div class="s">${credits.length} items</div></div>
+          <div class="kpi"><div class="k">Outflow</div><div class="v num-bad">-${gbp(sumD)}</div><div class="s">${debits.length} items</div></div>
+          <div class="kpi"><div class="k">Net</div><div class="v ${net >= 0 ? 'num-ok' : 'num-bad'}">${net >= 0 ? '+' : ''}${gbp(net)}</div><div class="s">Feed window</div></div>
+        </div>
+        <div class="label" style="margin-bottom:4px;">Credits (${credits.length})</div>
+        ${credits.length ? credits.map(t => `<div class="row"><div class="row-l"><div class="row-title">${t.desc}</div><div class="row-sub">${t.date} · ${t.category}</div></div><span class="amt num-ok">+${gbp(t.amount)}</span></div>`).join('') : '<div class="sub">None in recent feed.</div>'}
+      `;
+      openInsightModal('Inflow vs Outflow', html);
+    }
+
+    function openCycleCmpDrill(rec) {
+      const remA = r2(rec.cycleA.filter(b => b.uiStatus === 'Pending').reduce((s, b) => s + b.remaining, 0));
+      const clrA = r2(rec.cycleA.filter(b => b.uiStatus !== 'Pending').reduce((s, b) => s + b.dueAmount, 0));
+      const remB = r2(rec.cycleB.filter(b => b.uiStatus === 'Pending').reduce((s, b) => s + b.remaining, 0));
+      const clrB = r2(rec.cycleB.filter(b => b.uiStatus !== 'Pending').reduce((s, b) => s + b.dueAmount, 0));
+      const html = `
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="kpi"><div class="k">Cycle A Remaining</div><div class="v">${gbp(remA)}</div><div class="s">Cleared: ${gbp(clrA)}</div></div>
+          <div class="kpi"><div class="k">Cycle B Remaining</div><div class="v">${gbp(remB)}</div><div class="s">Cleared: ${gbp(clrB)}</div></div>
+        </div>
+        <div class="label" style="margin-bottom:4px;">Cycle B Pending Bills</div>
+        ${rec.cycleB.filter(b => b.uiStatus === 'Pending').map(b => `<div class="row"><div class="row-l"><div class="row-title">${b.name}</div><div class="row-sub">${b.due} · ${b.account}</div></div><span class="amt">${gbp(b.remaining)}</span></div>`).join('') || '<div class="sub">No Cycle B bills pending.</div>'}
+      `;
+      openInsightModal('Cycle A vs Cycle B Readiness', html);
+    }
+
+    function openMerchantsDrill(d) {
+      const mMap = new Map();
+      (d.recentTransactions || []).filter(t => !t.isCredit).forEach(t => {
+        const k = t.desc;
+        const cur = mMap.get(k) || { name: k, total: 0, count: 0, txs: [] };
+        cur.total = r2(cur.total + t.amount); cur.count += 1; cur.txs.push(t);
+        mMap.set(k, cur);
+      });
+      const list = Array.from(mMap.values()).sort((a, b) => b.total - a.total);
+      const html = list.map(m => `<div class="row"><div class="row-l"><div class="row-title">${m.name}</div><div class="row-sub">${m.count} transaction${m.count > 1 ? 's' : ''}</div></div><span class="amt">${gbp(m.total)}</span></div>`).join('') || '<div class="empty">No recent debits.</div>';
+      openInsightModal('Top Merchants · Recent Feed', html);
+    }
+
+    function openPotDrill(d, pot) {
+      const key = norm(pot.name);
+      const matches = (d.recentTransactions || []).filter(t => !t.isCredit && (norm(t.category).includes(key) || norm(t.desc).includes(key)));
+      const html = `
+        <div class="grid-3" style="margin-top:0;margin-bottom:10px;">
+          <div class="kpi"><div class="k">Spent</div><div class="v">${gbp(pot.spent)}</div></div>
+          <div class="kpi"><div class="k">Cap</div><div class="v">${gbp(pot.cap)}</div></div>
+          <div class="kpi"><div class="k">Remaining</div><div class="v ${pot.cap - pot.spent >= 0 ? 'num-ok' : 'num-bad'}">${gbp(r2(pot.cap - pot.spent))}</div></div>
+        </div>
+        <div class="label" style="margin-bottom:4px;">Recent Matching Debits</div>
+        ${matches.length ? matches.map(t => `<div class="row"><div class="row-l"><div class="row-title">${t.desc}</div><div class="row-sub">${t.date} · ${t.category}</div></div><span class="amt">-${gbp(t.amount)}</span></div>`).join('') : '<div class="sub">No recent feed items matched this pot name directly.</div>'}
+      `;
+      openInsightModal(pot.name + ' · Pot Details', html);
+    }
+
+    function renderUnifiedSpendPots(d) {
       const pots = (d.cycleAPots || []).slice().sort((a, b) => (b.cap > 0 ? b.spent / b.cap : 0) - (a.cap > 0 ? a.spent / a.cap : 0));
       const totalDays = Math.max(1, Number(d.cycleADaysTotal || 25));
       const remDays = Math.max(0, Math.min(totalDays, Number(d.cycleADaysRemaining ?? 0)));
@@ -849,6 +869,7 @@
       const totalRem = r2(totalCap - totalSpent);
       const usedPct = totalCap > 0 ? Math.round((totalSpent / totalCap) * 100) : 0;
       const dailySafe = remDays > 0 ? r2(Math.max(0, totalRem) / remDays) : 0;
+
       document.getElementById('potInsSpent').textContent = gbp(totalSpent);
       document.getElementById('potInsCap').textContent = 'of ' + gbp(totalCap) + ' cap';
       const remEl = document.getElementById('potInsRem'); remEl.textContent = gbp(totalRem); remEl.className = 'v ' + (totalRem >= 0 ? 'num-ok' : 'num-bad');
@@ -857,69 +878,107 @@
       document.getElementById('potInsDays').textContent = remDays + 'd left';
       const paceBadge = document.getElementById('potPaceBadge');
       if (totalCap > 0 && usedPct > 100) { paceBadge.textContent = 'Over Cap'; paceBadge.className = 'badge bad'; }
-      else if (totalCap > 0 && usedPct > elapsedPct + 12) { paceBadge.textContent = 'Fast Pace · ' + elapsedPct + '%'; paceBadge.className = 'badge warn'; }
+      else if (totalCap > 0 && usedPct > elapsedPct + 12) { paceBadge.textContent = 'Fast · ' + elapsedPct + '%'; paceBadge.className = 'badge warn'; }
       else { paceBadge.textContent = 'On Pace · ' + elapsedPct + '%'; paceBadge.className = 'badge ok'; }
+
+      // Donut
+      const svg = document.getElementById('spendDonut'), legend = document.getElementById('donutLegend');
+      let slices = pots.map(p => ({ name: p.name, value: r2(Number(p.spent || 0)) })).filter(x => x.value > 0).sort((a, b) => b.value - a.value);
+      if (!slices.length) {
+        const cm = new Map();
+        (d.recentTransactions || []).filter(tx => !tx.isCredit).forEach(tx => cm.set(tx.category || 'General', r2((cm.get(tx.category || 'General') || 0) + tx.amount)));
+        slices = Array.from(cm.entries()).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+      }
+      if (slices.length > 5) {
+        const top = slices.slice(0, 5), otherVal = r2(slices.slice(5).reduce((s, x) => s + x.value, 0));
+        if (otherVal > 0) top.push({ name: 'Other', value: otherVal }); slices = top;
+      }
+      const dTotal = r2(slices.reduce((s, x) => s + x.value, 0));
+      document.getElementById('donutTotal').textContent = gbp(dTotal);
+      svg.innerHTML = ''; legend.innerHTML = '';
+      if (dTotal <= 0) {
+        svg.innerHTML = '<circle cx="60" cy="60" r="46" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="14" />';
+        legend.innerHTML = '<div class="sub">No spending recorded yet.</div>';
+      } else {
+        const r = 46, circ = 2 * Math.PI * r; let offset = 0;
+        slices.forEach((s, i) => {
+          const col = CHART_COLORS[i % CHART_COLORS.length], frac = s.value / dTotal, dash = frac * circ;
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', '60'); c.setAttribute('cy', '60'); c.setAttribute('r', String(r));
+          c.setAttribute('fill', 'none'); c.setAttribute('stroke', col); c.setAttribute('stroke-width', '14');
+          c.setAttribute('stroke-dasharray', `${dash.toFixed(2)} ${circ.toFixed(2)}`); c.setAttribute('stroke-dashoffset', String(-offset));
+          svg.appendChild(c); offset += dash;
+          const row = document.createElement('div'); row.className = 'legend-row';
+          row.innerHTML = `<div class="legend-l"><span class="dot" style="background:${col};"></span><span class="legend-name">${s.name}</span></div><span class="legend-val">${gbp(s.value)} · ${Math.round(frac * 100)}%</span>`;
+          legend.appendChild(row);
+        });
+      }
+
+      // Tappable pace bars
       const listEl = document.getElementById('potInsightsList'); listEl.innerHTML = '';
-      if (!pots.length) { listEl.innerHTML = '<div class="empty">No Cycle A spending pots found yet.</div>'; return; }
+      if (!pots.length) { listEl.innerHTML = '<div class="empty">No Cycle A spending pots found.</div>'; return; }
       pots.forEach(p => {
         const spent = r2(Number(p.spent || 0)), cap = r2(Number(p.cap || 0)), rem = r2(cap - spent);
         const pct = cap > 0 ? Math.round((spent / cap) * 100) : 0, proj = r2((spent / elapsedDays) * totalDays);
         const over = cap > 0 && spent > cap, hot = !over && cap > 0 && (pct >= 80 || proj > cap * 1.05);
-        const statusTag = over ? '<span class="badge bad">Over</span>' : (hot ? '<span class="badge warn">Watch Pace</span>' : '<span class="badge ok">On Track</span>');
+        const statusTag = over ? '<span class="badge bad">Over</span>' : (hot ? '<span class="badge warn">Watch</span>' : '<span class="badge ok">On Track</span>');
         const barColor = over ? 'var(--bad)' : (hot ? 'var(--warn)' : 'var(--accent)');
-        const item = document.createElement('div'); item.className = 'pot-item';
+        const item = document.createElement('div'); item.className = 'pot-item tappable';
         item.innerHTML = `<div class="pot-top"><span class="pot-name">${p.name}</span>${statusTag}</div><div class="seg-bar" style="margin:0;"><span style="width:${Math.min(100, pct)}%;background:${barColor};"></span>${cap > 0 ? `<i class="pace-marker" style="left:${Math.min(99, elapsedPct)}%;"></i>` : ''}</div><div class="pot-sub"><span>${gbp(spent)} / ${gbp(cap)} (${pct}%)</span><span>${over ? gbp(Math.abs(rem)) + ' over' : gbp(rem) + ' left'} · Est ${gbp(proj)}</span></div>`;
+        item.addEventListener('click', () => openPotDrill(d, p));
         listEl.appendChild(item);
       });
     }
 
-    function renderDonut(d) {
-      const svg = document.getElementById('spendDonut'), legend = document.getElementById('donutLegend'), srcSub = document.getElementById('donutSourceSub');
-      let slices = (d.cycleAPots || []).map(p => ({ name: p.name, value: r2(Number(p.spent || 0)) })).filter(x => x.value > 0).sort((a, b) => b.value - a.value);
-      if (slices.length > 0) srcSub.textContent = 'Cycle A pots';
-      else {
-        srcSub.textContent = 'Recent feed categories';
-        const catMap = new Map();
-        (d.recentTransactions || []).filter(tx => !tx.isCredit).forEach(tx => { const c = tx.category || 'General'; catMap.set(c, r2((catMap.get(c) || 0) + Number(tx.amount || 0))); });
-        slices = Array.from(catMap.entries()).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
-      }
-      if (slices.length > 5) {
-        const top = slices.slice(0, 5), otherVal = r2(slices.slice(5).reduce((s, x) => s + x.value, 0));
-        if (otherVal > 0) top.push({ name: 'Other', value: otherVal });
-        slices = top;
-      }
-      const total = r2(slices.reduce((s, x) => s + x.value, 0));
-      document.getElementById('donutTotal').textContent = gbp(total);
-      svg.innerHTML = ''; legend.innerHTML = '';
-      if (total <= 0) { svg.innerHTML = '<circle cx="60" cy="60" r="46" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="14" />'; legend.innerHTML = '<div class="sub">No spending recorded yet.</div>'; return; }
-      const r = 46, circ = 2 * Math.PI * r; let offset = 0;
-      slices.forEach((s, i) => {
-        const col = CHART_COLORS[i % CHART_COLORS.length], frac = s.value / total, dash = frac * circ;
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('cx', '60'); circle.setAttribute('cy', '60'); circle.setAttribute('r', String(r));
-        circle.setAttribute('fill', 'none'); circle.setAttribute('stroke', col); circle.setAttribute('stroke-width', '14');
-        circle.setAttribute('stroke-dasharray', `${dash.toFixed(2)} ${circ.toFixed(2)}`); circle.setAttribute('stroke-dashoffset', String(-offset));
-        svg.appendChild(circle); offset += dash;
-        const row = document.createElement('div'); row.className = 'legend-row';
-        row.innerHTML = `<div class="legend-l"><span class="dot" style="background:${col};"></span><span class="legend-name">${s.name}</span></div><span class="legend-val">${gbp(s.value)} · ${Math.round(frac * 100)}%</span>`;
-        legend.appendChild(row);
-      });
+    function renderCashFlow(d, rec) {
+      const remA = r2(rec.cycleA.filter(b => b.uiStatus === 'Pending').reduce((s, b) => s + b.remaining, 0));
+      const remB = r2(rec.cycleB.filter(b => b.uiStatus === 'Pending').reduce((s, b) => s + b.remaining, 0));
+      const rVal = r2(Number(d.nonFuelCash || 0) - remA);
+      const rwEl = document.getElementById('runwayValue');
+      rwEl.textContent = gbp(rVal); rwEl.className = 'v ' + (rVal >= 0 ? 'num-ok' : 'num-bad');
+
+      const txs = d.recentTransactions || [];
+      const sumC = r2(txs.filter(t => t.isCredit).reduce((s, t) => s + t.amount, 0));
+      const sumD = r2(txs.filter(t => !t.isCredit).reduce((s, t) => s + t.amount, 0));
+      const net = r2(sumC - sumD);
+      const flEl = document.getElementById('flowNetValue');
+      flEl.textContent = (net >= 0 ? '+' : '') + gbp(net); flEl.className = 'v ' + (net >= 0 ? 'num-ok' : 'num-bad');
+      const nfBadge = document.getElementById('netFlowBadge');
+      nfBadge.textContent = net >= 0 ? 'Surplus' : 'Deficit';
+      nfBadge.className = 'badge ' + (net >= 0 ? 'ok' : 'bad');
+
+      const tot = Math.max(1, sumC + sumD);
+      document.getElementById('barInflow').style.width = ((sumC / tot) * 100).toFixed(1) + '%';
+      document.getElementById('barOutflow').style.width = ((sumD / tot) * 100).toFixed(1) + '%';
+      document.getElementById('cycleCmpVal').textContent = gbp(remA) + ' / ' + gbp(remB);
     }
 
-    function renderSparkline(d) {
+    function renderVelocityAndMerchants(d) {
       const wrap = document.getElementById('sparkContainer'), rangeEl = document.getElementById('sparkRange'), avgEl = document.getElementById('sparkAvg');
-      const dayMap = new Map();
-      (d.recentTransactions || []).filter(tx => !tx.isCredit && tx.date).forEach(tx => dayMap.set(tx.date, r2((dayMap.get(tx.date) || 0) + Number(tx.amount || 0))));
+      const dayMap = new Map(), mMap = new Map();
+      (d.recentTransactions || []).filter(tx => !tx.isCredit).forEach(tx => {
+        if (tx.date) dayMap.set(tx.date, r2((dayMap.get(tx.date) || 0) + tx.amount));
+        const cur = mMap.get(tx.desc) || { name: tx.desc, total: 0, count: 0 };
+        cur.total = r2(cur.total + tx.amount); cur.count += 1; mMap.set(tx.desc, cur);
+      });
       const dates = Array.from(dayMap.keys()).sort();
-      if (dates.length < 2) { wrap.innerHTML = '<div class="empty" style="padding:26px 0;">Not enough daily debit data for a trend line yet.</div>'; rangeEl.textContent = dates[0] || '—'; avgEl.textContent = 'Avg/day: ' + gbp(dates.length ? dayMap.get(dates[0]) : 0); return; }
-      const vals = dates.map(dt => dayMap.get(dt)), maxV = Math.max(...vals, 1), avgV = r2(vals.reduce((s, v) => s + v, 0) / vals.length);
-      rangeEl.textContent = dates[0].slice(5) + ' → ' + dates[dates.length - 1].slice(5); avgEl.textContent = 'Avg/day: ' + gbp(avgV);
-      const W = 320, H = 84, padX = 8, padY = 10;
-      const pts = vals.map((v, i) => [padX + (i / (vals.length - 1)) * (W - padX * 2), H - padY - (v / maxV) * (H - padY * 2)]);
-      const linePath = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-      const areaPath = linePath + ` L${pts[pts.length - 1][0].toFixed(1)},${H - padY} L${pts[0][0].toFixed(1)},${H - padY} Z`;
-      const circles = pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === pts.length - 1 ? 4 : 2.5}" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.2" />`).join('');
-      wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34" /><stop offset="100%" stop-color="var(--accent)" stop-opacity="0" /></linearGradient></defs><path d="${areaPath}" fill="url(#sparkGrad)" /><path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />${circles}</svg>`;
+      if (dates.length < 2) {
+        wrap.innerHTML = '<div class="empty" style="padding:20px 0;">Not enough daily debit data for a trend line yet.</div>';
+        rangeEl.textContent = dates[0] || '—'; avgEl.textContent = 'Avg/day: ' + gbp(dates.length ? dayMap.get(dates[0]) : 0);
+      } else {
+        const vals = dates.map(dt => dayMap.get(dt)), maxV = Math.max(...vals, 1), avgV = r2(vals.reduce((s, v) => s + v, 0) / vals.length);
+        rangeEl.textContent = dates[0].slice(5) + ' → ' + dates[dates.length - 1].slice(5); avgEl.textContent = 'Avg/day: ' + gbp(avgV);
+        const W = 320, H = 80, padX = 8, padY = 10;
+        const pts = vals.map((v, i) => [padX + (i / (vals.length - 1)) * (W - padX * 2), H - padY - (v / maxV) * (H - padY * 2)]);
+        const linePath = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+        const areaPath = linePath + ` L${pts[pts.length - 1][0].toFixed(1)},${H - padY} L${pts[0][0].toFixed(1)},${H - padY} Z`;
+        const circles = pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === pts.length - 1 ? 4 : 2.5}" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.2" />`).join('');
+        wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34" /><stop offset="100%" stop-color="var(--accent)" stop-opacity="0" /></linearGradient></defs><path d="${areaPath}" fill="url(#sparkGrad)" /><path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />${circles}</svg>`;
+      }
+      const topM = Array.from(mMap.values()).sort((a, b) => b.total - a.total).slice(0, 3);
+      const mEl = document.getElementById('topMerchantsList');
+      mEl.innerHTML = topM.map(m => `<div class="row tappable" data-mopen="1"><div class="row-l"><div class="row-title">${m.name}</div><div class="row-sub">${m.count} debit${m.count > 1 ? 's' : ''}</div></div><span class="amt">${gbp(m.total)}</span></div>`).join('');
+      mEl.querySelectorAll('[data-mopen]').forEach(el => el.addEventListener('click', () => openMerchantsDrill(d)));
     }
 
     function renderBillRow(b, cycleKey) {
@@ -954,11 +1013,9 @@
       document.getElementById('cycleDaysLeft').textContent = remDays + 'd';
       document.getElementById('cycleLabel').textContent = (d.cycleLabel || 'Cycle A') + ' · ' + remDays + 'd of ' + totalDays + 'd';
       const ceilingEl = document.getElementById('realCashCeiling');
-      ceilingEl.textContent = gbp(rec.realCashCeiling);
-      ceilingEl.className = 'hero-num ' + (rec.realCashCeiling >= 0 ? 'num-ok' : 'num-bad');
+      ceilingEl.textContent = gbp(rec.realCashCeiling); ceilingEl.className = 'hero-num ' + (rec.realCashCeiling >= 0 ? 'num-ok' : 'num-bad');
       const health = document.getElementById('healthBadge');
-      health.textContent = rec.realCashCeiling >= 0 ? '● Healthy' : '● Tight';
-      health.className = 'badge ' + (rec.realCashCeiling >= 0 ? 'ok' : 'bad');
+      health.textContent = rec.realCashCeiling >= 0 ? '● Healthy' : '● Tight'; health.className = 'badge ' + (rec.realCashCeiling >= 0 ? 'ok' : 'bad');
       document.getElementById('nonFuelCash').textContent = gbp(d.nonFuelCash);
       document.getElementById('activeDueSub').textContent = 'Due: ' + gbp(rec.upcomingCommitments);
       document.getElementById('fuelReserve').textContent = gbp(d.fuelReserve);
@@ -973,9 +1030,9 @@
       document.getElementById('barHolds').style.width = (((rec.overlayTotal + rec.holdsTotal) / totalPool) * 100).toFixed(1) + '%';
       document.getElementById('barFuel').style.width = ((Number(d.fuelReserve || 0) / totalPool) * 100).toFixed(1) + '%';
 
-      renderPotInsights(d);
-      renderDonut(d);
-      renderSparkline(d);
+      renderUnifiedSpendPots(d);
+      renderCashFlow(d, rec);
+      renderVelocityAndMerchants(d);
 
       const ab = d.accountBreakdown || {};
       document.getElementById('accountsTotal').textContent = 'Total: ' + gbp(d.nonFuelCash);
@@ -1060,36 +1117,28 @@
       choresEl.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', async () => { await apiCall('deleteChore', [btn.dataset.del]); syncDashboard(); }));
     }
 
-    // Wire UI
+    // Wire events
     applyTheme(state.theme);
     applySectionOrder();
     initDragAndDrop();
 
+    document.getElementById('closeInsightBtn').addEventListener('click', () => document.getElementById('insightModal').classList.add('hidden'));
+    document.getElementById('insightModal').addEventListener('click', e => { if (e.target.id === 'insightModal') e.currentTarget.classList.add('hidden'); });
+    document.getElementById('tileRunway').addEventListener('click', () => { if (state.data) openRunwayDrill(state.data, reconcile(state.data)); });
+    document.getElementById('tileFlow').addEventListener('click', () => { if (state.data) openFlowDrill(state.data); });
+    document.getElementById('tileCycleCmp').addEventListener('click', () => { if (state.data) openCycleCmpDrill(reconcile(state.data)); });
+    document.getElementById('openMerchantsLink').addEventListener('click', () => { if (state.data) openMerchantsDrill(state.data); });
+    document.getElementById('acctBarclays').addEventListener('click', () => { state.acctFilter = 'Barclays'; document.querySelectorAll('[data-acct]').forEach(b => b.classList.toggle('active', b.dataset.acct === 'Barclays')); switchView('bills'); render(); });
+    document.getElementById('acctHsbc').addEventListener('click', () => { state.acctFilter = 'HSBC'; document.querySelectorAll('[data-acct]').forEach(b => b.classList.toggle('active', b.dataset.acct === 'HSBC')); switchView('bills'); render(); });
+
     document.getElementById('syncBtn').addEventListener('click', syncDashboard);
     document.getElementById('jumpBillsBtn').addEventListener('click', () => switchView('bills'));
-    document.getElementById('reorderBtn').addEventListener('click', () => {
-      if (state.activeView !== 'overview') switchView('overview');
-      setReorderMode(!state.reorderMode);
-    });
+    document.getElementById('reorderBtn').addEventListener('click', () => { if (state.activeView !== 'overview') switchView('overview'); setReorderMode(!state.reorderMode); });
     document.getElementById('doneOrderBtn').addEventListener('click', () => setReorderMode(false));
-    document.getElementById('resetOrderBtn').addEventListener('click', () => {
-      saveJson(ORDER_KEY, DEFAULT_ORDER);
-      applySectionOrder();
-    });
-    document.getElementById('themeBtn').addEventListener('click', () => {
-      state.previewTheme = state.theme;
-      renderThemeGrid();
-      document.getElementById('themeModal').classList.remove('hidden');
-    });
-    document.getElementById('cancelThemeBtn').addEventListener('click', () => {
-      state.previewTheme = state.theme;
-      setBodyTheme(state.theme);
-      document.getElementById('themeModal').classList.add('hidden');
-    });
-    document.getElementById('applyThemeBtn').addEventListener('click', () => {
-      applyTheme(state.previewTheme);
-      document.getElementById('themeModal').classList.add('hidden');
-    });
+    document.getElementById('resetOrderBtn').addEventListener('click', () => { saveJson(ORDER_KEY, DEFAULT_ORDER); applySectionOrder(); });
+    document.getElementById('themeBtn').addEventListener('click', () => { state.previewTheme = state.theme; renderThemeGrid(); document.getElementById('themeModal').classList.remove('hidden'); });
+    document.getElementById('cancelThemeBtn').addEventListener('click', () => { state.previewTheme = state.theme; setBodyTheme(state.theme); document.getElementById('themeModal').classList.add('hidden'); });
+    document.getElementById('applyThemeBtn').addEventListener('click', () => { applyTheme(state.previewTheme); document.getElementById('themeModal').classList.add('hidden'); });
     document.getElementById('receiptBtn').addEventListener('click', () => document.getElementById('receiptModal').classList.remove('hidden'));
     document.getElementById('closeReceiptBtn').addEventListener('click', () => document.getElementById('receiptModal').classList.add('hidden'));
     document.getElementById('saveReceiptBtn').addEventListener('click', () => {

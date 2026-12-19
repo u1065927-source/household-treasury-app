@@ -266,7 +266,7 @@
 
     .app-shell {
       position: relative; overflow-x: clip; z-index: 1; max-width: 480px; margin: 0 auto;
-      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(44px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(96px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
       display: flex; flex-direction: column; gap: 15px;
     }
 
@@ -572,6 +572,116 @@
     .toast-pill.show { opacity: 1; transform: translateY(0); }
     .toast-pill.success { border-color: var(--cyan-border); }
     .toast-pill.error { border-color: var(--rose-border); color: var(--rose-text); }
+
+    /* Narrow screen topbar polish */
+    .brand-title { overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 410px) {
+      .ver-pill { display: none; }
+      .brand-title { font-size: 13.5px; }
+    }
+
+    /* App-in-app views & persistent bottom nav */
+    .app-view { display: flex; flex-direction: column; gap: 15px; }
+    .app-view.hidden { display: none; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 456px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      z-index: 40;
+    }
+
+    .nav-tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 12px;
+      border: none;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+
+    /* Chore Checklist Rows */
+    .chore-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-sub);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--sub-shadow);
+      cursor: pointer;
+      transition: opacity 0.18s ease, border-color 0.18s ease;
+    }
+    .chore-row.done { opacity: 0.55; }
+    .chore-row.done .chore-title { text-decoration: line-through; color: var(--text-muted); }
+
+    .chore-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--border-hairline);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--btn-text);
+    }
+    .chore-row.done .chore-check {
+      background: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    .chore-meta-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chore-del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 4px 6px;
+      cursor: pointer;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .chore-del-btn:hover { color: var(--rose-text); background: var(--rose-soft); }
   </style>
 </head>
 <body>
@@ -604,6 +714,7 @@
       </div>
     </header>
 
+    <div id="viewTreasury" class="app-view">
     <section class="glass-card hero-card">
       <div class="hero-top">
         <span class="eyebrow">Real Cash Ceiling <span class="drill-hint-pill" onclick="openCeilingAnalysis()" style="margin-left:6px; cursor:pointer;">Analyze ↗</span></span>
@@ -778,6 +889,51 @@
       </div>
       <div id="recentFeedList"></div>
     </section>
+    </div><!-- /#viewTreasury -->
+
+    <div id="viewChores" class="app-view hidden">
+      <section class="glass-card hero-card">
+        <div class="hero-top">
+          <span class="eyebrow">Household Chores</span>
+          <span class="health-pill healthy" id="choreProgressBadge">0 / 0 Done</span>
+        </div>
+        <div class="hero-amount tabular" id="chorePercentText">0%</div>
+        <div class="runway-wrap">
+          <div class="runway-meta">
+            <span id="choreRemainingLabel">0 tasks left</span>
+            <span id="choreSyncLabel">Synced with Sheet</span>
+          </div>
+          <div class="runway-bar">
+            <div class="runway-fill" id="choreProgressFill" style="width:0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="quick-dock" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+        <button type="button" class="dock-btn accent-dock" onclick="openAddChoreModal()">
+          <span class="dock-icon">➕</span><span>Add Chore</span>
+        </button>
+        <button type="button" class="dock-btn" onclick="openThemeModal()">
+          <span class="dock-icon">🎨</span><span>Themes</span>
+        </button>
+        <button type="button" class="dock-btn" onclick="loadData(true)">
+          <span class="dock-icon">↻</span><span>Sync Now</span>
+        </button>
+      </div>
+
+      <section class="glass-card">
+        <div class="sec-head">
+          <span class="sec-title">Checklist</span>
+          <div class="seg-pills">
+            <button class="seg-btn active" data-chore-filter="all" onclick="setChoreFilter('all')">All</button>
+            <button class="seg-btn" data-chore-filter="Daily" onclick="setChoreFilter('Daily')">Daily</button>
+            <button class="seg-btn" data-chore-filter="Weekly" onclick="setChoreFilter('Weekly')">Weekly</button>
+            <button class="seg-btn" data-chore-filter="One-off" onclick="setChoreFilter('One-off')">One-off</button>
+          </div>
+        </div>
+        <div class="bill-list" id="choresList"></div>
+      </section>
+    </div><!-- /#viewChores -->
   </div>
 
   <!-- Theme Picker Modal -->
@@ -918,6 +1074,42 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="addChoreModal" onclick="if(event.target===this) closeAddChoreModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="cycle-name">Add Chore</div>
+          <div class="cycle-dates">Saves straight to your Chores tab</div>
+        </div>
+        <button class="modal-close" onclick="closeAddChoreModal()">✕</button>
+      </div>
+      <input type="text" id="choreTaskInput" class="field-input" placeholder="Task (e.g. Empty dishwasher, Bins out)" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <select id="choreAssignedInput" class="field-input">
+          <option value="Shared">Shared</option>
+          <option value="Anthony">Anthony</option>
+          <option value="Lisa">Lisa</option>
+        </select>
+        <select id="choreFreqInput" class="field-input">
+          <option value="Daily">Daily</option>
+          <option value="Weekly">Weekly</option>
+          <option value="One-off">One-off</option>
+        </select>
+      </div>
+      <input type="text" id="choreDueInput" class="field-input" placeholder="Due (e.g. Tonight, Tue, Weekend)" />
+      <button class="primary-btn" id="saveChoreBtn" onclick="submitNewChore()">Save Chore</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="App switcher">
+    <button type="button" class="nav-tab-btn active" id="navBtnTreasury" onclick="switchAppView('treasury')">
+      <span>💷</span><span>Treasury</span>
+    </button>
+    <button type="button" class="nav-tab-btn" id="navBtnChores" onclick="switchAppView('chores')">
+      <span>✅</span><span>Chores</span>
+    </button>
+  </nav>
+
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbynaEn1IRThcqMP8DrLYR-Tghqh9bfMnyvZD1R36Iv2v5AQl6a5pAt0zbVLmUkth4eZzQ/exec';
     const UI_VERSION = 'v2.2.1';
@@ -958,6 +1150,7 @@
       cycleB: [
         { row: 20, name: 'Netflix', due: 'Day 20', account: 'HSBC', dueAmount: 20.99, remaining: 0, status: 'Cleared' }
       ],
+      chores: [],
       recentTransactions: [
         { desc: 'Uber Trip', date: '18 Dec', category: 'Fuel & Transport', amount: 5.94, isCredit: false },
         { desc: 'Tesco Express', date: '18 Dec', category: 'Groceries', amount: 42.10, isCredit: false },
@@ -1020,7 +1213,13 @@
         clearTimeout(t);
         const json = await resp.json();
         if (json && json.ok && json.data) {
+          const localChores = (state.chores && state.chores.length) ? state.chores : loadChoresLocal_();
           state = json.data;
+          if (Array.isArray(json.data.chores)) {
+            saveChoresLocal_();
+          } else {
+            state.chores = localChores;
+          }
           if (isManual) showToast('Synced with live sheet', 'success');
         } else {
           throw new Error((json && json.error) || 'Empty response from Code.gs');
@@ -1089,7 +1288,7 @@
       fill.style.width = `${Math.min(100, usedPct)}%`;
       fill.style.background = usedPct >= 100 ? '#e11d48' : (usedPct >= 75 ? '#f59e0b' : 'var(--split-fuel)');
 
-      renderHolds(); renderAccounts(); renderPots(); renderBills(); renderFeed();
+      renderHolds(); renderAccounts(); renderPots(); renderBills(); renderFeed(); renderChores();
     }
 
     function renderHolds() {
@@ -1296,6 +1495,168 @@
     function submitTankGauge() { state.fuelReserveMeta.estFullnessPct = Number(document.getElementById('tankGaugeSlider').value); closeFuelAdjustModal(); renderAll(); showToast('Tank gauge updated', 'success'); }
     function resetTankGauge() { state.fuelReserveMeta.estFullnessPct = 50; closeFuelAdjustModal(); renderAll(); showToast('Tank gauge reset to auto', 'success'); }
     function submitFuelExactTotal() { const v = parseFloat(document.getElementById('fuelAmountInput').value); if (!isNaN(v) && v >= 0) state.fuelReserveMeta.fuelCap = v; closeFuelAdjustModal(); renderAll(); showToast('Fuel cap updated in preview', 'success'); }
+
+
+    // ============================================================
+    // HOUSEHOLD CHORES SUB-APP (App-in-App)
+    // ============================================================
+    let activeView = 'treasury';
+    let choreFilter = 'all';
+
+    function saveChoresLocal_() {
+      try { localStorage.setItem('treasury-chores-cache', JSON.stringify(state.chores || [])); } catch (e) {}
+    }
+
+    function loadChoresLocal_() {
+      try {
+        const raw = localStorage.getItem('treasury-chores-cache');
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [];
+    }
+
+    function switchAppView(view) {
+      activeView = view;
+      const isChores = view === 'chores';
+      document.getElementById('viewTreasury').classList.toggle('hidden', isChores);
+      document.getElementById('viewChores').classList.toggle('hidden', !isChores);
+      document.getElementById('navBtnTreasury').classList.toggle('active', !isChores);
+      document.getElementById('navBtnChores').classList.toggle('active', isChores);
+
+      const titleSpan = document.querySelector('.brand-title span:first-child');
+      if (titleSpan) titleSpan.textContent = isChores ? 'Household Chores' : 'Household Treasury';
+
+      const actionBtn = document.querySelector('.topbar-actions .refresh-btn');
+      if (actionBtn) {
+        actionBtn.textContent = isChores ? '+ Chore' : '+ Receipt';
+        actionBtn.setAttribute('onclick', isChores ? 'openAddChoreModal()' : 'openQuickPotModal()');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (isChores) renderChores();
+    }
+
+    function setChoreFilter(f) {
+      choreFilter = f;
+      document.querySelectorAll('[data-chore-filter]').forEach((b) =>
+        b.classList.toggle('active', b.getAttribute('data-chore-filter') === f)
+      );
+      renderChores();
+    }
+
+    function renderChores() {
+      if (!Array.isArray(state.chores)) state.chores = loadChoresLocal_();
+      const all = state.chores || [];
+      const doneCount = all.filter((c) => c.done).length;
+      const pct = all.length ? Math.round((doneCount / all.length) * 100) : 0;
+
+      const badge = document.getElementById('choreProgressBadge');
+      if (!badge) return;
+      badge.textContent = `${doneCount} / ${all.length} Done`;
+      document.getElementById('chorePercentText').textContent = `${pct}%`;
+      document.getElementById('choreRemainingLabel').textContent = `${all.length - doneCount} task${all.length - doneCount === 1 ? '' : 's'} left`;
+      document.getElementById('choreProgressFill').style.width = `${pct}%`;
+
+      const visible = choreFilter === 'all' ? all : all.filter((c) => c.frequency === choreFilter);
+      const el = document.getElementById('choresList');
+      if (!visible.length) {
+        el.innerHTML = '<div class="empty-state">No chores here yet. Tap <strong>+ Chore</strong> to add one.</div>';
+        return;
+      }
+
+      const sorted = [...visible].sort((a, b) => Number(a.done) - Number(b.done));
+      el.innerHTML = sorted.map((c) => `
+        <div class="chore-row ${c.done ? 'done' : ''}" onclick="toggleChore('${escapeHtml(c.id)}', ${!c.done})">
+          <div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">
+            <div class="chore-check">${c.done ? '✓' : ''}</div>
+            <div style="min-width:0;">
+              <div class="chore-title bill-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(c.task)}</div>
+              <div class="bill-meta">${escapeHtml(c.assigned || 'Shared')}${c.due ? ' · ' + escapeHtml(c.due) : ''}</div>
+            </div>
+          </div>
+          <span class="chore-meta-pill">${escapeHtml(c.frequency || 'Weekly')}</span>
+          <button type="button" class="chore-del-btn" aria-label="Delete chore" onclick="event.stopPropagation(); deleteChore('${escapeHtml(c.id)}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function toggleChore(id, done) {
+      const item = (state.chores || []).find((c) => String(c.id) === String(id));
+      if (item) item.done = done;
+      saveChoresLocal_();
+      renderChores();
+
+      try {
+        const resp = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'toggleChore', args: [id, done] })
+        });
+        const json = await resp.json();
+        if (!json || !json.ok) throw new Error((json && json.error) || 'Failed to update');
+      } catch (e) {
+        showToast('Saved locally — sync pending', 'error');
+      }
+    }
+
+    async function deleteChore(id) {
+      state.chores = (state.chores || []).filter((c) => String(c.id) !== String(id));
+      saveChoresLocal_();
+      renderChores();
+
+      try {
+        const resp = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'deleteChore', args: [id] })
+        });
+        const json = await resp.json();
+        if (!json || !json.ok) throw new Error((json && json.error) || 'Delete failed');
+        showToast('Chore removed', 'success');
+      } catch (e) {
+        showToast('Removed locally', 'success');
+      }
+    }
+
+    function openAddChoreModal() {
+      document.getElementById('addChoreModal').classList.add('open');
+      setTimeout(() => document.getElementById('choreTaskInput').focus(), 100);
+    }
+    function closeAddChoreModal() { document.getElementById('addChoreModal').classList.remove('open'); }
+
+    async function submitNewChore() {
+      const task = document.getElementById('choreTaskInput').value.trim();
+      if (!task) { showToast('Enter a chore name', 'error'); return; }
+      const assigned = document.getElementById('choreAssignedInput').value;
+      const frequency = document.getElementById('choreFreqInput').value;
+      const due = document.getElementById('choreDueInput').value.trim();
+
+      const tempId = 'c_' + Date.now();
+      state.chores = state.chores || [];
+      state.chores.unshift({ id: tempId, task, assigned, frequency, due, done: false });
+      saveChoresLocal_();
+
+      document.getElementById('choreTaskInput').value = '';
+      document.getElementById('choreDueInput').value = '';
+      closeAddChoreModal();
+      renderChores();
+
+      try {
+        const resp = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'addChore', args: [task, assigned, frequency, due] })
+        });
+        const json = await resp.json();
+        if (json && json.ok && json.id) {
+          const target = state.chores.find((c) => c.id === tempId);
+          if (target) { target.id = json.id; saveChoresLocal_(); }
+        }
+        showToast('Chore added to sheet', 'success');
+      } catch (e) {
+        showToast('Saved locally — sheet sync pending', 'error');
+      }
+    }
 
     (function init() {
       let saved = 'nordic';

@@ -3,55 +3,88 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1220" />
+  <meta name="theme-color" content="#070c16" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Household Treasury · v3.0.0</title>
+  <title>Household Treasury · Pro v3.1.0</title>
   <style>
     :root {
-      --bg: #0b1220;
-      --card: #121c2e;
-      --card-2: #172338;
-      --border: #24334f;
-      --text: #f3f6fb;
-      --muted: #93a4bf;
+      --bg: #070c16;
+      --bg-grad: radial-gradient(circle at top right, rgba(56,189,248,0.12), transparent 45%), radial-gradient(circle at bottom left, rgba(236,72,153,0.08), transparent 40%);
+      --card: rgba(15, 23, 40, 0.86);
+      --card-solid: #0f1728;
+      --card-2: rgba(23, 35, 58, 0.82);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text: #f8fafc;
+      --muted: #94a3b8;
       --accent: #38bdf8;
       --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.16);
       --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
       --bad: #ef4444;
+      --bad-soft: rgba(239, 68, 68, 0.16);
       --fuel: #ec4899;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
     [data-theme="slate"] {
       --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #263449;
-      --border: #334155;
+      --card: rgba(30, 41, 59, 0.9);
+      --card-solid: #1e293b;
+      --card-2: rgba(51, 65, 85, 0.72);
+      --border: rgba(148, 163, 184, 0.22);
     }
-    * { box-sizing: border-box; }
+    [data-theme="emerald"] {
+      --bg: #051311;
+      --bg-grad: radial-gradient(circle at top right, rgba(16,185,129,0.14), transparent 45%);
+      --card: rgba(9, 29, 26, 0.9);
+      --card-2: rgba(15, 43, 39, 0.82);
+      --accent: #34d399;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
       color: var(--text);
-      padding: 12px 12px 92px;
+      padding: 14px 14px 96px;
+      line-height: 1.35;
     }
+    .shell { max-width: 680px; margin: 0 auto; }
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .title-wrap h1 { font-size: 18px; margin: 0; display: flex; align-items: center; gap: 6px; }
+    .title-wrap h1 {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
     .badge {
       font-size: 10px;
-      padding: 2px 7px;
+      padding: 2.5px 8px;
       border-radius: 999px;
-      background: rgba(56,189,248,0.16);
+      background: rgba(56,189,248,0.15);
+      border: 1px solid rgba(56,189,248,0.3);
       color: var(--accent);
       font-weight: 700;
-      letter-spacing: .03em;
+      letter-spacing: .04em;
+      text-transform: uppercase;
     }
-    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(34,197,94,0.35); color: #86efac; }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245,158,11,0.35); color: #fcd34d; }
+    .badge.bad { background: var(--bad-soft); border-color: rgba(239,68,68,0.35); color: #fca5a5; }
+    .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .actions { display: flex; gap: 6px; }
     .btn {
       border: 1px solid var(--border);
       background: var(--card-2);
@@ -59,80 +92,112 @@
       padding: 7px 11px;
       border-radius: 10px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      transition: transform .08s ease, opacity .15s ease;
     }
-    .btn.primary { background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.45); color: #86efac; }
-    .btn.warn { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
-    .btn.bad { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: var(--ok-soft); border-color: rgba(34,197,94,0.45); color: #86efac; }
+    .btn.warn { background: var(--warn-soft); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
+    .btn.bad { background: var(--bad-soft); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    .btn.accent { background: rgba(56,189,248,0.16); border-color: var(--border-strong); color: #7dd3fc; }
+
     .card {
       background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 18px;
+      padding: 15px;
       margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .hero-card {
+      border-color: rgba(56,189,248,0.22);
+      background: linear-gradient(155deg, rgba(19, 32, 56, 0.94), rgba(11, 18, 32, 0.94));
     }
     .card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .label { font-size: 11px; letter-spacing: .07em; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .big-num { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0; }
+    .label { font-size: 10.5px; letter-spacing: .09em; color: var(--muted); font-weight: 800; text-transform: uppercase; }
+    .big-num { font-size: 36px; font-weight: 850; letter-spacing: -0.03em; margin: 2px 0; }
     .num-ok { color: #86efac; }
     .num-bad { color: #fca5a5; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
     .mini {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 10px;
     }
-    .mini .k { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-    .mini .v { font-size: 15px; font-weight: 800; margin-top: 3px; }
+    .mini .k { font-size: 9.5px; color: var(--muted); text-transform: uppercase; font-weight: 800; letter-spacing: .05em; }
+    .mini .v { font-size: 16px; font-weight: 800; margin-top: 3px; }
     .mini .s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
     .bar {
       height: 8px;
-      background: #1e293b;
+      background: rgba(148,163,184,0.14);
       border-radius: 999px;
       overflow: hidden;
       display: flex;
       margin: 8px 0;
     }
-    .bar > span { height: 100%; display: block; }
-    .tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
+    .bar > span { height: 100%; display: block; transition: width .35s ease; }
+
+    .fuel-gauge {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(236, 72, 153, 0.08);
+      border: 1px solid rgba(236, 72, 153, 0.25);
     }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
     .tab {
       border: 1px solid var(--border);
       background: var(--card-2);
       color: var(--muted);
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
     .tab.active { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,0.16); }
+
+    .group-head {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin: 12px 0 4px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
     .list-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       padding: 10px 0;
       border-bottom: 1px solid rgba(255,255,255,0.06);
     }
     .list-row:last-child { border-bottom: none; }
     .row-main { min-width: 0; }
-    .row-title { font-size: 13px; font-weight: 700; }
+    .row-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .amt { font-size: 13px; font-weight: 800; }
+    .amt { font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
     .input {
       width: 100%;
       padding: 9px 11px;
@@ -145,23 +210,39 @@
     }
     .banner {
       display: none;
-      padding: 8px 11px;
-      border-radius: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
       font-size: 12px;
       margin-bottom: 10px;
-      background: rgba(245,158,11,0.16);
+      background: var(--warn-soft);
       border: 1px solid rgba(245,158,11,0.45);
       color: #fde68a;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 14px; z-index: 50;
+    }
+    .modal {
+      width: 100%; max-width: 520px;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
     }
     .nav {
       position: fixed;
       left: 0; right: 0; bottom: 0;
-      background: rgba(11,18,32,0.95);
+      background: rgba(7, 12, 22, 0.94);
+      backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+      z-index: 30;
     }
     .nav button {
       padding: 10px;
@@ -170,136 +251,170 @@
       background: var(--card);
       color: var(--muted);
       font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
     }
     .nav button.active {
       color: var(--text);
       border-color: var(--accent);
-      background: rgba(56,189,248,0.15);
+      background: rgba(56,189,248,0.16);
     }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="title-wrap">
-      <h1>Household Treasury <span class="badge" id="verBadge">v3.0.0</span></h1>
-      <div class="sub" id="cycleLabel">Loading cycle…</div>
+  <div class="shell">
+    <div class="topbar">
+      <div class="title-wrap">
+        <h1>Household Treasury <span class="badge" id="verBadge">v3.1.0</span></h1>
+        <div class="sub" id="cycleLabel">Loading cycle…</div>
+      </div>
+      <div class="actions">
+        <button class="btn accent" id="receiptBtn" type="button">+ Receipt</button>
+        <button class="btn" id="themeBtn" type="button">Theme</button>
+        <button class="btn primary" id="syncBtn" type="button">↻ Sync</button>
+      </div>
     </div>
-    <div style="display:flex; gap:6px;">
-      <button class="btn" id="themeBtn" type="button">Theme</button>
-      <button class="btn primary" id="syncBtn" type="button">↻ Sync</button>
-    </div>
+
+    <div class="banner" id="statusBanner"></div>
+
+    <!-- TREASURY VIEW -->
+    <main id="viewTreasury">
+      <section class="card hero-card">
+        <div class="card-head">
+          <span class="label">Real Cash Ceiling</span>
+          <span class="badge" id="healthBadge">Checking…</span>
+        </div>
+        <div class="big-num" id="realCashCeiling">£0.00</div>
+        <div class="sub" id="ceilingSub">Non-fuel cash minus active Cycle A unpaid bills &amp; holds</div>
+
+        <div class="bar" title="Bills · Paid Pending · Holds · Fuel">
+          <span id="barBills" style="background: var(--ok); width: 0%;"></span>
+          <span id="barHolds" style="background: var(--warn); width: 0%;"></span>
+          <span id="barFuel" style="background: var(--fuel); width: 0%;"></span>
+        </div>
+
+        <div class="grid-3">
+          <div class="mini">
+            <div class="k">Non-Fuel Cash</div>
+            <div class="v" id="nonFuelCash">£0.00</div>
+            <div class="s" id="activeDueSub">Active due: £0.00</div>
+          </div>
+          <div class="mini">
+            <div class="k">Fuel Reserve</div>
+            <div class="v" id="fuelReserve">£0.00</div>
+            <div class="s" id="fuelCapSub">Cap: £0.00</div>
+          </div>
+          <div class="mini">
+            <div class="k">Holds / Paid</div>
+            <div class="v" id="pendingOverlayTotal">£0.00</div>
+            <div class="s" id="pendingOverlayCount">0 items</div>
+          </div>
+        </div>
+
+        <div class="fuel-gauge">
+          <div class="card-head" style="margin-bottom:4px;">
+            <span class="label" style="color:#f9a8d4;">Fuel Tank &amp; Cap</span>
+            <span class="sub" id="fuelGaugeText" style="color:#fbcfe8;">0% est.</span>
+          </div>
+          <div class="bar" style="margin:4px 0 0;">
+            <span id="fuelGaugeBar" style="background: linear-gradient(90deg, #ec4899, #f472b6); width: 0%;"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="label">Accounts · Barclays vs HSBC</span>
+          <span class="sub" id="accountsTotal">Total: £0.00</span>
+        </div>
+        <div class="grid-2">
+          <div class="mini">
+            <div class="k">Barclays</div>
+            <div class="v" id="barclaysCash">£0.00</div>
+            <div class="s" id="barclaysBreakdown">Curr £0.00 · Sav £0.00</div>
+            <div class="s" id="barclaysDue">Active due: £0.00</div>
+          </div>
+          <div class="mini">
+            <div class="k">HSBC</div>
+            <div class="v" id="hsbcCash">£0.00</div>
+            <div class="s" id="hsbcBreakdown">Bank £0.00 · Flex £0.00</div>
+            <div class="s" id="hsbcDue">Active due: £0.00</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="label">Bill Cycles</span>
+          <div class="tabs" style="margin:0;">
+            <button class="tab active" data-cycle="A" type="button">Cycle A</button>
+            <button class="tab" data-cycle="B" type="button">Cycle B</button>
+          </div>
+        </div>
+        <div class="sub" id="billWindowSub" style="margin-bottom:4px;"></div>
+        <div id="billsList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="label">Spending Pots · Cycle A</span>
+          <span class="sub" id="potsTotalSub">£0.00 / £0.00</span>
+        </div>
+        <div id="potsList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="label">Recent Feed · Family</span>
+          <span class="sub" id="txCount">Last 0</span>
+        </div>
+        <input class="input" id="txSearch" placeholder="Filter merchant or category…" />
+        <div class="tabs">
+          <button class="tab active" data-txfilter="all" type="button">All</button>
+          <button class="tab" data-txfilter="debits" type="button">Debits</button>
+          <button class="tab" data-txfilter="credits" type="button">Credits</button>
+        </div>
+        <div id="txList"></div>
+      </section>
+    </main>
+
+    <!-- CHORES VIEW -->
+    <main id="viewChores" class="hidden">
+      <section class="card">
+        <div class="card-head">
+          <span class="label">Household Chores</span>
+          <span class="sub" id="choreCount">0 tasks</span>
+        </div>
+        <input class="input" id="choreTask" placeholder="Add chore (e.g. Take bins out)…" />
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input class="input" id="choreAssigned" placeholder="Assigned (Shared)" style="margin:0;" />
+          <input class="input" id="choreDue" placeholder="Due (e.g. Sun)" style="margin:0;" />
+        </div>
+        <button class="btn primary" id="addChoreBtn" type="button" style="width:100%;">+ Add Chore</button>
+        <div id="choresList" style="margin-top:10px;"></div>
+      </section>
+    </main>
   </div>
 
-  <div class="banner" id="statusBanner"></div>
-
-  <!-- TREASURY VIEW -->
-  <main id="viewTreasury">
-    <section class="card">
+  <!-- RECEIPT / HOLD MODAL -->
+  <div class="modal-backdrop hidden" id="receiptModal">
+    <div class="modal">
       <div class="card-head">
-        <span class="label">Real Cash Ceiling</span>
-        <span class="badge" id="healthBadge">Checking…</span>
+        <span class="label">Log Receipt / Temporary Hold</span>
+        <button class="btn" id="closeReceiptBtn" type="button">✕</button>
       </div>
-      <div class="big-num" id="realCashCeiling">£0.00</div>
-      <div class="sub" id="ceilingSub">Non-fuel cash minus active Cycle A unpaid bills</div>
-
-      <div class="bar">
-        <span id="barBills" style="background: var(--ok); width: 0%;"></span>
-        <span id="barHolds" style="background: var(--warn); width: 0%;"></span>
-        <span id="barFuel" style="background: var(--fuel); width: 0%;"></span>
-      </div>
-
-      <div class="grid-3">
-        <div class="mini">
-          <div class="k">Non-Fuel Cash</div>
-          <div class="v" id="nonFuelCash">£0.00</div>
-          <div class="s" id="activeDueSub">Active due: £0.00</div>
-        </div>
-        <div class="mini">
-          <div class="k">Fuel Reserve</div>
-          <div class="v" id="fuelReserve">£0.00</div>
-          <div class="s" id="fuelCapSub">Cap: £0.00</div>
-        </div>
-        <div class="mini">
-          <div class="k">Paid Pending</div>
-          <div class="v" id="pendingOverlayTotal">£0.00</div>
-          <div class="s" id="pendingOverlayCount">0 marked</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <span class="label">Accounts · Barclays vs HSBC</span>
-        <span class="sub" id="accountsTotal">Total: £0.00</span>
-      </div>
-      <div class="grid-2">
-        <div class="mini">
-          <div class="k">Barclays</div>
-          <div class="v" id="barclaysCash">£0.00</div>
-          <div class="s" id="barclaysBreakdown">Curr £0.00 · Sav £0.00</div>
-          <div class="s" id="barclaysDue">Active due: £0.00</div>
-        </div>
-        <div class="mini">
-          <div class="k">HSBC</div>
-          <div class="v" id="hsbcCash">£0.00</div>
-          <div class="s" id="hsbcBreakdown">Bank £0.00 · Flex £0.00</div>
-          <div class="s" id="hsbcDue">Active due: £0.00</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <span class="label">Bill Cycles</span>
-        <div class="tabs" style="margin:0;">
-          <button class="tab active" data-cycle="A" type="button">Cycle A</button>
-          <button class="tab" data-cycle="B" type="button">Cycle B</button>
-        </div>
-      </div>
-      <div class="sub" id="billWindowSub" style="margin-bottom:6px;"></div>
-      <div id="billsList"></div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <span class="label">Spending Pots · Cycle A</span>
-      </div>
-      <div id="potsList"></div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <span class="label">Recent Feed · Family</span>
-        <span class="sub" id="txCount">Last 0</span>
-      </div>
-      <input class="input" id="txSearch" placeholder="Filter merchant or category…" />
-      <div class="tabs">
-        <button class="tab active" data-txfilter="all" type="button">All</button>
-        <button class="tab" data-txfilter="debits" type="button">Debits</button>
-        <button class="tab" data-txfilter="credits" type="button">Credits</button>
-      </div>
-      <div id="txList"></div>
-    </section>
-  </main>
-
-  <!-- CHORES VIEW -->
-  <main id="viewChores" class="hidden">
-    <section class="card">
-      <div class="card-head">
-        <span class="label">Household Chores</span>
-        <span class="sub" id="choreCount">0 tasks</span>
-      </div>
-      <input class="input" id="choreTask" placeholder="Add chore (e.g. Take bins out)…" />
+      <input class="input" id="recDesc" placeholder="Merchant or note (e.g. Tesco Fuel)" />
       <div class="grid-2" style="margin-bottom:8px;">
-        <input class="input" id="choreAssigned" placeholder="Assigned (Shared)" style="margin:0;" />
-        <input class="input" id="choreDue" placeholder="Due (e.g. Sun)" style="margin:0;" />
+        <input class="input" id="recAmt" type="number" step="0.01" placeholder="Amount (£)" style="margin:0;" />
+        <select class="input" id="recType" style="margin:0;">
+          <option value="pot">Spending Pot Hold</option>
+          <option value="fuel">Fuel Hold</option>
+        </select>
       </div>
-      <button class="btn primary" id="addChoreBtn" type="button" style="width:100%;">+ Add Chore</button>
-      <div id="choresList" style="margin-top:10px;"></div>
-    </section>
-  </main>
+      <button class="btn primary" id="saveReceiptBtn" type="button" style="width:100%;">Save Hold</button>
+    </div>
+  </div>
 
   <nav class="nav">
     <button class="active" data-view="treasury" type="button">🏦 Treasury</button>
@@ -311,12 +426,15 @@
 
     const CACHE_KEY = 'ht_dashboard_cache_v3';
     const OVERLAY_KEY = 'ht_pending_web_payments_v3';
+    const HOLDS_KEY = 'ht_receipt_holds_v3';
+    const THEMES = ['', 'slate', 'emerald'];
 
     let state = {
-      data: loadCache(),
+      data: loadJson(CACHE_KEY, null),
       activeCycle: 'A',
       txFilter: 'all',
-      txQuery: ''
+      txQuery: '',
+      themeIdx: Number(localStorage.getItem('ht_theme_idx') || 0)
     };
 
     const gbp = n => {
@@ -326,20 +444,18 @@
     const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
     const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 
-    function loadCache() {
-      try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); }
-      catch { return null; }
+    function loadJson(key, fallback) {
+      try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v === null ? fallback : v; }
+      catch { return fallback; }
     }
-    function saveCache(d) {
-      localStorage.setItem(CACHE_KEY, JSON.stringify(d));
+    function saveJson(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
     }
-    function loadOverlay() {
-      try { return JSON.parse(localStorage.getItem(OVERLAY_KEY) || '[]'); }
-      catch { return []; }
+
+    function applyTheme() {
+      document.body.dataset.theme = THEMES[state.themeIdx % THEMES.length] || '';
     }
-    function saveOverlay(list) {
-      localStorage.setItem(OVERLAY_KEY, JSON.stringify(list));
-    }
+    applyTheme();
 
     function showBanner(msg) {
       const el = document.getElementById('statusBanner');
@@ -362,11 +478,6 @@
     }
 
     async function syncDashboard() {
-      if (!API_URL || API_URL.includes('PASTE_YOUR_')) {
-        showBanner('Set API_URL at the top of index.html to your deployed Apps Script Web App URL.');
-        render();
-        return;
-      }
       showBanner('');
       const btn = document.getElementById('syncBtn');
       btn.textContent = 'Syncing…';
@@ -376,7 +487,7 @@
           showBanner('Sync returned an incomplete payload — keeping last good snapshot.');
         } else {
           state.data = json.data;
-          saveCache(json.data);
+          saveJson(CACHE_KEY, json.data);
         }
       } catch (err) {
         showBanner('Sync failed (' + err.message + ') — showing last cached snapshot.');
@@ -397,10 +508,13 @@
           .map(b => billKey(b, b.cycle || 'A'))
       );
 
-      // Automatically prune temporary Mark Paid entries once Family supersedes them
-      const overlay = loadOverlay().filter(x => !clearedKeys.has(x.key));
-      saveOverlay(overlay);
+      // Auto-prune temporary Mark Paid entries once Family supersedes them
+      const overlay = loadJson(OVERLAY_KEY, []).filter(x => !clearedKeys.has(x.key));
+      saveJson(OVERLAY_KEY, overlay);
       const overlayMap = new Map(overlay.map(x => [x.key, x]));
+
+      const holds = loadJson(HOLDS_KEY, []);
+      const holdsTotal = r2(holds.reduce((s, h) => s + Number(h.amount || 0), 0));
 
       const apply = (bills, cKey) => (bills || []).map(b => {
         const key = billKey(b, cKey);
@@ -410,7 +524,7 @@
         if (overlayMap.has(key)) {
           return { ...b, key, remaining: 0, uiStatus: 'PendingBank' };
         }
-        return { ...b, key, remaining: Number(b.dueAmount || 0), uiStatus: 'Pending' };
+        return { ...b, key, remaining: Number(b.remaining ?? b.dueAmount ?? 0), uiStatus: b.status === 'Partial' ? 'Partial' : 'Pending' };
       });
 
       const cycleA = apply(data.cycleA, 'A');
@@ -419,30 +533,65 @@
       const barclaysDue = r2(cycleA.filter(b => /barclays/i.test(b.account)).reduce((s, b) => s + b.remaining, 0));
       const hsbcDue = r2(cycleA.filter(b => /hsbc/i.test(b.account)).reduce((s, b) => s + b.remaining, 0));
       const nonFuelCash = Number(data.nonFuelCash || 0);
-      const realCashCeiling = r2(nonFuelCash - upcomingCommitments);
+      const realCashCeiling = r2(nonFuelCash - upcomingCommitments - holdsTotal);
       const overlayTotal = r2(overlay.reduce((s, x) => s + Number(x.amount || 0), 0));
 
-      return { cycleA, cycleB, upcomingCommitments, barclaysDue, hsbcDue, realCashCeiling, overlay, overlayTotal };
+      return { cycleA, cycleB, upcomingCommitments, barclaysDue, hsbcDue, realCashCeiling, overlay, overlayTotal, holds, holdsTotal };
     }
 
     function markPaid(bill, cycleKey) {
       const key = billKey(bill, cycleKey);
-      const list = loadOverlay().filter(x => x.key !== key);
+      const list = loadJson(OVERLAY_KEY, []).filter(x => x.key !== key);
       list.push({
         key,
         name: bill.name,
         cycle: cycleKey,
         account: bill.account,
-        amount: Number(bill.dueAmount || 0),
+        amount: Number(bill.remaining ?? bill.dueAmount ?? 0),
         markedAt: new Date().toISOString()
       });
-      saveOverlay(list);
+      saveJson(OVERLAY_KEY, list);
       render();
     }
 
     function undoPaid(key) {
-      saveOverlay(loadOverlay().filter(x => x.key !== key));
+      saveJson(OVERLAY_KEY, loadJson(OVERLAY_KEY, []).filter(x => x.key !== key));
       render();
+    }
+
+    function renderBillRow(b, activeBills) {
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      let subText = b.due + ' · ' + b.account;
+      let btnHtml = `<button class="btn primary" data-pay="${b.key}" type="button">Mark Paid</button>`;
+      let amtText = gbp(b.dueAmount);
+
+      if (b.uiStatus === 'Cleared') {
+        subText = 'Cleared · ' + (b.matchedTx || b.matchReason || 'Family');
+        btnHtml = '<span class="badge ok">Cleared</span>';
+      } else if (b.uiStatus === 'PendingBank') {
+        subText = 'Paid · Pending Bank (' + b.due + ')';
+        btnHtml = `<button class="btn warn" data-undo="${b.key}" type="button">Undo</button>`;
+      } else if (b.uiStatus === 'Partial') {
+        subText = (b.matchReason || 'Partial') + ' · ' + (b.matchedTx || '');
+        amtText = gbp(b.remaining) + ' left';
+      } else if (b.candidates && b.candidates.length > 0) {
+        subText += ' · Near: ' + b.candidates[0].reason;
+      }
+
+      row.innerHTML = `
+        <div class="row-main">
+          <div class="row-title">${b.name}</div>
+          <div class="row-sub">${subText}</div>
+        </div>
+        <div class="row-right">
+          <span class="amt">${amtText}</span>
+          ${btnHtml}
+        </div>
+      `;
+      row.querySelector('[data-pay]')?.addEventListener('click', () => markPaid(b, state.activeCycle));
+      row.querySelector('[data-undo]')?.addEventListener('click', () => undoPaid(b.key));
+      return row;
     }
 
     function render() {
@@ -450,7 +599,7 @@
       if (!d) return;
 
       const rec = reconcile(d);
-      document.getElementById('verBadge').textContent = d.version || 'v3.0.0';
+      document.getElementById('verBadge').textContent = d.version || 'v3.1.0';
       document.getElementById('cycleLabel').textContent = (d.cycleLabel || 'Cycle A') + ' · ' + (d.cycleADaysRemaining ?? 0) + 'd left of ' + (d.cycleADaysTotal ?? 25) + 'd';
 
       const ceilingEl = document.getElementById('realCashCeiling');
@@ -459,17 +608,24 @@
 
       const health = document.getElementById('healthBadge');
       health.textContent = rec.realCashCeiling >= 0 ? '● Healthy' : '● Tight / Short';
+      health.className = 'badge ' + (rec.realCashCeiling >= 0 ? 'ok' : 'bad');
 
       document.getElementById('nonFuelCash').textContent = gbp(d.nonFuelCash);
       document.getElementById('activeDueSub').textContent = 'Due: ' + gbp(rec.upcomingCommitments);
       document.getElementById('fuelReserve').textContent = gbp(d.fuelReserve);
-      document.getElementById('fuelCapSub').textContent = 'Cap: ' + gbp(d.fuelReserveMeta ? d.fuelReserveMeta.fuelCap : 0);
-      document.getElementById('pendingOverlayTotal').textContent = gbp(rec.overlayTotal);
-      document.getElementById('pendingOverlayCount').textContent = rec.overlay.length + ' marked';
+      const fuelCap = d.fuelReserveMeta ? Number(d.fuelReserveMeta.fuelCap || 0) : 0;
+      const fuelSpent = d.fuelReserveMeta ? Number(d.fuelReserveMeta.spentInCycle || 0) : 0;
+      document.getElementById('fuelCapSub').textContent = 'Cap: ' + gbp(fuelCap);
+      document.getElementById('pendingOverlayTotal').textContent = gbp(r2(rec.overlayTotal + rec.holdsTotal));
+      document.getElementById('pendingOverlayCount').textContent = rec.overlay.length + ' paid · ' + rec.holds.length + ' hold';
 
-      const totalPool = Math.max(1, rec.upcomingCommitments + rec.overlayTotal + Number(d.fuelReserve || 0));
+      const estPct = d.fuelReserveMeta ? Number(d.fuelReserveMeta.estFullnessPct || 0) : 0;
+      document.getElementById('fuelGaugeBar').style.width = Math.min(100, Math.max(0, estPct)) + '%';
+      document.getElementById('fuelGaugeText').textContent = gbp(fuelSpent) + ' / ' + gbp(fuelCap) + ' spent · ' + estPct + '% est.';
+
+      const totalPool = Math.max(1, rec.upcomingCommitments + rec.overlayTotal + rec.holdsTotal + Number(d.fuelReserve || 0));
       document.getElementById('barBills').style.width = ((rec.upcomingCommitments / totalPool) * 100).toFixed(1) + '%';
-      document.getElementById('barHolds').style.width = ((rec.overlayTotal / totalPool) * 100).toFixed(1) + '%';
+      document.getElementById('barHolds').style.width = (((rec.overlayTotal + rec.holdsTotal) / totalPool) * 100).toFixed(1) + '%';
       document.getElementById('barFuel').style.width = ((Number(d.fuelReserve || 0) / totalPool) * 100).toFixed(1) + '%';
 
       const ab = d.accountBreakdown || {};
@@ -481,65 +637,55 @@
       document.getElementById('hsbcBreakdown').textContent = 'Bank ' + gbp(ab.hsbcCurrent) + ' · Flex ' + gbp(ab.hsbcFlex);
       document.getElementById('hsbcDue').textContent = 'Active due: ' + gbp(rec.hsbcDue);
 
-      // Bills
+      // Bills grouped by status
       const activeBills = state.activeCycle === 'A' ? rec.cycleA : rec.cycleB;
       document.getElementById('billWindowSub').textContent = state.activeCycle === 'A' ? (d.cycleAWindow || '') : (d.cycleBWindow || '');
       const billsEl = document.getElementById('billsList');
       billsEl.innerHTML = '';
-      activeBills.forEach(b => {
-        const row = document.createElement('div');
-        row.className = 'list-row';
-        const statusSub = b.uiStatus === 'Cleared'
-          ? 'Cleared · ' + (b.matchedTx || 'Family')
-          : b.uiStatus === 'PendingBank'
-            ? 'Paid · Pending Bank'
-            : (b.due + ' · ' + b.account);
 
-        const btnHtml = b.uiStatus === 'Cleared'
-          ? '<span class="badge">Cleared</span>'
-          : b.uiStatus === 'PendingBank'
-            ? `<button class="btn warn" data-undo="${b.key}" type="button">Undo</button>`
-            : `<button class="btn primary" data-pay="${b.key}" type="button">Mark Paid</button>`;
+      const pending = activeBills.filter(b => b.uiStatus === 'Pending' || b.uiStatus === 'Partial');
+      const pendingBank = activeBills.filter(b => b.uiStatus === 'PendingBank');
+      const cleared = activeBills.filter(b => b.uiStatus === 'Cleared');
 
-        row.innerHTML = `
-          <div class="row-main">
-            <div class="row-title">${b.name}</div>
-            <div class="row-sub">${statusSub}</div>
-          </div>
-          <div class="row-right">
-            <span class="amt">${gbp(b.dueAmount)}</span>
-            ${btnHtml}
-          </div>
-        `;
-        billsEl.appendChild(row);
-      });
-      billsEl.querySelectorAll('[data-pay]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const b = activeBills.find(x => x.key === btn.dataset.pay);
-          if (b) markPaid(b, state.activeCycle);
-        });
-      });
-      billsEl.querySelectorAll('[data-undo]').forEach(btn => {
-        btn.addEventListener('click', () => undoPaid(btn.dataset.undo));
-      });
+      pending.forEach(b => billsEl.appendChild(renderBillRow(b, activeBills)));
+
+      if (pendingBank.length) {
+        const gh = document.createElement('div');
+        gh.className = 'group-head';
+        gh.innerHTML = `<span>Paid · Pending Bank</span><span>${pendingBank.length}</span>`;
+        billsEl.appendChild(gh);
+        pendingBank.forEach(b => billsEl.appendChild(renderBillRow(b, activeBills)));
+      }
+      if (cleared.length) {
+        const gh = document.createElement('div');
+        gh.className = 'group-head';
+        gh.innerHTML = `<span>Cleared</span><span>${cleared.length}</span>`;
+        billsEl.appendChild(gh);
+        cleared.forEach(b => billsEl.appendChild(renderBillRow(b, activeBills)));
+      }
 
       // Pots
       const potsEl = document.getElementById('potsList');
       potsEl.innerHTML = '';
+      let potsSpentSum = 0, potsCapSum = 0;
       (d.cycleAPots || []).forEach(p => {
-        const pct = p.cap > 0 ? Math.min(100, Math.round((p.spent / p.cap) * 100)) : 0;
+        potsSpentSum += Number(p.spent || 0);
+        potsCapSum += Number(p.cap || 0);
+        const rawPct = p.cap > 0 ? Math.round((p.spent / p.cap) * 100) : 0;
+        const pct = Math.min(100, rawPct);
         const over = p.cap > 0 && p.spent > p.cap;
         const div = document.createElement('div');
         div.style.marginBottom = '10px';
         div.innerHTML = `
-          <div class="card-head" style="margin-bottom:4px;">
+          <div class="card-head" style="margin-bottom:3px;">
             <span style="font-size:13px;font-weight:700;">${p.name}</span>
-            <span class="sub" style="color:${over ? '#fca5a5' : 'var(--muted)'}">${gbp(p.spent)} / ${gbp(p.cap)} (${pct}%)</span>
+            <span class="sub" style="color:${over ? '#fca5a5' : 'var(--muted)'}">${gbp(p.spent)} / ${gbp(p.cap)} (${rawPct}%)</span>
           </div>
           <div class="bar"><span style="width:${pct}%;background:${over ? 'var(--bad)' : 'var(--accent)'};"></span></div>
         `;
         potsEl.appendChild(div);
       });
+      document.getElementById('potsTotalSub').textContent = gbp(potsSpentSum) + ' / ' + gbp(potsCapSum);
 
       // Transactions
       const q = norm(state.txQuery);
@@ -550,8 +696,7 @@
         return true;
       });
       document.getElementById('txCount').textContent = 'Last ' + txs.length;
-      const txEl = document.getElementById('txList');
-      txEl.innerHTML = txs.map(tx => `
+      document.getElementById('txList').innerHTML = txs.map(tx => `
         <div class="list-row">
           <div class="row-main">
             <div class="row-title">${tx.desc}</div>
@@ -592,10 +737,26 @@
       });
     }
 
-    // Wire events
+    // Events
     document.getElementById('syncBtn').addEventListener('click', syncDashboard);
     document.getElementById('themeBtn').addEventListener('click', () => {
-      document.body.dataset.theme = document.body.dataset.theme === 'slate' ? '' : 'slate';
+      state.themeIdx = (state.themeIdx + 1) % THEMES.length;
+      localStorage.setItem('ht_theme_idx', String(state.themeIdx));
+      applyTheme();
+    });
+    document.getElementById('receiptBtn').addEventListener('click', () => document.getElementById('receiptModal').classList.remove('hidden'));
+    document.getElementById('closeReceiptBtn').addEventListener('click', () => document.getElementById('receiptModal').classList.add('hidden'));
+    document.getElementById('saveReceiptBtn').addEventListener('click', () => {
+      const desc = document.getElementById('recDesc').value.trim();
+      const amount = Number(document.getElementById('recAmt').value || 0);
+      if (!desc || amount <= 0) return;
+      const holds = loadJson(HOLDS_KEY, []);
+      holds.push({ id: 'h_' + Date.now(), desc, amount: r2(amount), type: document.getElementById('recType').value });
+      saveJson(HOLDS_KEY, holds);
+      document.getElementById('recDesc').value = '';
+      document.getElementById('recAmt').value = '';
+      document.getElementById('receiptModal').classList.add('hidden');
+      render();
     });
     document.getElementById('txSearch').addEventListener('input', e => {
       state.txQuery = e.target.value;

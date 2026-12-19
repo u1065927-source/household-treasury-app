@@ -1,4 +1,4 @@
-const CACHE_NAME = 'household-treasury-v3.0.0';
+const CACHE_NAME = 'household-treasury-v3.1.0';
 const STATIC_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -19,7 +19,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
-  // Never cache Apps Script API responses
   if (url.includes('script.google.com') || url.includes('script.googleusercontent.com') || event.request.method !== 'GET') {
     return;
   }

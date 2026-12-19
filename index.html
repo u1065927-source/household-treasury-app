@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#070c16" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Household Treasury · Pro v3.1.0</title>
+  <title>Household Treasury · v4.0.0</title>
   <style>
     :root {
       --bg: #070c16;
@@ -94,9 +94,7 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform .08s ease, opacity .15s ease;
     }
-    .btn:active { transform: scale(0.97); }
     .btn.primary { background: var(--ok-soft); border-color: rgba(34,197,94,0.45); color: #86efac; }
     .btn.warn { background: var(--warn-soft); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
     .btn.bad { background: var(--bad-soft); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
@@ -266,7 +264,7 @@
   <div class="shell">
     <div class="topbar">
       <div class="title-wrap">
-        <h1>Household Treasury <span class="badge" id="verBadge">v3.1.0</span></h1>
+        <h1>Household Treasury <span class="badge" id="verBadge">v4.0.0</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -278,7 +276,6 @@
 
     <div class="banner" id="statusBanner"></div>
 
-    <!-- TREASURY VIEW -->
     <main id="viewTreasury">
       <section class="card hero-card">
         <div class="card-head">
@@ -288,7 +285,7 @@
         <div class="big-num" id="realCashCeiling">£0.00</div>
         <div class="sub" id="ceilingSub">Non-fuel cash minus active Cycle A unpaid bills &amp; holds</div>
 
-        <div class="bar" title="Bills · Paid Pending · Holds · Fuel">
+        <div class="bar">
           <span id="barBills" style="background: var(--ok); width: 0%;"></span>
           <span id="barHolds" style="background: var(--warn); width: 0%;"></span>
           <span id="barFuel" style="background: var(--fuel); width: 0%;"></span>
@@ -379,7 +376,6 @@
       </section>
     </main>
 
-    <!-- CHORES VIEW -->
     <main id="viewChores" class="hidden">
       <section class="card">
         <div class="card-head">
@@ -397,7 +393,6 @@
     </main>
   </div>
 
-  <!-- RECEIPT / HOLD MODAL -->
   <div class="modal-backdrop hidden" id="receiptModal">
     <div class="modal">
       <div class="card-head">
@@ -422,11 +417,10 @@
   </nav>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbynaEn1IRThcqMP8DrLYR-Tghqh9bfMnyvZD1R36Iv2v5AQl6a5pAt0zbVLmUkth4eZzQ/exec';
-
-    const CACHE_KEY = 'ht_dashboard_cache_v3';
-    const OVERLAY_KEY = 'ht_pending_web_payments_v3';
-    const HOLDS_KEY = 'ht_receipt_holds_v3';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyDryS9GehnvrXCuOy52SUAIz_RxkbmQGCDXiodVLmPuNEZI3HwMJhfa8t9K1xGTNGRPg/exec';
+    const CACHE_KEY = 'ht_dashboard_cache_v4';
+    const OVERLAY_KEY = 'ht_pending_web_payments_v4';
+    const HOLDS_KEY = 'ht_receipt_holds_v4';
     const THEMES = ['', 'slate', 'emerald'];
 
     let state = {
@@ -448,13 +442,8 @@
       try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v === null ? fallback : v; }
       catch { return fallback; }
     }
-    function saveJson(key, val) {
-      localStorage.setItem(key, JSON.stringify(val));
-    }
-
-    function applyTheme() {
-      document.body.dataset.theme = THEMES[state.themeIdx % THEMES.length] || '';
-    }
+    function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    function applyTheme() { document.body.dataset.theme = THEMES[state.themeIdx % THEMES.length] || ''; }
     applyTheme();
 
     function showBanner(msg) {
@@ -463,10 +452,7 @@
       el.textContent = msg;
       el.style.display = 'block';
     }
-
-    function isValidDashboard(d) {
-      return d && typeof d === 'object' && Array.isArray(d.cycleA) && d.accountBreakdown;
-    }
+    function isValidDashboard(d) { return d && typeof d === 'object' && Array.isArray(d.cycleA) && d.accountBreakdown; }
 
     async function apiCall(action, args = []) {
       const res = await fetch(API_URL + '?t=' + Date.now(), {
@@ -507,8 +493,6 @@
           .filter(b => b.status === 'Cleared')
           .map(b => billKey(b, b.cycle || 'A'))
       );
-
-      // Auto-prune temporary Mark Paid entries once Family supersedes them
       const overlay = loadJson(OVERLAY_KEY, []).filter(x => !clearedKeys.has(x.key));
       saveJson(OVERLAY_KEY, overlay);
       const overlayMap = new Map(overlay.map(x => [x.key, x]));
@@ -518,13 +502,9 @@
 
       const apply = (bills, cKey) => (bills || []).map(b => {
         const key = billKey(b, cKey);
-        if (b.status === 'Cleared') {
-          return { ...b, key, remaining: 0, uiStatus: 'Cleared' };
-        }
-        if (overlayMap.has(key)) {
-          return { ...b, key, remaining: 0, uiStatus: 'PendingBank' };
-        }
-        return { ...b, key, remaining: Number(b.remaining ?? b.dueAmount ?? 0), uiStatus: b.status === 'Partial' ? 'Partial' : 'Pending' };
+        if (b.status === 'Cleared') return { ...b, key, remaining: 0, uiStatus: 'Cleared' };
+        if (overlayMap.has(key)) return { ...b, key, remaining: 0, uiStatus: 'PendingBank' };
+        return { ...b, key, remaining: Number(b.remaining ?? b.dueAmount ?? 0), uiStatus: 'Pending' };
       });
 
       const cycleA = apply(data.cycleA, 'A');
@@ -535,21 +515,13 @@
       const nonFuelCash = Number(data.nonFuelCash || 0);
       const realCashCeiling = r2(nonFuelCash - upcomingCommitments - holdsTotal);
       const overlayTotal = r2(overlay.reduce((s, x) => s + Number(x.amount || 0), 0));
-
       return { cycleA, cycleB, upcomingCommitments, barclaysDue, hsbcDue, realCashCeiling, overlay, overlayTotal, holds, holdsTotal };
     }
 
     function markPaid(bill, cycleKey) {
       const key = billKey(bill, cycleKey);
       const list = loadJson(OVERLAY_KEY, []).filter(x => x.key !== key);
-      list.push({
-        key,
-        name: bill.name,
-        cycle: cycleKey,
-        account: bill.account,
-        amount: Number(bill.remaining ?? bill.dueAmount ?? 0),
-        markedAt: new Date().toISOString()
-      });
+      list.push({ key, name: bill.name, cycle: cycleKey, account: bill.account, amount: Number(bill.remaining ?? bill.dueAmount ?? 0), markedAt: new Date().toISOString() });
       saveJson(OVERLAY_KEY, list);
       render();
     }
@@ -559,36 +531,21 @@
       render();
     }
 
-    function renderBillRow(b, activeBills) {
+    function renderBillRow(b) {
       const row = document.createElement('div');
       row.className = 'list-row';
       let subText = b.due + ' · ' + b.account;
       let btnHtml = `<button class="btn primary" data-pay="${b.key}" type="button">Mark Paid</button>`;
-      let amtText = gbp(b.dueAmount);
-
       if (b.uiStatus === 'Cleared') {
         subText = 'Cleared · ' + (b.matchedTx || b.matchReason || 'Family');
         btnHtml = '<span class="badge ok">Cleared</span>';
       } else if (b.uiStatus === 'PendingBank') {
         subText = 'Paid · Pending Bank (' + b.due + ')';
         btnHtml = `<button class="btn warn" data-undo="${b.key}" type="button">Undo</button>`;
-      } else if (b.uiStatus === 'Partial') {
-        subText = (b.matchReason || 'Partial') + ' · ' + (b.matchedTx || '');
-        amtText = gbp(b.remaining) + ' left';
       } else if (b.candidates && b.candidates.length > 0) {
         subText += ' · Near: ' + b.candidates[0].reason;
       }
-
-      row.innerHTML = `
-        <div class="row-main">
-          <div class="row-title">${b.name}</div>
-          <div class="row-sub">${subText}</div>
-        </div>
-        <div class="row-right">
-          <span class="amt">${amtText}</span>
-          ${btnHtml}
-        </div>
-      `;
+      row.innerHTML = `<div class="row-main"><div class="row-title">${b.name}</div><div class="row-sub">${subText}</div></div><div class="row-right"><span class="amt">${gbp(b.dueAmount)}</span>${btnHtml}</div>`;
       row.querySelector('[data-pay]')?.addEventListener('click', () => markPaid(b, state.activeCycle));
       row.querySelector('[data-undo]')?.addEventListener('click', () => undoPaid(b.key));
       return row;
@@ -597,9 +554,9 @@
     function render() {
       const d = state.data;
       if (!d) return;
-
       const rec = reconcile(d);
-      document.getElementById('verBadge').textContent = d.version || 'v3.1.0';
+
+      document.getElementById('verBadge').textContent = d.version || 'v4.0.0';
       document.getElementById('cycleLabel').textContent = (d.cycleLabel || 'Cycle A') + ' · ' + (d.cycleADaysRemaining ?? 0) + 'd left of ' + (d.cycleADaysTotal ?? 25) + 'd';
 
       const ceilingEl = document.getElementById('realCashCeiling');
@@ -637,34 +594,29 @@
       document.getElementById('hsbcBreakdown').textContent = 'Bank ' + gbp(ab.hsbcCurrent) + ' · Flex ' + gbp(ab.hsbcFlex);
       document.getElementById('hsbcDue').textContent = 'Active due: ' + gbp(rec.hsbcDue);
 
-      // Bills grouped by status
       const activeBills = state.activeCycle === 'A' ? rec.cycleA : rec.cycleB;
       document.getElementById('billWindowSub').textContent = state.activeCycle === 'A' ? (d.cycleAWindow || '') : (d.cycleBWindow || '');
       const billsEl = document.getElementById('billsList');
       billsEl.innerHTML = '';
 
-      const pending = activeBills.filter(b => b.uiStatus === 'Pending' || b.uiStatus === 'Partial');
+      const pending = activeBills.filter(b => b.uiStatus === 'Pending');
       const pendingBank = activeBills.filter(b => b.uiStatus === 'PendingBank');
       const cleared = activeBills.filter(b => b.uiStatus === 'Cleared');
 
-      pending.forEach(b => billsEl.appendChild(renderBillRow(b, activeBills)));
-
+      pending.forEach(b => billsEl.appendChild(renderBillRow(b)));
       if (pendingBank.length) {
-        const gh = document.createElement('div');
-        gh.className = 'group-head';
+        const gh = document.createElement('div'); gh.className = 'group-head';
         gh.innerHTML = `<span>Paid · Pending Bank</span><span>${pendingBank.length}</span>`;
         billsEl.appendChild(gh);
-        pendingBank.forEach(b => billsEl.appendChild(renderBillRow(b, activeBills)));
+        pendingBank.forEach(b => billsEl.appendChild(renderBillRow(b)));
       }
       if (cleared.length) {
-        const gh = document.createElement('div');
-        gh.className = 'group-head';
+        const gh = document.createElement('div'); gh.className = 'group-head';
         gh.innerHTML = `<span>Cleared</span><span>${cleared.length}</span>`;
         billsEl.appendChild(gh);
-        cleared.forEach(b => billsEl.appendChild(renderBillRow(b, activeBills)));
+        cleared.forEach(b => billsEl.appendChild(renderBillRow(b)));
       }
 
-      // Pots
       const potsEl = document.getElementById('potsList');
       potsEl.innerHTML = '';
       let potsSpentSum = 0, potsCapSum = 0;
@@ -676,18 +628,11 @@
         const over = p.cap > 0 && p.spent > p.cap;
         const div = document.createElement('div');
         div.style.marginBottom = '10px';
-        div.innerHTML = `
-          <div class="card-head" style="margin-bottom:3px;">
-            <span style="font-size:13px;font-weight:700;">${p.name}</span>
-            <span class="sub" style="color:${over ? '#fca5a5' : 'var(--muted)'}">${gbp(p.spent)} / ${gbp(p.cap)} (${rawPct}%)</span>
-          </div>
-          <div class="bar"><span style="width:${pct}%;background:${over ? 'var(--bad)' : 'var(--accent)'};"></span></div>
-        `;
+        div.innerHTML = `<div class="card-head" style="margin-bottom:3px;"><span style="font-size:13px;font-weight:700;">${p.name}</span><span class="sub" style="color:${over ? '#fca5a5' : 'var(--muted)'}">${gbp(p.spent)} / ${gbp(p.cap)} (${rawPct}%)</span></div><div class="bar"><span style="width:${pct}%;background:${over ? 'var(--bad)' : 'var(--accent)'};"></span></div>`;
         potsEl.appendChild(div);
       });
       document.getElementById('potsTotalSub').textContent = gbp(potsSpentSum) + ' / ' + gbp(potsCapSum);
 
-      // Transactions
       const q = norm(state.txQuery);
       const txs = (d.recentTransactions || []).filter(tx => {
         if (state.txFilter === 'debits' && tx.isCredit) return false;
@@ -696,54 +641,19 @@
         return true;
       });
       document.getElementById('txCount').textContent = 'Last ' + txs.length;
-      document.getElementById('txList').innerHTML = txs.map(tx => `
-        <div class="list-row">
-          <div class="row-main">
-            <div class="row-title">${tx.desc}</div>
-            <div class="row-sub">${tx.date} · ${tx.category}</div>
-          </div>
-          <div class="amt" style="color:${tx.isCredit ? '#86efac' : 'var(--text)'}">${tx.isCredit ? '+' : '-'}${gbp(tx.amount)}</div>
-        </div>
-      `).join('');
+      document.getElementById('txList').innerHTML = txs.map(tx => `<div class="list-row"><div class="row-main"><div class="row-title">${tx.desc}</div><div class="row-sub">${tx.date} · ${tx.category}</div></div><div class="amt" style="color:${tx.isCredit ? '#86efac' : 'var(--text)'}">${tx.isCredit ? '+' : '-'}${gbp(tx.amount)}</div></div>`).join('');
 
-      // Chores
       const chores = d.chores || [];
       document.getElementById('choreCount').textContent = chores.length + ' tasks';
       const choresEl = document.getElementById('choresList');
-      choresEl.innerHTML = chores.map(c => `
-        <div class="list-row">
-          <div class="row-main">
-            <div class="row-title" style="text-decoration:${c.done ? 'line-through' : 'none'};opacity:${c.done ? 0.6 : 1};">${c.task}</div>
-            <div class="row-sub">${c.assigned}${c.due ? ' · ' + c.due : ''}</div>
-          </div>
-          <div class="row-right">
-            <button class="btn ${c.done ? 'warn' : 'primary'}" data-toggle="${c.id}" data-done="${!c.done}" type="button">${c.done ? 'Undo' : 'Done'}</button>
-            <button class="btn bad" data-del="${c.id}" type="button">✕</button>
-          </div>
-        </div>
-      `).join('');
+      choresEl.innerHTML = chores.map(c => `<div class="list-row"><div class="row-main"><div class="row-title" style="text-decoration:${c.done ? 'line-through' : 'none'};opacity:${c.done ? 0.6 : 1};">${c.task}</div><div class="row-sub">${c.assigned}${c.due ? ' · ' + c.due : ''}</div></div><div class="row-right"><button class="btn ${c.done ? 'warn' : 'primary'}" data-toggle="${c.id}" data-done="${!c.done}" type="button">${c.done ? 'Undo' : 'Done'}</button><button class="btn bad" data-del="${c.id}" type="button">✕</button></div></div>`).join('');
 
-      choresEl.querySelectorAll('[data-toggle]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          await apiCall('toggleChore', [btn.dataset.toggle, btn.dataset.done === 'true']);
-          syncDashboard();
-        });
-      });
-      choresEl.querySelectorAll('[data-del]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          await apiCall('deleteChore', [btn.dataset.del]);
-          syncDashboard();
-        });
-      });
+      choresEl.querySelectorAll('[data-toggle]').forEach(btn => btn.addEventListener('click', async () => { await apiCall('toggleChore', [btn.dataset.toggle, btn.dataset.done === 'true']); syncDashboard(); }));
+      choresEl.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', async () => { await apiCall('deleteChore', [btn.dataset.del]); syncDashboard(); }));
     }
 
-    // Events
     document.getElementById('syncBtn').addEventListener('click', syncDashboard);
-    document.getElementById('themeBtn').addEventListener('click', () => {
-      state.themeIdx = (state.themeIdx + 1) % THEMES.length;
-      localStorage.setItem('ht_theme_idx', String(state.themeIdx));
-      applyTheme();
-    });
+    document.getElementById('themeBtn').addEventListener('click', () => { state.themeIdx = (state.themeIdx + 1) % THEMES.length; localStorage.setItem('ht_theme_idx', String(state.themeIdx)); applyTheme(); });
     document.getElementById('receiptBtn').addEventListener('click', () => document.getElementById('receiptModal').classList.remove('hidden'));
     document.getElementById('closeReceiptBtn').addEventListener('click', () => document.getElementById('receiptModal').classList.add('hidden'));
     document.getElementById('saveReceiptBtn').addEventListener('click', () => {
@@ -758,54 +668,21 @@
       document.getElementById('receiptModal').classList.add('hidden');
       render();
     });
-    document.getElementById('txSearch').addEventListener('input', e => {
-      state.txQuery = e.target.value;
-      render();
-    });
-    document.querySelectorAll('[data-cycle]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-cycle]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.activeCycle = btn.dataset.cycle;
-        render();
-      });
-    });
-    document.querySelectorAll('[data-txfilter]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-txfilter]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.txFilter = btn.dataset.txfilter;
-        render();
-      });
-    });
-    document.querySelectorAll('[data-view]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const isChores = btn.dataset.view === 'chores';
-        document.getElementById('viewTreasury').classList.toggle('hidden', isChores);
-        document.getElementById('viewChores').classList.toggle('hidden', !isChores);
-      });
-    });
+    document.getElementById('txSearch').addEventListener('input', e => { state.txQuery = e.target.value; render(); });
+    document.querySelectorAll('[data-cycle]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-cycle]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); state.activeCycle = btn.dataset.cycle; render(); }));
+    document.querySelectorAll('[data-txfilter]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-txfilter]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); state.txFilter = btn.dataset.txfilter; render(); }));
+    document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); const isChores = btn.dataset.view === 'chores'; document.getElementById('viewTreasury').classList.toggle('hidden', isChores); document.getElementById('viewChores').classList.toggle('hidden', !isChores); }));
     document.getElementById('addChoreBtn').addEventListener('click', async () => {
       const task = document.getElementById('choreTask').value.trim();
       if (!task) return;
-      await apiCall('addChore', [
-        task,
-        document.getElementById('choreAssigned').value.trim() || 'Shared',
-        'Weekly',
-        document.getElementById('choreDue').value.trim()
-      ]);
+      await apiCall('addChore', [task, document.getElementById('choreAssigned').value.trim() || 'Shared', 'Weekly', document.getElementById('choreDue').value.trim()]);
       document.getElementById('choreTask').value = '';
       syncDashboard();
     });
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
-
     if (state.data) render();
     syncDashboard();
   </script>

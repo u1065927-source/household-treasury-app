@@ -3,7 +3,7 @@
   "short_name": "Treasury",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#070c16",
-  "theme_color": "#070c16",
+  "background_color": "#050811",
+  "theme_color": "#050811",
   "orientation": "portrait"
 }

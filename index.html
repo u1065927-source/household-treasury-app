@@ -3,385 +3,286 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#070c16" />
+  <meta name="theme-color" content="#050811" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Household Treasury · v4.0.0</title>
+  <title>Treasury · v4.2.0</title>
   <style>
     :root {
-      --bg: #070c16;
-      --bg-grad: radial-gradient(circle at top right, rgba(56,189,248,0.12), transparent 45%), radial-gradient(circle at bottom left, rgba(236,72,153,0.08), transparent 40%);
-      --card: rgba(15, 23, 40, 0.86);
-      --card-solid: #0f1728;
-      --card-2: rgba(23, 35, 58, 0.82);
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.35);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #050811;
+      --aurora:
+        radial-gradient(ellipse 90% 55% at 88% -8%, rgba(56, 189, 248, 0.22), transparent 62%),
+        radial-gradient(ellipse 70% 50% at 12% 14%, rgba(167, 139, 250, 0.14), transparent 58%),
+        radial-gradient(ellipse 65% 45% at 50% 105%, rgba(236, 72, 153, 0.12), transparent 60%);
+      --surface: rgba(14, 21, 38, 0.76);
+      --surface-solid: #0e1526;
+      --surface-2: rgba(24, 35, 60, 0.68);
+      --hairline: rgba(148, 163, 184, 0.14);
+      --hairline-hi: rgba(248, 250, 252, 0.22);
+      --gold: #e2c07d;
+      --gold-soft: rgba(226, 192, 125, 0.14);
       --accent: #38bdf8;
       --ok: #22c55e;
-      --ok-soft: rgba(34, 197, 94, 0.16);
+      --ok-soft: rgba(34, 197, 94, 0.14);
       --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.16);
-      --bad: #ef4444;
-      --bad-soft: rgba(239, 68, 68, 0.16);
-      --fuel: #ec4899;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --bad: #fb7185;
+      --bad-soft: rgba(251, 113, 133, 0.15);
+      --fuel: #f472b6;
+      --fuel-soft: rgba(244, 114, 182, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.52);
+      --ring: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-    [data-theme="slate"] {
-      --bg: #0f172a;
-      --card: rgba(30, 41, 59, 0.9);
-      --card-solid: #1e293b;
-      --card-2: rgba(51, 65, 85, 0.72);
-      --border: rgba(148, 163, 184, 0.22);
+    [data-theme="obsidian-gold"] {
+      --aurora:
+        radial-gradient(ellipse 90% 55% at 85% -10%, rgba(226, 192, 125, 0.20), transparent 62%),
+        radial-gradient(ellipse 65% 50% at 15% 100%, rgba(180, 130, 60, 0.12), transparent 60%);
+      --accent: #e2c07d;
+      --hairline-hi: rgba(226, 192, 125, 0.28);
     }
-    [data-theme="emerald"] {
-      --bg: #051311;
-      --bg-grad: radial-gradient(circle at top right, rgba(16,185,129,0.14), transparent 45%);
-      --card: rgba(9, 29, 26, 0.9);
-      --card-2: rgba(15, 43, 39, 0.82);
+    [data-theme="emerald-vault"] {
+      --bg: #03100d;
+      --aurora:
+        radial-gradient(ellipse 90% 55% at 85% -10%, rgba(52, 211, 153, 0.20), transparent 62%),
+        radial-gradient(ellipse 65% 50% at 15% 100%, rgba(226, 192, 125, 0.10), transparent 60%);
+      --surface: rgba(7, 25, 21, 0.80);
+      --surface-solid: #071915;
+      --surface-2: rgba(13, 41, 35, 0.72);
       --accent: #34d399;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
-      background-image: var(--bg-grad);
+      background-image: var(--aurora);
       background-attachment: fixed;
       color: var(--text);
-      padding: 14px 14px 96px;
-      line-height: 1.35;
+      padding: 12px 14px 112px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
     }
-    .shell { max-width: 680px; margin: 0 auto; }
+    .shell { max-width: 700px; margin: 0 auto; }
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
+      position: sticky; top: 0; z-index: 30;
+      margin: -12px -14px 14px; padding: 12px 16px 11px;
+      background: rgba(5, 8, 17, 0.76);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border-bottom: 1px solid var(--hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .title-wrap h1 {
-      font-size: 19px;
-      font-weight: 800;
-      margin: 0;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 7px;
+    .brand h1 {
+      margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.03em;
+      display: flex; align-items: center; gap: 8px;
     }
-    .badge {
-      font-size: 10px;
-      padding: 2.5px 8px;
-      border-radius: 999px;
-      background: rgba(56,189,248,0.15);
-      border: 1px solid rgba(56,189,248,0.3);
-      color: var(--accent);
-      font-weight: 700;
-      letter-spacing: .04em;
-      text-transform: uppercase;
+    .ver-pill {
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 2.5px 7px; border-radius: 999px; color: var(--gold);
+      background: var(--gold-soft); border: 1px solid rgba(226, 192, 125, 0.34);
     }
-    .badge.ok { background: var(--ok-soft); border-color: rgba(34,197,94,0.35); color: #86efac; }
-    .badge.warn { background: var(--warn-soft); border-color: rgba(245,158,11,0.35); color: #fcd34d; }
-    .badge.bad { background: var(--bad-soft); border-color: rgba(239,68,68,0.35); color: #fca5a5; }
-    .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .actions { display: flex; gap: 6px; }
+    .sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .actions { display: flex; gap: 6px; align-items: center; }
     .btn {
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      border: 1px solid var(--hairline); background: var(--surface-2); color: var(--text);
+      padding: 7px 11px; border-radius: 11px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; box-shadow: var(--ring); transition: transform .1s ease;
     }
-    .btn.primary { background: var(--ok-soft); border-color: rgba(34,197,94,0.45); color: #86efac; }
-    .btn.warn { background: var(--warn-soft); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
-    .btn.bad { background: var(--bad-soft); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
-    .btn.accent { background: rgba(56,189,248,0.16); border-color: var(--border-strong); color: #7dd3fc; }
-
+    .btn:active { transform: scale(0.96); }
+    .btn.primary { background: linear-gradient(135deg, rgba(34, 197, 94, 0.24), rgba(16, 185, 129, 0.14)); border-color: rgba(74, 222, 128, 0.45); color: #bbf7d0; }
+    .btn.accent { background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(167, 139, 250, 0.14)); border-color: rgba(125, 211, 252, 0.42); color: #e0f2fe; }
+    .btn.warn { background: var(--warn-soft); border-color: rgba(245, 158, 11, 0.42); color: #fde68a; }
+    .btn.bad { background: var(--bad-soft); border-color: rgba(251, 113, 133, 0.42); color: #fecdd3; }
+    .btn.icon { padding: 7px 9px; font-size: 13px; }
+    .badge {
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 999px; border: 1px solid var(--hairline);
+      background: var(--surface-2); color: var(--muted); white-space: nowrap;
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(34, 197, 94, 0.36); color: #86efac; }
+    .badge.warn { background: var(--warn-soft); border-color: rgba(245, 158, 11, 0.36); color: #fcd34d; }
+    .badge.bad { background: var(--bad-soft); border-color: rgba(251, 113, 133, 0.38); color: #fda4af; }
+    .badge.fuel { background: var(--fuel-soft); border-color: rgba(244, 114, 182, 0.38); color: #f9a8d4; }
     .card {
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 15px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
+      background: var(--surface); backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid var(--hairline); border-radius: 22px; padding: 16px; margin-bottom: 12px;
+      box-shadow: var(--shadow), var(--ring);
     }
-    .hero-card {
-      border-color: rgba(56,189,248,0.22);
-      background: linear-gradient(155deg, rgba(19, 32, 56, 0.94), rgba(11, 18, 32, 0.94));
+    .hero {
+      position: relative; overflow: hidden; border-color: var(--hairline-hi);
+      background:
+        radial-gradient(120% 90% at 100% 0%, rgba(56, 189, 248, 0.16), transparent 55%),
+        radial-gradient(90% 80% at 0% 100%, rgba(226, 192, 125, 0.10), transparent 60%),
+        linear-gradient(160deg, rgba(18, 28, 52, 0.92), rgba(9, 14, 27, 0.96));
     }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .label { font-size: 10.5px; letter-spacing: .09em; color: var(--muted); font-weight: 800; text-transform: uppercase; }
-    .big-num { font-size: 36px; font-weight: 850; letter-spacing: -0.03em; margin: 2px 0; }
-    .num-ok { color: #86efac; }
-    .num-bad { color: #fca5a5; }
-
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .label { font-size: 10px; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted); }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .hero-num { font-size: 42px; font-weight: 850; letter-spacing: -0.04em; line-height: 1.03; margin: 4px 0; font-variant-numeric: tabular-nums; }
+    .num-ok { color: #86efac; text-shadow: 0 0 28px rgba(34, 197, 94, 0.22); }
+    .num-bad { color: #fda4af; text-shadow: 0 0 28px rgba(251, 113, 133, 0.22); }
+    .ring-wrap { position: relative; width: 74px; height: 74px; flex-shrink: 0; }
+    .ring-wrap svg { width: 74px; height: 74px; transform: rotate(-90deg); }
+    .ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .ring-label small { font-size: 8.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-    .mini {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px;
-    }
-    .mini .k { font-size: 9.5px; color: var(--muted); text-transform: uppercase; font-weight: 800; letter-spacing: .05em; }
-    .mini .v { font-size: 16px; font-weight: 800; margin-top: 3px; }
-    .mini .s { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    .bar {
-      height: 8px;
-      background: rgba(148,163,184,0.14);
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-      margin: 8px 0;
-    }
-    .bar > span { height: 100%; display: block; transition: width .35s ease; }
-
-    .fuel-gauge {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 13px;
-      background: rgba(236, 72, 153, 0.08);
-      border: 1px solid rgba(236, 72, 153, 0.25);
-    }
-
-    .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-    .tab {
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab.active { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,0.16); }
-
-    .group-head {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      margin: 12px 0 4px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-    .list-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .list-row:last-child { border-bottom: none; }
-    .row-main { min-width: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi { background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 15px; padding: 11px 12px; box-shadow: var(--ring); }
+    .kpi .k { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .kpi .v { font-size: 16px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi .s { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .seg-bar { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); overflow: hidden; display: flex; margin: 10px 0 4px; }
+    .seg-bar > span { height: 100%; display: block; transition: width .35s ease; }
+    .acct-box { background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 16px; padding: 13px; box-shadow: var(--ring); }
+    .acct-bal { font-size: 20px; font-weight: 850; margin: 4px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .acct-foot { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip { border: 1px solid var(--hairline); background: var(--surface-2); color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; transition: all .15s ease; }
+    .chip.active { color: var(--text); border-color: var(--accent); background: rgba(56, 189, 248, 0.18); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.18); }
+    .group-btn { width: 100%; background: transparent; border: none; border-top: 1px solid var(--hairline); color: var(--muted); padding: 11px 0 5px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; cursor: pointer; }
+    .group-btn span:last-child { color: var(--gold); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.08); }
+    .row:last-child { border-bottom: none; }
+    .row-l { min-width: 0; flex: 1; }
     .row-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .row-tags { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
+    .row-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .amt { font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
-
-    .input {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 13px;
-      margin-bottom: 8px;
-    }
-    .banner {
-      display: none;
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      margin-bottom: 10px;
-      background: var(--warn-soft);
-      border: 1px solid rgba(245,158,11,0.45);
-      color: #fde68a;
-    }
-    .modal-backdrop {
-      position: fixed; inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      display: flex; align-items: flex-end; justify-content: center;
-      padding: 14px; z-index: 50;
-    }
-    .modal {
-      width: 100%; max-width: 520px;
-      background: var(--card-solid);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
-    .nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(7, 12, 22, 0.94);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      z-index: 30;
-    }
-    .nav button {
-      padding: 10px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .nav button.active {
-      color: var(--text);
-      border-color: var(--accent);
-      background: rgba(56,189,248,0.16);
-    }
+    .input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--surface-2); color: var(--text); font-size: 13px; margin-bottom: 8px; outline: none; }
+    .input:focus { border-color: var(--accent); }
+    .banner { display: none; padding: 10px 12px; border-radius: 14px; font-size: 12px; margin-bottom: 12px; background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, 0.42); color: #fde68a; }
+    .hold-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 11px; border-radius: 12px; background: var(--surface-2); border: 1px solid rgba(245, 158, 11, 0.24); margin-top: 7px; font-size: 12px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(8px); display: flex; align-items: flex-end; justify-content: center; padding: 14px; z-index: 50; }
+    .modal { width: 100%; max-width: 520px; background: var(--surface-solid); border: 1px solid var(--hairline-hi); border-radius: 24px; padding: 18px; box-shadow: var(--shadow); }
+    .dock-wrap { position: fixed; left: 0; right: 0; bottom: 0; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); pointer-events: none; z-index: 35; }
+    .dock { max-width: 520px; margin: 0 auto; pointer-events: auto; background: rgba(10, 16, 30, 0.86); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid var(--hairline-hi); border-radius: 22px; padding: 6px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), var(--ring); }
+    .dock button { border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 16px; padding: 7px 4px; font-size: 10px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: all .16s ease; }
+    .dock button .ico { font-size: 15px; line-height: 1.1; }
+    .dock button.active { color: var(--text); background: linear-gradient(180deg, rgba(56, 189, 248, 0.22), rgba(56, 189, 248, 0.08)); border-color: rgba(125, 211, 252, 0.34); }
+    .empty { text-align: center; padding: 18px 8px; font-size: 12px; color: var(--muted); }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="shell">
-    <div class="topbar">
-      <div class="title-wrap">
-        <h1>Household Treasury <span class="badge" id="verBadge">v4.0.0</span></h1>
+    <header class="topbar">
+      <div class="brand">
+        <h1>Treasury <span class="ver-pill">v4.2.0</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
-        <button class="btn accent" id="receiptBtn" type="button">+ Receipt</button>
-        <button class="btn" id="themeBtn" type="button">Theme</button>
+        <button class="btn accent" id="receiptBtn" type="button">+ Hold</button>
+        <button class="btn icon" id="themeBtn" type="button" title="Switch theme">✦</button>
         <button class="btn primary" id="syncBtn" type="button">↻ Sync</button>
       </div>
-    </div>
-
+    </header>
     <div class="banner" id="statusBanner"></div>
-
-    <main id="viewTreasury">
-      <section class="card hero-card">
-        <div class="card-head">
-          <span class="label">Real Cash Ceiling</span>
-          <span class="badge" id="healthBadge">Checking…</span>
+    <main id="viewOverview">
+      <section class="card hero">
+        <div class="hero-top">
+          <div>
+            <div class="card-head" style="justify-content:flex-start;margin-bottom:4px;">
+              <span class="label">Real Cash Ceiling</span>
+              <span class="badge" id="healthBadge">Checking…</span>
+            </div>
+            <div class="hero-num" id="realCashCeiling">£0.00</div>
+            <div class="sub" id="ceilingSub">Non-fuel cash minus active Cycle A unpaid bills &amp; holds</div>
+          </div>
+          <div class="ring-wrap" title="Cycle A progress">
+            <svg viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="6.5" />
+              <circle id="cycleRing" cx="40" cy="40" r="33" fill="none" stroke="url(#ringGrad)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="207.3" />
+              <defs>
+                <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#e2c07d" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="ring-label"><span id="cycleDaysLeft">0d</span><small>left</small></div>
+          </div>
         </div>
-        <div class="big-num" id="realCashCeiling">£0.00</div>
-        <div class="sub" id="ceilingSub">Non-fuel cash minus active Cycle A unpaid bills &amp; holds</div>
-
-        <div class="bar">
+        <div class="seg-bar">
           <span id="barBills" style="background: var(--ok); width: 0%;"></span>
           <span id="barHolds" style="background: var(--warn); width: 0%;"></span>
           <span id="barFuel" style="background: var(--fuel); width: 0%;"></span>
         </div>
-
         <div class="grid-3">
-          <div class="mini">
-            <div class="k">Non-Fuel Cash</div>
-            <div class="v" id="nonFuelCash">£0.00</div>
-            <div class="s" id="activeDueSub">Active due: £0.00</div>
-          </div>
-          <div class="mini">
-            <div class="k">Fuel Reserve</div>
-            <div class="v" id="fuelReserve">£0.00</div>
-            <div class="s" id="fuelCapSub">Cap: £0.00</div>
-          </div>
-          <div class="mini">
-            <div class="k">Holds / Paid</div>
-            <div class="v" id="pendingOverlayTotal">£0.00</div>
-            <div class="s" id="pendingOverlayCount">0 items</div>
-          </div>
-        </div>
-
-        <div class="fuel-gauge">
-          <div class="card-head" style="margin-bottom:4px;">
-            <span class="label" style="color:#f9a8d4;">Fuel Tank &amp; Cap</span>
-            <span class="sub" id="fuelGaugeText" style="color:#fbcfe8;">0% est.</span>
-          </div>
-          <div class="bar" style="margin:4px 0 0;">
-            <span id="fuelGaugeBar" style="background: linear-gradient(90deg, #ec4899, #f472b6); width: 0%;"></span>
-          </div>
+          <div class="kpi"><div class="k">Non-Fuel Cash</div><div class="v" id="nonFuelCash">£0.00</div><div class="s" id="activeDueSub">Due: £0.00</div></div>
+          <div class="kpi"><div class="k">Fuel Reserve</div><div class="v" id="fuelReserve">£0.00</div><div class="s" id="fuelGaugeText">0% est.</div></div>
+          <div class="kpi"><div class="k">Holds / Paid</div><div class="v" id="pendingOverlayTotal">£0.00</div><div class="s" id="pendingOverlayCount">0 items</div></div>
         </div>
       </section>
-
       <section class="card">
-        <div class="card-head">
-          <span class="label">Accounts · Barclays vs HSBC</span>
-          <span class="sub" id="accountsTotal">Total: £0.00</span>
-        </div>
+        <div class="card-head"><span class="label">Vault Accounts</span><span class="sub" id="accountsTotal">Total: £0.00</span></div>
         <div class="grid-2">
-          <div class="mini">
-            <div class="k">Barclays</div>
-            <div class="v" id="barclaysCash">£0.00</div>
-            <div class="s" id="barclaysBreakdown">Curr £0.00 · Sav £0.00</div>
-            <div class="s" id="barclaysDue">Active due: £0.00</div>
+          <div class="acct-box">
+            <span class="label" style="font-size:9px;color:var(--gold);">Barclays</span>
+            <div class="acct-bal" id="barclaysCash">£0.00</div>
+            <div class="sub" id="barclaysBreakdown">Curr £0.00 · Sav £0.00</div>
+            <div class="acct-foot"><span id="barclaysDue" style="color:var(--muted);">Due £0.00</span><span id="barclaysNet">Net £0.00</span></div>
           </div>
-          <div class="mini">
-            <div class="k">HSBC</div>
-            <div class="v" id="hsbcCash">£0.00</div>
-            <div class="s" id="hsbcBreakdown">Bank £0.00 · Flex £0.00</div>
-            <div class="s" id="hsbcDue">Active due: £0.00</div>
+          <div class="acct-box">
+            <span class="label" style="font-size:9px;color:var(--accent);">HSBC</span>
+            <div class="acct-bal" id="hsbcCash">£0.00</div>
+            <div class="sub" id="hsbcBreakdown">Bank £0.00 · Flex £0.00</div>
+            <div class="acct-foot"><span id="hsbcDue" style="color:var(--muted);">Due £0.00</span><span id="hsbcNet">Net £0.00</span></div>
           </div>
         </div>
       </section>
-
+      <section class="card">
+        <div class="card-head"><span class="label">Up Next · Pending Bills</span><button class="btn" id="jumpBillsBtn" type="button">All bills →</button></div>
+        <div id="upNextList"></div>
+      </section>
+      <section class="card hidden" id="holdsCard">
+        <div class="card-head"><span class="label">Active Receipt Holds</span><span class="badge warn" id="holdsBadge">0</span></div>
+        <div id="holdsList"></div>
+      </section>
+    </main>
+    <main id="viewBills" class="hidden">
       <section class="card">
         <div class="card-head">
           <span class="label">Bill Cycles</span>
           <div class="tabs" style="margin:0;">
-            <button class="tab active" data-cycle="A" type="button">Cycle A</button>
-            <button class="tab" data-cycle="B" type="button">Cycle B</button>
+            <button class="chip active" data-cycle="A" type="button">Cycle A</button>
+            <button class="chip" data-cycle="B" type="button">Cycle B</button>
           </div>
         </div>
-        <div class="sub" id="billWindowSub" style="margin-bottom:4px;"></div>
+        <div class="sub" id="billWindowSub" style="margin-bottom:8px;"></div>
+        <div class="tabs">
+          <button class="chip active" data-acct="all" type="button">All Accounts</button>
+          <button class="chip" data-acct="Barclays" type="button">Barclays</button>
+          <button class="chip" data-acct="HSBC" type="button">HSBC</button>
+        </div>
+        <div class="grid-3" style="margin-top:4px;margin-bottom:10px;">
+          <div class="kpi"><div class="k">Pending</div><div class="v" id="billSumPending">£0.00</div></div>
+          <div class="kpi"><div class="k">Cleared</div><div class="v num-ok" id="billSumCleared">£0.00</div></div>
+          <div class="kpi"><div class="k">Total</div><div class="v" id="billSumTotal">£0.00</div></div>
+        </div>
         <div id="billsList"></div>
       </section>
-
       <section class="card">
-        <div class="card-head">
-          <span class="label">Spending Pots · Cycle A</span>
-          <span class="sub" id="potsTotalSub">£0.00 / £0.00</span>
-        </div>
+        <div class="card-head"><span class="label">Spending Pots · Cycle A</span><span class="sub" id="potsTotalSub">£0.00 / £0.00</span></div>
         <div id="potsList"></div>
       </section>
-
+    </main>
+    <main id="viewFeed" class="hidden">
       <section class="card">
-        <div class="card-head">
-          <span class="label">Recent Feed · Family</span>
-          <span class="sub" id="txCount">Last 0</span>
-        </div>
-        <input class="input" id="txSearch" placeholder="Filter merchant or category…" />
+        <div class="card-head"><span class="label">Family Transaction Feed</span><span class="sub" id="txCount">0 shown</span></div>
+        <input class="input" id="txSearch" placeholder="Search merchant, note, or category…" />
         <div class="tabs">
-          <button class="tab active" data-txfilter="all" type="button">All</button>
-          <button class="tab" data-txfilter="debits" type="button">Debits</button>
-          <button class="tab" data-txfilter="credits" type="button">Credits</button>
+          <button class="chip active" data-txfilter="all" type="button">All</button>
+          <button class="chip" data-txfilter="debits" type="button">Debits</button>
+          <button class="chip" data-txfilter="credits" type="button">Credits</button>
         </div>
         <div id="txList"></div>
       </section>
     </main>
-
     <main id="viewChores" class="hidden">
       <section class="card">
-        <div class="card-head">
-          <span class="label">Household Chores</span>
-          <span class="sub" id="choreCount">0 tasks</span>
-        </div>
+        <div class="card-head"><span class="label">Household Chores</span><span class="sub" id="choreCount">0 tasks</span></div>
         <input class="input" id="choreTask" placeholder="Add chore (e.g. Take bins out)…" />
         <div class="grid-2" style="margin-bottom:8px;">
           <input class="input" id="choreAssigned" placeholder="Assigned (Shared)" style="margin:0;" />
@@ -392,123 +293,76 @@
       </section>
     </main>
   </div>
-
   <div class="modal-backdrop hidden" id="receiptModal">
     <div class="modal">
-      <div class="card-head">
-        <span class="label">Log Receipt / Temporary Hold</span>
-        <button class="btn" id="closeReceiptBtn" type="button">✕</button>
-      </div>
+      <div class="card-head"><span class="label">Log Receipt / Temporary Hold</span><button class="btn" id="closeReceiptBtn" type="button">✕</button></div>
       <input class="input" id="recDesc" placeholder="Merchant or note (e.g. Tesco Fuel)" />
       <div class="grid-2" style="margin-bottom:8px;">
         <input class="input" id="recAmt" type="number" step="0.01" placeholder="Amount (£)" style="margin:0;" />
-        <select class="input" id="recType" style="margin:0;">
-          <option value="pot">Spending Pot Hold</option>
-          <option value="fuel">Fuel Hold</option>
-        </select>
+        <select class="input" id="recType" style="margin:0;"><option value="pot">Spending Pot Hold</option><option value="fuel">Fuel Hold</option></select>
       </div>
       <button class="btn primary" id="saveReceiptBtn" type="button" style="width:100%;">Save Hold</button>
     </div>
   </div>
-
-  <nav class="nav">
-    <button class="active" data-view="treasury" type="button">🏦 Treasury</button>
-    <button data-view="chores" type="button">✅ Chores</button>
-  </nav>
-
+  <div class="dock-wrap">
+    <nav class="dock">
+      <button class="active" data-view="overview" type="button"><span class="ico">◈</span><span>Overview</span></button>
+      <button data-view="bills" type="button"><span class="ico">◫</span><span>Bills</span></button>
+      <button data-view="feed" type="button"><span class="ico">⇄</span><span>Feed</span></button>
+      <button data-view="chores" type="button"><span class="ico">✓</span><span>Chores</span></button>
+    </nav>
+  </div>
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyDryS9GehnvrXCuOy52SUAIz_RxkbmQGCDXiodVLmPuNEZI3HwMJhfa8t9K1xGTNGRPg/exec';
     const CACHE_KEY = 'ht_dashboard_cache_v4';
     const OVERLAY_KEY = 'ht_pending_web_payments_v4';
     const HOLDS_KEY = 'ht_receipt_holds_v4';
-    const THEMES = ['', 'slate', 'emerald'];
-
-    let state = {
-      data: loadJson(CACHE_KEY, null),
-      activeCycle: 'A',
-      txFilter: 'all',
-      txQuery: '',
-      themeIdx: Number(localStorage.getItem('ht_theme_idx') || 0)
-    };
-
-    const gbp = n => {
-      const num = Number(n) || 0;
-      return (num < 0 ? '-£' : '£') + Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    };
+    const THEMES = ['', 'obsidian-gold', 'emerald-vault'];
+    let state = { data: loadJson(CACHE_KEY, null), activeView: 'overview', activeCycle: 'A', acctFilter: 'all', txFilter: 'all', txQuery: '', showCleared: false, showPendingBank: true, themeIdx: Number(localStorage.getItem('ht_theme_idx') || 0) };
+    const gbp = n => { const num = Number(n) || 0; return (num < 0 ? '-£' : '£') + Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
     const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
-
-    function loadJson(key, fallback) {
-      try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v === null ? fallback : v; }
-      catch { return fallback; }
-    }
+    function loadJson(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v === null ? fallback : v; } catch { return fallback; } }
     function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
     function applyTheme() { document.body.dataset.theme = THEMES[state.themeIdx % THEMES.length] || ''; }
     applyTheme();
-
-    function showBanner(msg) {
-      const el = document.getElementById('statusBanner');
-      if (!msg) { el.style.display = 'none'; return; }
-      el.textContent = msg;
-      el.style.display = 'block';
-    }
+    function showBanner(msg) { const el = document.getElementById('statusBanner'); if (!msg) { el.style.display = 'none'; return; } el.textContent = msg; el.style.display = 'block'; }
     function isValidDashboard(d) { return d && typeof d === 'object' && Array.isArray(d.cycleA) && d.accountBreakdown; }
-
+    function switchView(viewName) {
+      state.activeView = viewName;
+      document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+      ['Overview', 'Bills', 'Feed', 'Chores'].forEach(k => document.getElementById('view' + k).classList.toggle('hidden', k.toLowerCase() !== viewName));
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     async function apiCall(action, args = []) {
-      const res = await fetch(API_URL + '?t=' + Date.now(), {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, args })
-      });
+      const res = await fetch(API_URL + '?t=' + Date.now(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
       return res.json();
     }
-
     async function syncDashboard() {
       showBanner('');
-      const btn = document.getElementById('syncBtn');
-      btn.textContent = 'Syncing…';
+      const btn = document.getElementById('syncBtn'); btn.textContent = 'Syncing…';
       try {
         const json = await apiCall('getDashboardData');
-        if (!json || !json.ok || !isValidDashboard(json.data)) {
-          showBanner('Sync returned an incomplete payload — keeping last good snapshot.');
-        } else {
-          state.data = json.data;
-          saveJson(CACHE_KEY, json.data);
-        }
-      } catch (err) {
-        showBanner('Sync failed (' + err.message + ') — showing last cached snapshot.');
-      } finally {
-        btn.textContent = '↻ Sync';
-        render();
-      }
+        if (!json || !json.ok || !isValidDashboard(json.data)) showBanner('Sync returned an incomplete payload — keeping last good snapshot.');
+        else { state.data = json.data; saveJson(CACHE_KEY, json.data); }
+      } catch (err) { showBanner('Sync failed (' + err.message + ') — showing last cached snapshot.'); }
+      finally { btn.textContent = '↻ Sync'; render(); }
     }
-
-    function billKey(b, cycleKey) {
-      return b.matchKey || [cycleKey, norm(b.name), r2(b.dueAmount).toFixed(2)].join('|');
-    }
-
+    function billKey(b, cycleKey) { return b.matchKey || [cycleKey, norm(b.name), r2(b.dueAmount).toFixed(2)].join('|'); }
     function reconcile(data) {
-      const clearedKeys = new Set(
-        [...(data.cycleA || []), ...(data.cycleB || [])]
-          .filter(b => b.status === 'Cleared')
-          .map(b => billKey(b, b.cycle || 'A'))
-      );
+      const clearedKeys = new Set([...(data.cycleA || []), ...(data.cycleB || [])].filter(b => b.status === 'Cleared').map(b => billKey(b, b.cycle || 'A')));
       const overlay = loadJson(OVERLAY_KEY, []).filter(x => !clearedKeys.has(x.key));
       saveJson(OVERLAY_KEY, overlay);
       const overlayMap = new Map(overlay.map(x => [x.key, x]));
-
       const holds = loadJson(HOLDS_KEY, []);
       const holdsTotal = r2(holds.reduce((s, h) => s + Number(h.amount || 0), 0));
-
       const apply = (bills, cKey) => (bills || []).map(b => {
         const key = billKey(b, cKey);
         if (b.status === 'Cleared') return { ...b, key, remaining: 0, uiStatus: 'Cleared' };
         if (overlayMap.has(key)) return { ...b, key, remaining: 0, uiStatus: 'PendingBank' };
         return { ...b, key, remaining: Number(b.remaining ?? b.dueAmount ?? 0), uiStatus: 'Pending' };
       });
-
-      const cycleA = apply(data.cycleA, 'A');
-      const cycleB = apply(data.cycleB, 'B');
+      const cycleA = apply(data.cycleA, 'A'); const cycleB = apply(data.cycleB, 'B');
       const upcomingCommitments = r2(cycleA.reduce((s, b) => s + b.remaining, 0));
       const barclaysDue = r2(cycleA.filter(b => /barclays/i.test(b.account)).reduce((s, b) => s + b.remaining, 0));
       const hsbcDue = r2(cycleA.filter(b => /hsbc/i.test(b.account)).reduce((s, b) => s + b.remaining, 0));
@@ -517,174 +371,169 @@
       const overlayTotal = r2(overlay.reduce((s, x) => s + Number(x.amount || 0), 0));
       return { cycleA, cycleB, upcomingCommitments, barclaysDue, hsbcDue, realCashCeiling, overlay, overlayTotal, holds, holdsTotal };
     }
-
     function markPaid(bill, cycleKey) {
       const key = billKey(bill, cycleKey);
       const list = loadJson(OVERLAY_KEY, []).filter(x => x.key !== key);
       list.push({ key, name: bill.name, cycle: cycleKey, account: bill.account, amount: Number(bill.remaining ?? bill.dueAmount ?? 0), markedAt: new Date().toISOString() });
-      saveJson(OVERLAY_KEY, list);
-      render();
+      saveJson(OVERLAY_KEY, list); render();
     }
-
-    function undoPaid(key) {
-      saveJson(OVERLAY_KEY, loadJson(OVERLAY_KEY, []).filter(x => x.key !== key));
-      render();
-    }
-
-    function renderBillRow(b) {
-      const row = document.createElement('div');
-      row.className = 'list-row';
-      let subText = b.due + ' · ' + b.account;
+    function undoPaid(key) { saveJson(OVERLAY_KEY, loadJson(OVERLAY_KEY, []).filter(x => x.key !== key)); render(); }
+    function deleteHold(id) { saveJson(HOLDS_KEY, loadJson(HOLDS_KEY, []).filter(h => h.id !== id)); render(); }
+    function renderBillRow(b, cycleKey) {
+      const row = document.createElement('div'); row.className = 'row';
+      let subText = b.due + ' · ' + b.account, tags = '';
       let btnHtml = `<button class="btn primary" data-pay="${b.key}" type="button">Mark Paid</button>`;
       if (b.uiStatus === 'Cleared') {
-        subText = 'Cleared · ' + (b.matchedTx || b.matchReason || 'Family');
+        subText = b.matchedTx || b.matchReason || 'Cleared in Family feed';
+        if (/combined/i.test(b.matchReason || '')) tags = '<div class="row-tags"><span class="badge ok">Combined Match</span></div>';
         btnHtml = '<span class="badge ok">Cleared</span>';
       } else if (b.uiStatus === 'PendingBank') {
-        subText = 'Paid · Pending Bank (' + b.due + ')';
+        subText = 'Marked paid · awaiting bank feed (' + b.due + ')';
         btnHtml = `<button class="btn warn" data-undo="${b.key}" type="button">Undo</button>`;
+      } else if (/partial/i.test(b.matchReason || '')) {
+        tags = `<div class="row-tags"><span class="badge warn">${b.matchReason}</span></div>`;
       } else if (b.candidates && b.candidates.length > 0) {
-        subText += ' · Near: ' + b.candidates[0].reason;
+        tags = `<div class="row-tags"><span class="badge warn">Near: ${b.candidates[0].reason}</span></div>`;
       }
-      row.innerHTML = `<div class="row-main"><div class="row-title">${b.name}</div><div class="row-sub">${subText}</div></div><div class="row-right"><span class="amt">${gbp(b.dueAmount)}</span>${btnHtml}</div>`;
-      row.querySelector('[data-pay]')?.addEventListener('click', () => markPaid(b, state.activeCycle));
+      row.innerHTML = `<div class="row-l"><div class="row-title">${b.name}</div><div class="row-sub">${subText}</div>${tags}</div><div class="row-r"><span class="amt">${gbp(b.dueAmount)}</span>${btnHtml}</div>`;
+      row.querySelector('[data-pay]')?.addEventListener('click', () => markPaid(b, cycleKey));
       row.querySelector('[data-undo]')?.addEventListener('click', () => undoPaid(b.key));
       return row;
     }
-
     function render() {
-      const d = state.data;
-      if (!d) return;
+      const d = state.data; if (!d) return;
       const rec = reconcile(d);
-
-      document.getElementById('verBadge').textContent = d.version || 'v4.0.0';
-      document.getElementById('cycleLabel').textContent = (d.cycleLabel || 'Cycle A') + ' · ' + (d.cycleADaysRemaining ?? 0) + 'd left of ' + (d.cycleADaysTotal ?? 25) + 'd';
-
+      const totalDays = Math.max(1, Number(d.cycleADaysTotal || 25));
+      const remDays = Math.max(0, Math.min(totalDays, Number(d.cycleADaysRemaining ?? 0)));
+      const elapsedPct = Math.round(((totalDays - remDays) / totalDays) * 100);
+      document.getElementById('cycleRing').style.strokeDashoffset = String(2 * Math.PI * 33 * (1 - elapsedPct / 100));
+      document.getElementById('cycleDaysLeft').textContent = remDays + 'd';
+      document.getElementById('cycleLabel').textContent = (d.cycleLabel || 'Cycle A') + ' · ' + remDays + 'd of ' + totalDays + 'd';
       const ceilingEl = document.getElementById('realCashCeiling');
       ceilingEl.textContent = gbp(rec.realCashCeiling);
-      ceilingEl.className = 'big-num ' + (rec.realCashCeiling >= 0 ? 'num-ok' : 'num-bad');
-
+      ceilingEl.className = 'hero-num ' + (rec.realCashCeiling >= 0 ? 'num-ok' : 'num-bad');
       const health = document.getElementById('healthBadge');
-      health.textContent = rec.realCashCeiling >= 0 ? '● Healthy' : '● Tight / Short';
+      health.textContent = rec.realCashCeiling >= 0 ? '● Healthy' : '● Tight';
       health.className = 'badge ' + (rec.realCashCeiling >= 0 ? 'ok' : 'bad');
-
       document.getElementById('nonFuelCash').textContent = gbp(d.nonFuelCash);
       document.getElementById('activeDueSub').textContent = 'Due: ' + gbp(rec.upcomingCommitments);
       document.getElementById('fuelReserve').textContent = gbp(d.fuelReserve);
       const fuelCap = d.fuelReserveMeta ? Number(d.fuelReserveMeta.fuelCap || 0) : 0;
       const fuelSpent = d.fuelReserveMeta ? Number(d.fuelReserveMeta.spentInCycle || 0) : 0;
-      document.getElementById('fuelCapSub').textContent = 'Cap: ' + gbp(fuelCap);
+      const estPct = d.fuelReserveMeta ? Number(d.fuelReserveMeta.estFullnessPct || 0) : 0;
+      document.getElementById('fuelGaugeText').textContent = gbp(fuelSpent) + ' / ' + gbp(fuelCap) + ' · ' + estPct + '%';
       document.getElementById('pendingOverlayTotal').textContent = gbp(r2(rec.overlayTotal + rec.holdsTotal));
       document.getElementById('pendingOverlayCount').textContent = rec.overlay.length + ' paid · ' + rec.holds.length + ' hold';
-
-      const estPct = d.fuelReserveMeta ? Number(d.fuelReserveMeta.estFullnessPct || 0) : 0;
-      document.getElementById('fuelGaugeBar').style.width = Math.min(100, Math.max(0, estPct)) + '%';
-      document.getElementById('fuelGaugeText').textContent = gbp(fuelSpent) + ' / ' + gbp(fuelCap) + ' spent · ' + estPct + '% est.';
-
       const totalPool = Math.max(1, rec.upcomingCommitments + rec.overlayTotal + rec.holdsTotal + Number(d.fuelReserve || 0));
       document.getElementById('barBills').style.width = ((rec.upcomingCommitments / totalPool) * 100).toFixed(1) + '%';
       document.getElementById('barHolds').style.width = (((rec.overlayTotal + rec.holdsTotal) / totalPool) * 100).toFixed(1) + '%';
       document.getElementById('barFuel').style.width = ((Number(d.fuelReserve || 0) / totalPool) * 100).toFixed(1) + '%';
-
       const ab = d.accountBreakdown || {};
       document.getElementById('accountsTotal').textContent = 'Total: ' + gbp(d.nonFuelCash);
       document.getElementById('barclaysCash').textContent = gbp(ab.barclaysCash);
       document.getElementById('barclaysBreakdown').textContent = 'Curr ' + gbp(ab.barclaysCurrent) + ' · Sav ' + gbp(ab.barclaysSavings);
-      document.getElementById('barclaysDue').textContent = 'Active due: ' + gbp(rec.barclaysDue);
+      document.getElementById('barclaysDue').textContent = 'Due ' + gbp(rec.barclaysDue);
+      const bNet = r2(Number(ab.barclaysCash || 0) - rec.barclaysDue);
+      const bNetEl = document.getElementById('barclaysNet'); bNetEl.textContent = 'Net ' + gbp(bNet); bNetEl.style.color = bNet >= 0 ? '#86efac' : '#fda4af';
       document.getElementById('hsbcCash').textContent = gbp(ab.hsbcCash);
       document.getElementById('hsbcBreakdown').textContent = 'Bank ' + gbp(ab.hsbcCurrent) + ' · Flex ' + gbp(ab.hsbcFlex);
-      document.getElementById('hsbcDue').textContent = 'Active due: ' + gbp(rec.hsbcDue);
-
-      const activeBills = state.activeCycle === 'A' ? rec.cycleA : rec.cycleB;
+      document.getElementById('hsbcDue').textContent = 'Due ' + gbp(rec.hsbcDue);
+      const hNet = r2(Number(ab.hsbcCash || 0) - rec.hsbcDue);
+      const hNetEl = document.getElementById('hsbcNet'); hNetEl.textContent = 'Net ' + gbp(hNet); hNetEl.style.color = hNet >= 0 ? '#86efac' : '#fda4af';
+      const upNextEl = document.getElementById('upNextList'); upNextEl.innerHTML = '';
+      const upNext = rec.cycleA.filter(b => b.uiStatus === 'Pending').slice(0, 4);
+      if (!upNext.length) upNextEl.innerHTML = '<div class="empty">All Cycle A bills cleared or marked paid</div>';
+      else upNext.forEach(b => upNextEl.appendChild(renderBillRow(b, 'A')));
+      const holdsCard = document.getElementById('holdsCard'); holdsCard.classList.toggle('hidden', rec.holds.length === 0);
+      document.getElementById('holdsBadge').textContent = String(rec.holds.length);
+      const holdsEl = document.getElementById('holdsList'); holdsEl.innerHTML = '';
+      rec.holds.forEach(h => {
+        const div = document.createElement('div'); div.className = 'hold-item';
+        div.innerHTML = `<span><strong>${h.desc}</strong> <span class="badge ${h.type === 'fuel' ? 'fuel' : 'warn'}" style="margin-left:4px;">${h.type}</span></span><span style="display:flex;align-items:center;gap:8px;"><strong>${gbp(h.amount)}</strong><button class="btn bad" style="padding:3px 7px;" data-delhold="${h.id}" type="button">✕</button></span>`;
+        div.querySelector('[data-delhold]')?.addEventListener('click', () => deleteHold(h.id));
+        holdsEl.appendChild(div);
+      });
+      const rawCycleBills = state.activeCycle === 'A' ? rec.cycleA : rec.cycleB;
+      const activeBills = rawCycleBills.filter(b => state.acctFilter === 'all' || new RegExp(state.acctFilter, 'i').test(b.account));
       document.getElementById('billWindowSub').textContent = state.activeCycle === 'A' ? (d.cycleAWindow || '') : (d.cycleBWindow || '');
-      const billsEl = document.getElementById('billsList');
-      billsEl.innerHTML = '';
-
       const pending = activeBills.filter(b => b.uiStatus === 'Pending');
       const pendingBank = activeBills.filter(b => b.uiStatus === 'PendingBank');
       const cleared = activeBills.filter(b => b.uiStatus === 'Cleared');
-
-      pending.forEach(b => billsEl.appendChild(renderBillRow(b)));
-      if (pendingBank.length) {
-        const gh = document.createElement('div'); gh.className = 'group-head';
-        gh.innerHTML = `<span>Paid · Pending Bank</span><span>${pendingBank.length}</span>`;
-        billsEl.appendChild(gh);
-        pendingBank.forEach(b => billsEl.appendChild(renderBillRow(b)));
+      const sumPending = r2(pending.reduce((s, b) => s + Number(b.remaining || 0), 0));
+      const sumCleared = r2(cleared.reduce((s, b) => s + Number(b.dueAmount || 0), 0) + pendingBank.reduce((s, b) => s + Number(b.dueAmount || 0), 0));
+      document.getElementById('billSumPending').textContent = gbp(sumPending);
+      document.getElementById('billSumCleared').textContent = gbp(sumCleared);
+      document.getElementById('billSumTotal').textContent = gbp(r2(sumPending + sumCleared));
+      const billsEl = document.getElementById('billsList'); billsEl.innerHTML = '';
+      if (!activeBills.length) billsEl.innerHTML = '<div class="empty">No bills match this filter.</div>';
+      else {
+        pending.forEach(b => billsEl.appendChild(renderBillRow(b, state.activeCycle)));
+        if (pendingBank.length) {
+          const btn = document.createElement('button'); btn.className = 'group-btn'; btn.type = 'button';
+          btn.innerHTML = `<span>Paid · Pending Bank (${pendingBank.length})</span><span>${state.showPendingBank ? 'Hide' : 'Show'}</span>`;
+          btn.addEventListener('click', () => { state.showPendingBank = !state.showPendingBank; render(); });
+          billsEl.appendChild(btn);
+          if (state.showPendingBank) pendingBank.forEach(b => billsEl.appendChild(renderBillRow(b, state.activeCycle)));
+        }
+        if (cleared.length) {
+          const btn = document.createElement('button'); btn.className = 'group-btn'; btn.type = 'button';
+          btn.innerHTML = `<span>Cleared (${cleared.length})</span><span>${state.showCleared ? 'Hide' : 'Show'}</span>`;
+          btn.addEventListener('click', () => { state.showCleared = !state.showCleared; render(); });
+          billsEl.appendChild(btn);
+          if (state.showCleared) cleared.forEach(b => billsEl.appendChild(renderBillRow(b, state.activeCycle)));
+        }
       }
-      if (cleared.length) {
-        const gh = document.createElement('div'); gh.className = 'group-head';
-        gh.innerHTML = `<span>Cleared</span><span>${cleared.length}</span>`;
-        billsEl.appendChild(gh);
-        cleared.forEach(b => billsEl.appendChild(renderBillRow(b)));
-      }
-
-      const potsEl = document.getElementById('potsList');
-      potsEl.innerHTML = '';
+      const potsEl = document.getElementById('potsList'); potsEl.innerHTML = '';
       let potsSpentSum = 0, potsCapSum = 0;
       (d.cycleAPots || []).forEach(p => {
-        potsSpentSum += Number(p.spent || 0);
-        potsCapSum += Number(p.cap || 0);
+        potsSpentSum += Number(p.spent || 0); potsCapSum += Number(p.cap || 0);
         const rawPct = p.cap > 0 ? Math.round((p.spent / p.cap) * 100) : 0;
-        const pct = Math.min(100, rawPct);
         const over = p.cap > 0 && p.spent > p.cap;
-        const div = document.createElement('div');
-        div.style.marginBottom = '10px';
-        div.innerHTML = `<div class="card-head" style="margin-bottom:3px;"><span style="font-size:13px;font-weight:700;">${p.name}</span><span class="sub" style="color:${over ? '#fca5a5' : 'var(--muted)'}">${gbp(p.spent)} / ${gbp(p.cap)} (${rawPct}%)</span></div><div class="bar"><span style="width:${pct}%;background:${over ? 'var(--bad)' : 'var(--accent)'};"></span></div>`;
+        const rem = r2(Number(p.cap || 0) - Number(p.spent || 0));
+        const div = document.createElement('div'); div.style.marginBottom = '12px';
+        div.innerHTML = `<div class="card-head" style="margin-bottom:4px;"><span style="font-size:13px;font-weight:700;">${p.name}</span><span class="sub" style="color:${over ? '#fda4af' : 'var(--muted)'}">${gbp(p.spent)} / ${gbp(p.cap)} · ${over ? gbp(Math.abs(rem)) + ' over' : gbp(rem) + ' left'}</span></div><div class="seg-bar" style="margin:0;"><span style="width:${Math.min(100, rawPct)}%;background:${over ? 'var(--bad)' : (rawPct >= 80 ? 'var(--warn)' : 'var(--accent)')};"></span></div>`;
         potsEl.appendChild(div);
       });
       document.getElementById('potsTotalSub').textContent = gbp(potsSpentSum) + ' / ' + gbp(potsCapSum);
-
       const q = norm(state.txQuery);
       const txs = (d.recentTransactions || []).filter(tx => {
         if (state.txFilter === 'debits' && tx.isCredit) return false;
         if (state.txFilter === 'credits' && !tx.isCredit) return false;
-        if (q && !norm(tx.desc + ' ' + tx.category).includes(q)) return false;
-        return true;
+        return !q || norm(tx.desc + ' ' + tx.category).includes(q);
       });
-      document.getElementById('txCount').textContent = 'Last ' + txs.length;
-      document.getElementById('txList').innerHTML = txs.map(tx => `<div class="list-row"><div class="row-main"><div class="row-title">${tx.desc}</div><div class="row-sub">${tx.date} · ${tx.category}</div></div><div class="amt" style="color:${tx.isCredit ? '#86efac' : 'var(--text)'}">${tx.isCredit ? '+' : '-'}${gbp(tx.amount)}</div></div>`).join('');
-
-      const chores = d.chores || [];
-      document.getElementById('choreCount').textContent = chores.length + ' tasks';
+      document.getElementById('txCount').textContent = txs.length + ' shown';
+      const txEl = document.getElementById('txList');
+      txEl.innerHTML = txs.length ? txs.map(tx => `<div class="row"><div class="row-l"><div class="row-title">${tx.desc}</div><div class="row-sub">${tx.date} · ${tx.category}</div></div><div class="amt" style="color:${tx.isCredit ? '#86efac' : 'var(--text)'}">${tx.isCredit ? '+' : '-'}${gbp(tx.amount)}</div></div>`).join('') : '<div class="empty">No transactions match your search.</div>';
+      const chores = d.chores || []; document.getElementById('choreCount').textContent = chores.length + ' tasks';
       const choresEl = document.getElementById('choresList');
-      choresEl.innerHTML = chores.map(c => `<div class="list-row"><div class="row-main"><div class="row-title" style="text-decoration:${c.done ? 'line-through' : 'none'};opacity:${c.done ? 0.6 : 1};">${c.task}</div><div class="row-sub">${c.assigned}${c.due ? ' · ' + c.due : ''}</div></div><div class="row-right"><button class="btn ${c.done ? 'warn' : 'primary'}" data-toggle="${c.id}" data-done="${!c.done}" type="button">${c.done ? 'Undo' : 'Done'}</button><button class="btn bad" data-del="${c.id}" type="button">✕</button></div></div>`).join('');
-
+      choresEl.innerHTML = chores.length ? chores.map(c => `<div class="row"><div class="row-l"><div class="row-title" style="text-decoration:${c.done ? 'line-through' : 'none'};opacity:${c.done ? 0.55 : 1};">${c.task}</div><div class="row-sub">${c.assigned}${c.due ? ' · ' + c.due : ''}</div></div><div class="row-r"><button class="btn ${c.done ? 'warn' : 'primary'}" data-toggle="${c.id}" data-done="${!c.done}" type="button">${c.done ? 'Undo' : 'Done'}</button><button class="btn bad" data-del="${c.id}" type="button">✕</button></div></div>`).join('') : '<div class="empty">No chores logged yet.</div>';
       choresEl.querySelectorAll('[data-toggle]').forEach(btn => btn.addEventListener('click', async () => { await apiCall('toggleChore', [btn.dataset.toggle, btn.dataset.done === 'true']); syncDashboard(); }));
       choresEl.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', async () => { await apiCall('deleteChore', [btn.dataset.del]); syncDashboard(); }));
     }
-
     document.getElementById('syncBtn').addEventListener('click', syncDashboard);
+    document.getElementById('jumpBillsBtn').addEventListener('click', () => switchView('bills'));
     document.getElementById('themeBtn').addEventListener('click', () => { state.themeIdx = (state.themeIdx + 1) % THEMES.length; localStorage.setItem('ht_theme_idx', String(state.themeIdx)); applyTheme(); });
     document.getElementById('receiptBtn').addEventListener('click', () => document.getElementById('receiptModal').classList.remove('hidden'));
     document.getElementById('closeReceiptBtn').addEventListener('click', () => document.getElementById('receiptModal').classList.add('hidden'));
     document.getElementById('saveReceiptBtn').addEventListener('click', () => {
-      const desc = document.getElementById('recDesc').value.trim();
-      const amount = Number(document.getElementById('recAmt').value || 0);
+      const desc = document.getElementById('recDesc').value.trim(); const amount = Number(document.getElementById('recAmt').value || 0);
       if (!desc || amount <= 0) return;
-      const holds = loadJson(HOLDS_KEY, []);
-      holds.push({ id: 'h_' + Date.now(), desc, amount: r2(amount), type: document.getElementById('recType').value });
-      saveJson(HOLDS_KEY, holds);
-      document.getElementById('recDesc').value = '';
-      document.getElementById('recAmt').value = '';
-      document.getElementById('receiptModal').classList.add('hidden');
-      render();
+      const holds = loadJson(HOLDS_KEY, []); holds.push({ id: 'h_' + Date.now(), desc, amount: r2(amount), type: document.getElementById('recType').value });
+      saveJson(HOLDS_KEY, holds); document.getElementById('recDesc').value = ''; document.getElementById('recAmt').value = '';
+      document.getElementById('receiptModal').classList.add('hidden'); render();
     });
     document.getElementById('txSearch').addEventListener('input', e => { state.txQuery = e.target.value; render(); });
     document.querySelectorAll('[data-cycle]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-cycle]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); state.activeCycle = btn.dataset.cycle; render(); }));
+    document.querySelectorAll('[data-acct]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-acct]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); state.acctFilter = btn.dataset.acct; render(); }));
     document.querySelectorAll('[data-txfilter]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-txfilter]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); state.txFilter = btn.dataset.txfilter; render(); }));
-    document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); const isChores = btn.dataset.view === 'chores'; document.getElementById('viewTreasury').classList.toggle('hidden', isChores); document.getElementById('viewChores').classList.toggle('hidden', !isChores); }));
+    document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
     document.getElementById('addChoreBtn').addEventListener('click', async () => {
-      const task = document.getElementById('choreTask').value.trim();
-      if (!task) return;
+      const task = document.getElementById('choreTask').value.trim(); if (!task) return;
       await apiCall('addChore', [task, document.getElementById('choreAssigned').value.trim() || 'Shared', 'Weekly', document.getElementById('choreDue').value.trim()]);
-      document.getElementById('choreTask').value = '';
-      syncDashboard();
+      document.getElementById('choreTask').value = ''; syncDashboard();
     });
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-    }
-    if (state.data) render();
-    syncDashboard();
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    if (state.data) render(); syncDashboard();
   </script>
 </body>
 </html>

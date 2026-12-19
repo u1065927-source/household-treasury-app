@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#050811" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Treasury · v4.3.0</title>
+  <title>Treasury · v4.4.0</title>
   <style>
     :root {
       --bg: #050811;
@@ -133,11 +133,19 @@
     .kpi .k { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
     .kpi .v { font-size: 16px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
     .kpi .s { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-    .seg-bar { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); overflow: hidden; display: flex; margin: 10px 0 4px; }
+    .seg-bar { height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); overflow: hidden; display: flex; margin: 10px 0 4px; position: relative; }
     .seg-bar > span { height: 100%; display: block; transition: width .35s ease; }
+    .pace-marker { position: absolute; top: -2px; bottom: -2px; width: 2px; background: rgba(255,255,255,0.75); border-radius: 2px; pointer-events: none; }
     .acct-box { background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 16px; padding: 13px; box-shadow: var(--ring); }
     .acct-bal { font-size: 20px; font-weight: 850; margin: 4px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
     .acct-foot { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Pot Analysis Insights */
+    .pot-item { padding: 10px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--hairline); margin-bottom: 8px; }
+    .pot-item:last-child { margin-bottom: 0; }
+    .pot-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .pot-name { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .pot-sub { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-top: 5px; font-variant-numeric: tabular-nums; }
 
     /* Visual Insights Grid */
     .insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
@@ -194,7 +202,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.3.0</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.4.0</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -243,10 +251,36 @@
         </div>
       </section>
 
+      <!-- SPENDING POTS ANALYSIS & INSIGHTS -->
+      <section class="card">
+        <div class="card-head">
+          <span class="label">Spending Pots · Insights</span>
+          <span class="badge" id="potPaceBadge">Cycle A</span>
+        </div>
+        <div class="grid-3" style="margin-top:0;margin-bottom:12px;">
+          <div class="kpi">
+            <div class="k">Total Spent</div>
+            <div class="v" id="potInsSpent">£0.00</div>
+            <div class="s" id="potInsCap">of £0.00 cap</div>
+          </div>
+          <div class="kpi">
+            <div class="k">Remaining</div>
+            <div class="v" id="potInsRem">£0.00</div>
+            <div class="s" id="potInsPct">0% used</div>
+          </div>
+          <div class="kpi">
+            <div class="k">Daily Safe</div>
+            <div class="v" id="potInsDaily">£0.00</div>
+            <div class="s" id="potInsDays">0d left</div>
+          </div>
+        </div>
+        <div id="potInsightsList"></div>
+      </section>
+
       <!-- VISUAL INSIGHTS: DONUT CHART -->
       <section class="card">
         <div class="card-head">
-          <span class="label">Spend Breakdown · Insights</span>
+          <span class="label">Spend Breakdown · Visual</span>
           <span class="sub" id="donutSourceSub">Cycle A pots</span>
         </div>
         <div class="insights-grid">
@@ -452,6 +486,90 @@
     function undoPaid(key) { saveJson(OVERLAY_KEY, loadJson(OVERLAY_KEY, []).filter(x => x.key !== key)); render(); }
     function deleteHold(id) { saveJson(HOLDS_KEY, loadJson(HOLDS_KEY, []).filter(h => h.id !== id)); render(); }
 
+    function renderPotInsights(d) {
+      const pots = (d.cycleAPots || []).slice().sort((a, b) => {
+        const pa = a.cap > 0 ? a.spent / a.cap : 0;
+        const pb = b.cap > 0 ? b.spent / b.cap : 0;
+        return pb - pa;
+      });
+      const totalDays = Math.max(1, Number(d.cycleADaysTotal || 25));
+      const remDays = Math.max(0, Math.min(totalDays, Number(d.cycleADaysRemaining ?? 0)));
+      const elapsedDays = Math.max(1, totalDays - remDays);
+      const elapsedPct = Math.round((elapsedDays / totalDays) * 100);
+
+      const totalSpent = r2(pots.reduce((s, p) => s + Number(p.spent || 0), 0));
+      const totalCap = r2(pots.reduce((s, p) => s + Number(p.cap || 0), 0));
+      const totalRem = r2(totalCap - totalSpent);
+      const usedPct = totalCap > 0 ? Math.round((totalSpent / totalCap) * 100) : 0;
+      const dailySafe = remDays > 0 ? r2(Math.max(0, totalRem) / remDays) : 0;
+
+      document.getElementById('potInsSpent').textContent = gbp(totalSpent);
+      document.getElementById('potInsCap').textContent = 'of ' + gbp(totalCap) + ' cap';
+      const remEl = document.getElementById('potInsRem');
+      remEl.textContent = gbp(totalRem);
+      remEl.className = 'v ' + (totalRem >= 0 ? 'num-ok' : 'num-bad');
+      document.getElementById('potInsPct').textContent = usedPct + '% used';
+      document.getElementById('potInsDaily').textContent = gbp(dailySafe);
+      document.getElementById('potInsDays').textContent = remDays + 'd left';
+
+      const paceBadge = document.getElementById('potPaceBadge');
+      if (totalCap > 0 && usedPct > 100) {
+        paceBadge.textContent = 'Over Cap';
+        paceBadge.className = 'badge bad';
+      } else if (totalCap > 0 && usedPct > elapsedPct + 12) {
+        paceBadge.textContent = 'Fast Pace · ' + elapsedPct + '% time';
+        paceBadge.className = 'badge warn';
+      } else {
+        paceBadge.textContent = 'On Pace · ' + elapsedPct + '% time';
+        paceBadge.className = 'badge ok';
+      }
+
+      const listEl = document.getElementById('potInsightsList');
+      listEl.innerHTML = '';
+      if (!pots.length) {
+        listEl.innerHTML = '<div class="empty">No Cycle A spending pots found yet.</div>';
+        return;
+      }
+
+      pots.forEach(p => {
+        const spent = r2(Number(p.spent || 0));
+        const cap = r2(Number(p.cap || 0));
+        const rem = r2(cap - spent);
+        const pct = cap > 0 ? Math.round((spent / cap) * 100) : 0;
+        const proj = r2((spent / elapsedDays) * totalDays);
+        const over = cap > 0 && spent > cap;
+        const hot = !over && cap > 0 && (pct >= 80 || proj > cap * 1.05);
+
+        let statusTag = '<span class="badge ok">On Track</span>';
+        let barColor = 'var(--accent)';
+        if (over) {
+          statusTag = '<span class="badge bad">Over</span>';
+          barColor = 'var(--bad)';
+        } else if (hot) {
+          statusTag = '<span class="badge warn">Watch Pace</span>';
+          barColor = 'var(--warn)';
+        }
+
+        const item = document.createElement('div');
+        item.className = 'pot-item';
+        item.innerHTML = `
+          <div class="pot-top">
+            <span class="pot-name">${p.name}</span>
+            ${statusTag}
+          </div>
+          <div class="seg-bar" style="margin:0;">
+            <span style="width:${Math.min(100, pct)}%;background:${barColor};"></span>
+            ${cap > 0 ? `<i class="pace-marker" style="left:${Math.min(99, elapsedPct)}%;" title="Cycle elapsed: ${elapsedPct}%"></i>` : ''}
+          </div>
+          <div class="pot-sub">
+            <span>${gbp(spent)} / ${gbp(cap)} (${pct}%)</span>
+            <span style="color:${over ? '#fda4af' : 'var(--muted)'}">${over ? gbp(Math.abs(rem)) + ' over' : gbp(rem) + ' left'} · Est ${gbp(proj)}</span>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
     function renderDonut(d) {
       const svg = document.getElementById('spendDonut');
       const legend = document.getElementById('donutLegend');
@@ -612,6 +730,7 @@
       document.getElementById('barHolds').style.width = (((rec.overlayTotal + rec.holdsTotal) / totalPool) * 100).toFixed(1) + '%';
       document.getElementById('barFuel').style.width = ((Number(d.fuelReserve || 0) / totalPool) * 100).toFixed(1) + '%';
 
+      renderPotInsights(d);
       renderDonut(d);
       renderSparkline(d);
 

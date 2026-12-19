@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#050811" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Treasury · v4.2.0</title>
+  <title>Treasury · v4.3.0</title>
   <style>
     :root {
       --bg: #050811;
@@ -21,6 +21,7 @@
       --gold: #e2c07d;
       --gold-soft: rgba(226, 192, 125, 0.14);
       --accent: #38bdf8;
+      --accent-2: #a78bfa;
       --ok: #22c55e;
       --ok-soft: rgba(34, 197, 94, 0.14);
       --warn: #f59e0b;
@@ -137,6 +138,30 @@
     .acct-box { background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 16px; padding: 13px; box-shadow: var(--ring); }
     .acct-bal { font-size: 20px; font-weight: 850; margin: 4px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
     .acct-foot { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Visual Insights Grid */
+    .insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
+    @media (max-width: 480px) { .insights-grid { grid-template-columns: 1fr; } }
+    .donut-wrap { position: relative; width: 150px; height: 150px; margin: 0 auto; }
+    .donut-wrap svg { width: 150px; height: 150px; transform: rotate(-90deg); }
+    .donut-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; pointer-events: none;
+    }
+    .donut-center strong { font-size: 16px; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .donut-center span { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+    .legend { display: flex; flex-direction: column; gap: 7px; }
+    .legend-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; }
+    .legend-l { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .legend-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); font-weight: 600; }
+    .legend-val { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--muted); flex-shrink: 0; }
+
+    .spark-wrap { width: 100%; height: 96px; margin-top: 6px; }
+    .spark-wrap svg { width: 100%; height: 100%; overflow: visible; }
+    .spark-meta { display: flex; justify-content: space-between; margin-top: 6px; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
     .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .chip { border: 1px solid var(--hairline); background: var(--surface-2); color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; transition: all .15s ease; }
     .chip.active { color: var(--text); border-color: var(--accent); background: rgba(56, 189, 248, 0.18); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.18); }
@@ -169,7 +194,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.2.0</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.3.0</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -179,6 +204,8 @@
       </div>
     </header>
     <div class="banner" id="statusBanner"></div>
+
+    <!-- OVERVIEW -->
     <main id="viewOverview">
       <section class="card hero">
         <div class="hero-top">
@@ -215,6 +242,38 @@
           <div class="kpi"><div class="k">Holds / Paid</div><div class="v" id="pendingOverlayTotal">£0.00</div><div class="s" id="pendingOverlayCount">0 items</div></div>
         </div>
       </section>
+
+      <!-- VISUAL INSIGHTS: DONUT CHART -->
+      <section class="card">
+        <div class="card-head">
+          <span class="label">Spend Breakdown · Insights</span>
+          <span class="sub" id="donutSourceSub">Cycle A pots</span>
+        </div>
+        <div class="insights-grid">
+          <div class="donut-wrap">
+            <svg viewBox="0 0 120 120" id="spendDonut"></svg>
+            <div class="donut-center">
+              <strong id="donutTotal">£0.00</strong>
+              <span>Total Spent</span>
+            </div>
+          </div>
+          <div class="legend" id="donutLegend"></div>
+        </div>
+      </section>
+
+      <!-- VISUAL INSIGHTS: CASH-FLOW SPARKLINE -->
+      <section class="card">
+        <div class="card-head">
+          <span class="label">Daily Spend Velocity</span>
+          <span class="badge" id="velocityBadge">Recent Feed</span>
+        </div>
+        <div class="spark-wrap" id="sparkContainer"></div>
+        <div class="spark-meta">
+          <span id="sparkRange">—</span>
+          <span id="sparkAvg">Avg/day: £0.00</span>
+        </div>
+      </section>
+
       <section class="card">
         <div class="card-head"><span class="label">Vault Accounts</span><span class="sub" id="accountsTotal">Total: £0.00</span></div>
         <div class="grid-2">
@@ -232,15 +291,19 @@
           </div>
         </div>
       </section>
+
       <section class="card">
         <div class="card-head"><span class="label">Up Next · Pending Bills</span><button class="btn" id="jumpBillsBtn" type="button">All bills →</button></div>
         <div id="upNextList"></div>
       </section>
+
       <section class="card hidden" id="holdsCard">
         <div class="card-head"><span class="label">Active Receipt Holds</span><span class="badge warn" id="holdsBadge">0</span></div>
         <div id="holdsList"></div>
       </section>
     </main>
+
+    <!-- BILLS & POTS -->
     <main id="viewBills" class="hidden">
       <section class="card">
         <div class="card-head">
@@ -268,6 +331,8 @@
         <div id="potsList"></div>
       </section>
     </main>
+
+    <!-- FEED -->
     <main id="viewFeed" class="hidden">
       <section class="card">
         <div class="card-head"><span class="label">Family Transaction Feed</span><span class="sub" id="txCount">0 shown</span></div>
@@ -280,6 +345,8 @@
         <div id="txList"></div>
       </section>
     </main>
+
+    <!-- CHORES -->
     <main id="viewChores" class="hidden">
       <section class="card">
         <div class="card-head"><span class="label">Household Chores</span><span class="sub" id="choreCount">0 tasks</span></div>
@@ -293,6 +360,7 @@
       </section>
     </main>
   </div>
+
   <div class="modal-backdrop hidden" id="receiptModal">
     <div class="modal">
       <div class="card-head"><span class="label">Log Receipt / Temporary Hold</span><button class="btn" id="closeReceiptBtn" type="button">✕</button></div>
@@ -304,6 +372,7 @@
       <button class="btn primary" id="saveReceiptBtn" type="button" style="width:100%;">Save Hold</button>
     </div>
   </div>
+
   <div class="dock-wrap">
     <nav class="dock">
       <button class="active" data-view="overview" type="button"><span class="ico">◈</span><span>Overview</span></button>
@@ -312,12 +381,15 @@
       <button data-view="chores" type="button"><span class="ico">✓</span><span>Chores</span></button>
     </nav>
   </div>
+
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyDryS9GehnvrXCuOy52SUAIz_RxkbmQGCDXiodVLmPuNEZI3HwMJhfa8t9K1xGTNGRPg/exec';
     const CACHE_KEY = 'ht_dashboard_cache_v4';
     const OVERLAY_KEY = 'ht_pending_web_payments_v4';
     const HOLDS_KEY = 'ht_receipt_holds_v4';
     const THEMES = ['', 'obsidian-gold', 'emerald-vault'];
+    const CHART_COLORS = ['#38bdf8', '#e2c07d', '#a78bfa', '#f472b6', '#34d399', '#fb923c', '#94a3b8'];
+
     let state = { data: loadJson(CACHE_KEY, null), activeView: 'overview', activeCycle: 'A', acctFilter: 'all', txFilter: 'all', txQuery: '', showCleared: false, showPendingBank: true, themeIdx: Number(localStorage.getItem('ht_theme_idx') || 0) };
     const gbp = n => { const num = Number(n) || 0; return (num < 0 ? '-£' : '£') + Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
@@ -379,6 +451,116 @@
     }
     function undoPaid(key) { saveJson(OVERLAY_KEY, loadJson(OVERLAY_KEY, []).filter(x => x.key !== key)); render(); }
     function deleteHold(id) { saveJson(HOLDS_KEY, loadJson(HOLDS_KEY, []).filter(h => h.id !== id)); render(); }
+
+    function renderDonut(d) {
+      const svg = document.getElementById('spendDonut');
+      const legend = document.getElementById('donutLegend');
+      const srcSub = document.getElementById('donutSourceSub');
+      let slices = (d.cycleAPots || [])
+        .map(p => ({ name: p.name, value: r2(Number(p.spent || 0)) }))
+        .filter(x => x.value > 0)
+        .sort((a, b) => b.value - a.value);
+
+      if (slices.length > 0) {
+        srcSub.textContent = 'Cycle A pots';
+      } else {
+        srcSub.textContent = 'Recent feed categories';
+        const catMap = new Map();
+        (d.recentTransactions || []).filter(tx => !tx.isCredit).forEach(tx => {
+          const c = tx.category || 'General';
+          catMap.set(c, r2((catMap.get(c) || 0) + Number(tx.amount || 0)));
+        });
+        slices = Array.from(catMap.entries()).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+      }
+
+      if (slices.length > 5) {
+        const top = slices.slice(0, 5);
+        const otherVal = r2(slices.slice(5).reduce((s, x) => s + x.value, 0));
+        if (otherVal > 0) top.push({ name: 'Other', value: otherVal });
+        slices = top;
+      }
+
+      const total = r2(slices.reduce((s, x) => s + x.value, 0));
+      document.getElementById('donutTotal').textContent = gbp(total);
+      svg.innerHTML = '';
+      legend.innerHTML = '';
+
+      if (total <= 0) {
+        svg.innerHTML = '<circle cx="60" cy="60" r="46" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="14" />';
+        legend.innerHTML = '<div class="sub">No spending recorded yet in this window.</div>';
+        return;
+      }
+
+      const r = 46, circ = 2 * Math.PI * r;
+      let offset = 0;
+      slices.forEach((s, i) => {
+        const col = CHART_COLORS[i % CHART_COLORS.length];
+        const frac = s.value / total;
+        const dash = frac * circ;
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', '60');
+        circle.setAttribute('cy', '60');
+        circle.setAttribute('r', String(r));
+        circle.setAttribute('fill', 'none');
+        circle.setAttribute('stroke', col);
+        circle.setAttribute('stroke-width', '14');
+        circle.setAttribute('stroke-dasharray', `${dash.toFixed(2)} ${circ.toFixed(2)}`);
+        circle.setAttribute('stroke-dashoffset', String(-offset));
+        svg.appendChild(circle);
+        offset += dash;
+
+        const row = document.createElement('div');
+        row.className = 'legend-row';
+        row.innerHTML = `<div class="legend-l"><span class="dot" style="background:${col};"></span><span class="legend-name">${s.name}</span></div><span class="legend-val">${gbp(s.value)} · ${Math.round(frac * 100)}%</span>`;
+        legend.appendChild(row);
+      });
+    }
+
+    function renderSparkline(d) {
+      const wrap = document.getElementById('sparkContainer');
+      const rangeEl = document.getElementById('sparkRange');
+      const avgEl = document.getElementById('sparkAvg');
+      const debits = (d.recentTransactions || []).filter(tx => !tx.isCredit && tx.date);
+      const dayMap = new Map();
+      debits.forEach(tx => dayMap.set(tx.date, r2((dayMap.get(tx.date) || 0) + Number(tx.amount || 0))));
+      const dates = Array.from(dayMap.keys()).sort();
+
+      if (dates.length < 2) {
+        wrap.innerHTML = '<div class="empty" style="padding:26px 0;">Not enough daily debit data for a trend line yet.</div>';
+        rangeEl.textContent = dates[0] || '—';
+        avgEl.textContent = 'Avg/day: ' + gbp(dates.length ? dayMap.get(dates[0]) : 0);
+        return;
+      }
+
+      const vals = dates.map(dt => dayMap.get(dt));
+      const maxV = Math.max(...vals, 1);
+      const avgV = r2(vals.reduce((s, v) => s + v, 0) / vals.length);
+      rangeEl.textContent = dates[0].slice(5) + ' → ' + dates[dates.length - 1].slice(5);
+      avgEl.textContent = 'Avg/day: ' + gbp(avgV);
+
+      const W = 320, H = 84, padX = 8, padY = 10;
+      const pts = vals.map((v, i) => {
+        const x = padX + (i / (vals.length - 1)) * (W - padX * 2);
+        const y = H - padY - (v / maxV) * (H - padY * 2);
+        return [x, y];
+      });
+      const linePath = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      const areaPath = linePath + ` L${pts[pts.length - 1][0].toFixed(1)},${H - padY} L${pts[0][0].toFixed(1)},${H - padY} Z`;
+      const circles = pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === pts.length - 1 ? 4 : 2.5}" fill="#38bdf8" stroke="#050811" stroke-width="1.2" />`).join('');
+
+      wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path d="${areaPath}" fill="url(#sparkGrad)" />
+        <path d="${linePath}" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        ${circles}
+      </svg>`;
+    }
+
     function renderBillRow(b, cycleKey) {
       const row = document.createElement('div'); row.className = 'row';
       let subText = b.due + ' · ' + b.account, tags = '';
@@ -400,6 +582,7 @@
       row.querySelector('[data-undo]')?.addEventListener('click', () => undoPaid(b.key));
       return row;
     }
+
     function render() {
       const d = state.data; if (!d) return;
       const rec = reconcile(d);
@@ -428,6 +611,10 @@
       document.getElementById('barBills').style.width = ((rec.upcomingCommitments / totalPool) * 100).toFixed(1) + '%';
       document.getElementById('barHolds').style.width = (((rec.overlayTotal + rec.holdsTotal) / totalPool) * 100).toFixed(1) + '%';
       document.getElementById('barFuel').style.width = ((Number(d.fuelReserve || 0) / totalPool) * 100).toFixed(1) + '%';
+
+      renderDonut(d);
+      renderSparkline(d);
+
       const ab = d.accountBreakdown || {};
       document.getElementById('accountsTotal').textContent = 'Total: ' + gbp(d.nonFuelCash);
       document.getElementById('barclaysCash').textContent = gbp(ab.barclaysCash);

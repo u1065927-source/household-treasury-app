@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#050811" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Treasury · v4.7.0</title>
+  <title>Treasury · v4.7.1</title>
   <style>
     :root {
       --bg: #050811;
@@ -270,7 +270,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.7.0</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.7.1</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -359,11 +359,11 @@
           </div>
           <div class="legend" id="donutLegend"></div>
         </div>
-        <div class="sub" style="margin-bottom:6px;">Tap any pot below to drill into matching transactions:</div>
+        <div class="sub" style="margin-bottom:6px;">Tap any pot below to drill into matching Cycle A transactions:</div>
         <div id="potInsightsList"></div>
       </section>
 
-      <!-- 3. CASH FLOW & RUNWAY (Inflow/Outflow + Bill Runway + Cycle A vs B) -->
+      <!-- 3. CASH FLOW & RUNWAY -->
       <section class="card" data-section="cashflow" draggable="false">
         <div class="card-head">
           <span class="label">Cash Flow &amp; Runway</span>
@@ -408,7 +408,7 @@
         <div class="card-head">
           <span class="label">Velocity &amp; Top Merchants</span>
           <div style="display:flex;align-items:center;gap:6px;">
-            <span class="drill-hint" id="openMerchantsLink" style="cursor:pointer;">Top 5 →</span>
+            <span class="drill-hint" id="openMerchantsLink" style="cursor:pointer;">All →</span>
             <span class="reorder-controls">
               <button class="move-btn" data-move="up" type="button">↑</button>
               <button class="move-btn" data-move="down" type="button">↓</button>
@@ -418,6 +418,7 @@
         </div>
         <div class="spark-wrap" id="sparkContainer"></div>
         <div class="spark-meta" style="margin-bottom:10px;"><span id="sparkRange">—</span><span id="sparkAvg">Avg/day: £0.00</span></div>
+        <div class="sub" style="margin-bottom:4px;">Top discretionary spend (tap for full list):</div>
         <div id="topMerchantsList"></div>
       </section>
 
@@ -597,6 +598,7 @@
     const ORDER_KEY = 'ht_overview_order_v2';
     const THEME_KEY = 'ht_theme_name_v2';
     const DEFAULT_ORDER = ['hero', 'spend-pots', 'cashflow', 'velocity', 'accounts', 'up-next', 'holds'];
+    const FIXED_BILL_CATS = ['housing', 'bills', 'child maintenance', 'transfer'];
 
     const THEME_OPTIONS = [
       { id: '', name: 'Midnight Aurora', bg: '#050811', card: '#101b33', accent: '#38bdf8', text: '#f8fafc' },
@@ -618,6 +620,7 @@
       showCleared: false,
       showPendingBank: true,
       reorderMode: false,
+      merchantFilter: 'discretionary',
       theme: localStorage.getItem(THEME_KEY) ?? '',
       previewTheme: localStorage.getItem(THEME_KEY) ?? ''
     };
@@ -625,8 +628,41 @@
     const gbp = n => { const num = Number(n) || 0; return (num < 0 ? '-£' : '£') + Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
     const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
     function loadJson(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v === null ? fallback : v; } catch { return fallback; } }
     function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+    function getTodayIso(d) {
+      if (d && d.todayIso) return d.todayIso;
+      const now = new Date();
+      return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    }
+
+    function getCycleAStartIso(d) {
+      if (d && d.cycleAStartIso) return d.cycleAStartIso;
+      const m = String((d && d.cycleAWindow) || '').match(/^(\d{1,2})\s+([A-Za-z]{3})/);
+      if (!m) return '';
+      const months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+      const mi = months.indexOf(m[2].toLowerCase());
+      if (mi < 0) return '';
+      const now = new Date();
+      let y = now.getFullYear();
+      if (mi > now.getMonth() + 1) y -= 1;
+      return y + '-' + String(mi + 1).padStart(2, '0') + '-' + String(Number(m[1])).padStart(2, '0');
+    }
+
+    function formatChoreDue(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/GMT|UTC|\d{4}-\d{2}-\d{2}/.test(s)) {
+        const dt = new Date(s);
+        if (!isNaN(dt.getTime())) {
+          const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          return dt.getDate() + ' ' + months[dt.getMonth()];
+        }
+      }
+      return s;
+    }
 
     function openInsightModal(title, html) {
       document.getElementById('insightModalTitle').textContent = title;
@@ -804,8 +840,8 @@
       const net = r2(sumC - sumD);
       const html = `
         <div class="grid-3" style="margin-top:0;margin-bottom:10px;">
-          <div class="kpi"><div class="k">Inflow</div><div class="v num-ok">+${gbp(sumC)}</div><div class="s">${credits.length} items</div></div>
-          <div class="kpi"><div class="k">Outflow</div><div class="v num-bad">-${gbp(sumD)}</div><div class="s">${debits.length} items</div></div>
+          <div class="kpi"><div class="k">Inflow</div><div class="v num-ok">+${gbp(sumC)}</div><div class="s">${plural(credits.length, 'item')}</div></div>
+          <div class="kpi"><div class="k">Outflow</div><div class="v num-bad">-${gbp(sumD)}</div><div class="s">${plural(debits.length, 'item')}</div></div>
           <div class="kpi"><div class="k">Net</div><div class="v ${net >= 0 ? 'num-ok' : 'num-bad'}">${net >= 0 ? '+' : ''}${gbp(net)}</div><div class="s">Feed window</div></div>
         </div>
         <div class="label" style="margin-bottom:4px;">Credits (${credits.length})</div>
@@ -830,30 +866,51 @@
       openInsightModal('Cycle A vs Cycle B Readiness', html);
     }
 
-    function openMerchantsDrill(d) {
+    function openMerchantsDrill(d, mode) {
+      const activeMode = mode || state.merchantFilter || 'discretionary';
+      state.merchantFilter = activeMode;
       const mMap = new Map();
-      (d.recentTransactions || []).filter(t => !t.isCredit).forEach(t => {
+      (d.recentTransactions || []).filter(t => {
+        if (t.isCredit) return false;
+        if (activeMode === 'discretionary' && FIXED_BILL_CATS.includes(norm(t.category))) return false;
+        return true;
+      }).forEach(t => {
         const k = t.desc;
-        const cur = mMap.get(k) || { name: k, total: 0, count: 0, txs: [] };
-        cur.total = r2(cur.total + t.amount); cur.count += 1; cur.txs.push(t);
+        const cur = mMap.get(k) || { name: k, total: 0, count: 0, cat: t.category };
+        cur.total = r2(cur.total + t.amount); cur.count += 1;
         mMap.set(k, cur);
       });
       const list = Array.from(mMap.values()).sort((a, b) => b.total - a.total);
-      const html = list.map(m => `<div class="row"><div class="row-l"><div class="row-title">${m.name}</div><div class="row-sub">${m.count} transaction${m.count > 1 ? 's' : ''}</div></div><span class="amt">${gbp(m.total)}</span></div>`).join('') || '<div class="empty">No recent debits.</div>';
+      const html = `
+        <div class="tabs">
+          <button class="chip ${activeMode === 'discretionary' ? 'active' : ''}" id="mFiltDisc" type="button">Discretionary</button>
+          <button class="chip ${activeMode === 'all' ? 'active' : ''}" id="mFiltAll" type="button">All Debits</button>
+        </div>
+        ${list.map(m => `<div class="row"><div class="row-l"><div class="row-title">${m.name}</div><div class="row-sub">${plural(m.count, 'debit')} · ${m.cat}</div></div><span class="amt">${gbp(m.total)}</span></div>`).join('') || '<div class="empty">No matching debits.</div>'}
+      `;
       openInsightModal('Top Merchants · Recent Feed', html);
+      document.getElementById('mFiltDisc')?.addEventListener('click', () => openMerchantsDrill(d, 'discretionary'));
+      document.getElementById('mFiltAll')?.addEventListener('click', () => openMerchantsDrill(d, 'all'));
     }
 
     function openPotDrill(d, pot) {
-      const key = norm(pot.name);
-      const matches = (d.recentTransactions || []).filter(t => !t.isCredit && (norm(t.category).includes(key) || norm(t.desc).includes(key)));
+      const startIso = getCycleAStartIso(d);
+      const tokens = norm(pot.name).split(' ').filter(w => w.length >= 3 && w !== 'and');
+      const matches = (d.recentTransactions || []).filter(t => {
+        if (t.isCredit) return false;
+        if (startIso && t.date && t.date < startIso) return false;
+        const cat = norm(t.category), desc = norm(t.desc);
+        return tokens.some(tok => (cat && (cat.includes(tok) || tok.includes(cat))) || desc.includes(tok));
+      });
+      const matchedSum = r2(matches.reduce((s, t) => s + t.amount, 0));
       const html = `
         <div class="grid-3" style="margin-top:0;margin-bottom:10px;">
           <div class="kpi"><div class="k">Spent</div><div class="v">${gbp(pot.spent)}</div></div>
           <div class="kpi"><div class="k">Cap</div><div class="v">${gbp(pot.cap)}</div></div>
           <div class="kpi"><div class="k">Remaining</div><div class="v ${pot.cap - pot.spent >= 0 ? 'num-ok' : 'num-bad'}">${gbp(r2(pot.cap - pot.spent))}</div></div>
         </div>
-        <div class="label" style="margin-bottom:4px;">Recent Matching Debits</div>
-        ${matches.length ? matches.map(t => `<div class="row"><div class="row-l"><div class="row-title">${t.desc}</div><div class="row-sub">${t.date} · ${t.category}</div></div><span class="amt">-${gbp(t.amount)}</span></div>`).join('') : '<div class="sub">No recent feed items matched this pot name directly.</div>'}
+        <div class="label" style="margin-bottom:4px;">Cycle A Transactions (${plural(matches.length, 'item')} · ${gbp(matchedSum)})</div>
+        ${matches.length ? matches.map(t => `<div class="row"><div class="row-l"><div class="row-title">${t.desc}</div><div class="row-sub">${t.date} · ${t.category}</div></div><span class="amt">-${gbp(t.amount)}</span></div>`).join('') : '<div class="sub">No Cycle A transactions found in the recent feed for this pot.</div>'}
       `;
       openInsightModal(pot.name + ' · Pot Details', html);
     }
@@ -864,6 +921,7 @@
       const remDays = Math.max(0, Math.min(totalDays, Number(d.cycleADaysRemaining ?? 0)));
       const elapsedDays = Math.max(1, totalDays - remDays);
       const elapsedPct = Math.round((elapsedDays / totalDays) * 100);
+      const showProjection = elapsedDays >= 5;
       const totalSpent = r2(pots.reduce((s, p) => s + Number(p.spent || 0), 0));
       const totalCap = r2(pots.reduce((s, p) => s + Number(p.cap || 0), 0));
       const totalRem = r2(totalCap - totalSpent);
@@ -920,11 +978,13 @@
       pots.forEach(p => {
         const spent = r2(Number(p.spent || 0)), cap = r2(Number(p.cap || 0)), rem = r2(cap - spent);
         const pct = cap > 0 ? Math.round((spent / cap) * 100) : 0, proj = r2((spent / elapsedDays) * totalDays);
-        const over = cap > 0 && spent > cap, hot = !over && cap > 0 && (pct >= 80 || proj > cap * 1.05);
+        const over = cap > 0 && spent > cap;
+        const hot = !over && cap > 0 && (pct >= 80 || (showProjection && proj > cap * 1.05));
         const statusTag = over ? '<span class="badge bad">Over</span>' : (hot ? '<span class="badge warn">Watch</span>' : '<span class="badge ok">On Track</span>');
         const barColor = over ? 'var(--bad)' : (hot ? 'var(--warn)' : 'var(--accent)');
+        const rightMeta = (over ? gbp(Math.abs(rem)) + ' over' : gbp(rem) + ' left') + (showProjection ? ' · Est ' + gbp(proj) : ' · Early cycle');
         const item = document.createElement('div'); item.className = 'pot-item tappable';
-        item.innerHTML = `<div class="pot-top"><span class="pot-name">${p.name}</span>${statusTag}</div><div class="seg-bar" style="margin:0;"><span style="width:${Math.min(100, pct)}%;background:${barColor};"></span>${cap > 0 ? `<i class="pace-marker" style="left:${Math.min(99, elapsedPct)}%;"></i>` : ''}</div><div class="pot-sub"><span>${gbp(spent)} / ${gbp(cap)} (${pct}%)</span><span>${over ? gbp(Math.abs(rem)) + ' over' : gbp(rem) + ' left'} · Est ${gbp(proj)}</span></div>`;
+        item.innerHTML = `<div class="pot-top"><span class="pot-name">${p.name}</span>${statusTag}</div><div class="seg-bar" style="margin:0;"><span style="width:${Math.min(100, pct)}%;background:${barColor};"></span>${cap > 0 ? `<i class="pace-marker" style="left:${Math.min(99, elapsedPct)}%;"></i>` : ''}</div><div class="pot-sub"><span>${gbp(spent)} / ${gbp(cap)} (${pct}%)</span><span>${rightMeta}</span></div>`;
         item.addEventListener('click', () => openPotDrill(d, p));
         listEl.appendChild(item);
       });
@@ -955,11 +1015,16 @@
 
     function renderVelocityAndMerchants(d) {
       const wrap = document.getElementById('sparkContainer'), rangeEl = document.getElementById('sparkRange'), avgEl = document.getElementById('sparkAvg');
+      const todayIso = getTodayIso(d);
       const dayMap = new Map(), mMap = new Map();
       (d.recentTransactions || []).filter(tx => !tx.isCredit).forEach(tx => {
-        if (tx.date) dayMap.set(tx.date, r2((dayMap.get(tx.date) || 0) + tx.amount));
-        const cur = mMap.get(tx.desc) || { name: tx.desc, total: 0, count: 0 };
-        cur.total = r2(cur.total + tx.amount); cur.count += 1; mMap.set(tx.desc, cur);
+        if (tx.date && (!todayIso || tx.date <= todayIso)) {
+          dayMap.set(tx.date, r2((dayMap.get(tx.date) || 0) + tx.amount));
+        }
+        if (!FIXED_BILL_CATS.includes(norm(tx.category))) {
+          const cur = mMap.get(tx.desc) || { name: tx.desc, total: 0, count: 0 };
+          cur.total = r2(cur.total + tx.amount); cur.count += 1; mMap.set(tx.desc, cur);
+        }
       });
       const dates = Array.from(dayMap.keys()).sort();
       if (dates.length < 2) {
@@ -977,8 +1042,8 @@
       }
       const topM = Array.from(mMap.values()).sort((a, b) => b.total - a.total).slice(0, 3);
       const mEl = document.getElementById('topMerchantsList');
-      mEl.innerHTML = topM.map(m => `<div class="row tappable" data-mopen="1"><div class="row-l"><div class="row-title">${m.name}</div><div class="row-sub">${m.count} debit${m.count > 1 ? 's' : ''}</div></div><span class="amt">${gbp(m.total)}</span></div>`).join('');
-      mEl.querySelectorAll('[data-mopen]').forEach(el => el.addEventListener('click', () => openMerchantsDrill(d)));
+      mEl.innerHTML = topM.length ? topM.map(m => `<div class="row tappable" data-mopen="1"><div class="row-l"><div class="row-title">${m.name}</div><div class="row-sub">${plural(m.count, 'debit')}</div></div><span class="amt">${gbp(m.total)}</span></div>`).join('') : '<div class="sub">No discretionary debits in recent feed.</div>';
+      mEl.querySelectorAll('[data-mopen]').forEach(el => el.addEventListener('click', () => openMerchantsDrill(d, 'discretionary')));
     }
 
     function renderBillRow(b, cycleKey) {
@@ -1110,9 +1175,12 @@
       document.getElementById('txCount').textContent = txs.length + ' shown';
       const txEl = document.getElementById('txList');
       txEl.innerHTML = txs.length ? txs.map(tx => `<div class="row"><div class="row-l"><div class="row-title">${tx.desc}</div><div class="row-sub">${tx.date} · ${tx.category}</div></div><div class="amt ${tx.isCredit ? 'num-ok' : ''}">${tx.isCredit ? '+' : '-'}${gbp(tx.amount)}</div></div>`).join('') : '<div class="empty">No transactions match your search.</div>';
-      const chores = d.chores || []; document.getElementById('choreCount').textContent = chores.length + ' tasks';
+      const chores = d.chores || []; document.getElementById('choreCount').textContent = plural(chores.length, 'task');
       const choresEl = document.getElementById('choresList');
-      choresEl.innerHTML = chores.length ? chores.map(c => `<div class="row"><div class="row-l"><div class="row-title" style="text-decoration:${c.done ? 'line-through' : 'none'};opacity:${c.done ? 0.55 : 1};">${c.task}</div><div class="row-sub">${c.assigned}${c.due ? ' · ' + c.due : ''}</div></div><div class="row-r"><button class="btn ${c.done ? 'warn' : 'primary'}" data-toggle="${c.id}" data-done="${!c.done}" type="button">${c.done ? 'Undo' : 'Done'}</button><button class="btn bad" data-del="${c.id}" type="button">✕</button></div></div>`).join('') : '<div class="empty">No chores logged yet.</div>';
+      choresEl.innerHTML = chores.length ? chores.map(c => {
+        const dueClean = formatChoreDue(c.due);
+        return `<div class="row"><div class="row-l"><div class="row-title" style="text-decoration:${c.done ? 'line-through' : 'none'};opacity:${c.done ? 0.55 : 1};">${c.task}</div><div class="row-sub">${c.assigned}${dueClean ? ' · ' + dueClean : ''}</div></div><div class="row-r"><button class="btn ${c.done ? 'warn' : 'primary'}" data-toggle="${c.id}" data-done="${!c.done}" type="button">${c.done ? 'Undo' : 'Done'}</button><button class="btn bad" data-del="${c.id}" type="button">✕</button></div></div>`;
+      }).join('') : '<div class="empty">No chores logged yet.</div>';
       choresEl.querySelectorAll('[data-toggle]').forEach(btn => btn.addEventListener('click', async () => { await apiCall('toggleChore', [btn.dataset.toggle, btn.dataset.done === 'true']); syncDashboard(); }));
       choresEl.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', async () => { await apiCall('deleteChore', [btn.dataset.del]); syncDashboard(); }));
     }
@@ -1127,7 +1195,7 @@
     document.getElementById('tileRunway').addEventListener('click', () => { if (state.data) openRunwayDrill(state.data, reconcile(state.data)); });
     document.getElementById('tileFlow').addEventListener('click', () => { if (state.data) openFlowDrill(state.data); });
     document.getElementById('tileCycleCmp').addEventListener('click', () => { if (state.data) openCycleCmpDrill(reconcile(state.data)); });
-    document.getElementById('openMerchantsLink').addEventListener('click', () => { if (state.data) openMerchantsDrill(state.data); });
+    document.getElementById('openMerchantsLink').addEventListener('click', () => { if (state.data) openMerchantsDrill(state.data, 'discretionary'); });
     document.getElementById('acctBarclays').addEventListener('click', () => { state.acctFilter = 'Barclays'; document.querySelectorAll('[data-acct]').forEach(b => b.classList.toggle('active', b.dataset.acct === 'Barclays')); switchView('bills'); render(); });
     document.getElementById('acctHsbc').addEventListener('click', () => { state.acctFilter = 'HSBC'; document.querySelectorAll('[data-acct]').forEach(b => b.classList.toggle('active', b.dataset.acct === 'HSBC')); switchView('bills'); render(); });
 

@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.25</title>
+  <title>Treasury · v4.8.26</title>
   <style>
     :root {
       --bg: #050811;
@@ -605,6 +605,30 @@
       cursor: pointer; line-height: 1.2;
     }
     .pot-edit-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    /* === v4.8.26 Receipt Photo Archive (No OCR) === */
+    .rec-photo-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px; padding: 8px 10px;
+      border-radius: 12px; border: 1px dashed rgba(255, 255, 255, 0.20);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .rec-photo-thumb {
+      width: 44px; height: 44px; border-radius: 8px; object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.22); flex-shrink: 0;
+    }
+    .rec-view-btn {
+      appearance: none; background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35); color: var(--text);
+      border-radius: 8px; padding: 3px 7px; font-size: 11px; font-weight: 700;
+      cursor: pointer; line-height: 1.2;
+    }
+    .rec-view-btn:hover { background: rgba(56, 189, 248, 0.26); }
+    .receipt-preview-img {
+      width: 100%; max-height: 62vh; object-fit: contain;
+      border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.35); display: block;
+    }
   </style>
 </head>
 <body>
@@ -630,7 +654,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.25</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.26</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -953,6 +977,16 @@
       <div class="grid-2" style="margin-bottom:8px;">
         <input class="input" id="recAmt" type="number" step="0.01" placeholder="Amount (£)" style="margin:0;" />
         <select class="input" id="recType" style="margin:0;"><option value="pot">Spending Pot Hold</option><option value="fuel">Fuel Hold</option></select>
+      </div>
+      <div class="rec-photo-row">
+        <input type="file" id="recPhotoInput" accept="image/*" capture="environment" style="display:none;" />
+        <img id="recPhotoPreview" class="rec-photo-thumb hidden" alt="Receipt preview" />
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;font-weight:700;" id="recPhotoStatus">Attach receipt photo (optional)</div>
+          <div class="sub" style="font-size:10.5px;">Archived locally on this device · No OCR</div>
+        </div>
+        <button class="btn ghost" id="recPickPhotoBtn" type="button" style="padding:5px 10px;font-size:11.5px;">📷 Add</button>
+        <button class="btn bad hidden" id="recClearPhotoBtn" type="button" style="padding:5px 8px;font-size:11.5px;">✕</button>
       </div>
       <button class="btn primary" id="saveReceiptBtn" type="button" style="width:100%;">Save Hold</button>
     </div>
@@ -1569,7 +1603,9 @@
       const holdsEl = document.getElementById('holdsList'); holdsEl.innerHTML = '';
       rec.holds.forEach(h => {
         const div = document.createElement('div'); div.className = 'hold-item';
-        div.innerHTML = `<span><strong>${h.desc}</strong> <span class="badge warn" style="margin-left:4px;">${h.type}</span></span><span style="display:flex;align-items:center;gap:8px;"><strong>${gbp(h.amount)}</strong><button class="btn bad" style="padding:3px 7px;" data-delhold="${h.id}" type="button">✕</button></span>`;
+        const receiptBtn = h.receipt ? `<button class="rec-view-btn" data-viewrec="${h.id}" type="button" title="View receipt">🧾</button>` : '';
+        div.innerHTML = `<span><strong>${h.desc}</strong> <span class="badge warn" style="margin-left:4px;">${h.type}</span></span><span style="display:flex;align-items:center;gap:6px;">${receiptBtn}<strong>${gbp(h.amount)}</strong><button class="btn bad" style="padding:3px 7px;" data-delhold="${h.id}" type="button">✕</button></span>`;
+        div.querySelector('[data-viewrec]')?.addEventListener('click', () => openReceiptViewer(h));
         div.querySelector('[data-delhold]')?.addEventListener('click', () => deleteHold(h.id)); holdsEl.appendChild(div);
       });
 
@@ -1738,11 +1774,71 @@
     }
     document.getElementById('receiptBtn').addEventListener('click', () => { setReorderMode(false); document.getElementById('receiptModal').classList.remove('hidden'); });
     document.getElementById('closeReceiptBtn').addEventListener('click', () => document.getElementById('receiptModal').classList.add('hidden'));
+    let _pendingReceiptDataUrl = '';
+    function resetReceiptPhotoUI() {
+      _pendingReceiptDataUrl = '';
+      const inp = document.getElementById('recPhotoInput');
+      if (inp) inp.value = '';
+      document.getElementById('recPhotoPreview')?.classList.add('hidden');
+      document.getElementById('recClearPhotoBtn')?.classList.add('hidden');
+      const st = document.getElementById('recPhotoStatus');
+      if (st) st.textContent = 'Attach receipt photo (optional)';
+    }
+    function compressReceiptImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1024;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale); h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.68));
+          };
+          img.onerror = () => resolve(ev.target.result || '');
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+    function openReceiptViewer(h) {
+      if (!h || !h.receipt) return;
+      const body = `<img class="receipt-preview-img" src="${h.receipt}" alt="${h.desc} receipt" />
+        <div class="sub" style="margin-top:8px;text-align:center;">${h.desc} · ${gbp(h.amount)} (${h.type})</div>`;
+      openInsightModal('Archived Receipt', body);
+    }
+    document.getElementById('recPickPhotoBtn')?.addEventListener('click', () => {
+      document.getElementById('recPhotoInput')?.click();
+    });
+    document.getElementById('recClearPhotoBtn')?.addEventListener('click', resetReceiptPhotoUI);
+    document.getElementById('recPhotoInput')?.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const st = document.getElementById('recPhotoStatus');
+      if (st) st.textContent = 'Compressing…';
+      const dataUrl = await compressReceiptImage(file);
+      if (!dataUrl) { resetReceiptPhotoUI(); return; }
+      _pendingReceiptDataUrl = dataUrl;
+      const prev = document.getElementById('recPhotoPreview');
+      if (prev) { prev.src = dataUrl; prev.classList.remove('hidden'); }
+      document.getElementById('recClearPhotoBtn')?.classList.remove('hidden');
+      if (st) st.textContent = 'Receipt attached';
+    });
+    document.getElementById('closeReceiptBtn')?.addEventListener('click', resetReceiptPhotoUI);
     document.getElementById('saveReceiptBtn').addEventListener('click', () => {
       const desc = document.getElementById('recDesc').value.trim(); const amount = Number(document.getElementById('recAmt').value || 0);
       if (!desc || amount <= 0) return;
-      const holds = loadJson(HOLDS_KEY, []); holds.push({ id: 'h_' + Date.now(), desc, amount: r2(amount), type: document.getElementById('recType').value });
+      const holds = loadJson(HOLDS_KEY, []);
+      holds.push({ id: 'h_' + Date.now(), desc, amount: r2(amount), type: document.getElementById('recType').value, receipt: _pendingReceiptDataUrl || '' });
       saveJson(HOLDS_KEY, holds); document.getElementById('recDesc').value = ''; document.getElementById('recAmt').value = '';
+      resetReceiptPhotoUI();
       document.getElementById('receiptModal').classList.add('hidden'); render();
     });
     document.getElementById('txSearch').addEventListener('input', e => { state.txQuery = e.target.value; render(); });
@@ -1882,7 +1978,7 @@
       closePotModal();
       render();
     });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.25').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.26').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

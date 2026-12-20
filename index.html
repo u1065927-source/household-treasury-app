@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.35</title>
+  <title>Treasury · v4.8.36</title>
   <style>
     :root {
       --bg: #050811;
@@ -712,6 +712,92 @@
     [data-theme="blush-quartz"] .hold-item {
       border-color: rgba(15, 23, 42, 0.10) !important;
     }
+
+    /* === v4.8.36 Mix & Match Theme Studio === */
+    .mix-panel {
+      margin: 10px 0 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    [data-theme*="light"] .mix-panel,
+    [data-theme="arctic-aurora"] .mix-panel,
+    [data-theme="ivory-gold"] .mix-panel,
+    [data-theme="mint-ledger"] .mix-panel,
+    [data-theme="blush-quartz"] .mix-panel {
+      border-color: rgba(15, 23, 42, 0.12);
+      background: rgba(15, 23, 42, 0.03);
+    }
+    .mix-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .mix-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+    .mix-row:last-child { margin-bottom: 0; }
+    .mix-row label {
+      font-weight: 700;
+      min-width: 82px;
+      color: var(--text);
+    }
+    .mix-row select {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline-hi);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      outline: none;
+    }
+    .mix-swatches {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .mix-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .mix-swatch.active {
+      transform: scale(1.16);
+      border-color: var(--text);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
+    }
+    .mix-range {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+    .mix-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 34px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
@@ -737,7 +823,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.35</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.36</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1049,6 +1135,30 @@
         <button class="btn" id="deviceThemeBtn" type="button">Device</button>
       </div>
       <div class="theme-grid" id="themeGrid"></div>
+      <div class="mix-panel" id="themeMixPanel">
+        <div class="mix-head">
+          <span>Mix &amp; Match Studio</span>
+          <button class="btn ghost" id="resetMixBtn" type="button" style="padding:2px 8px;font-size:10px;">Reset Mix</button>
+        </div>
+        <div class="mix-row">
+          <label for="mixBgSelect">Backdrop</label>
+          <select id="mixBgSelect"></select>
+        </div>
+        <div class="mix-row">
+          <label>Accent</label>
+          <div class="mix-swatches" id="mixAccentSwatches"></div>
+        </div>
+        <div class="mix-row">
+          <label for="mixGlassRange">Glass</label>
+          <input class="mix-range" id="mixGlassRange" type="range" min="4" max="36" step="1" value="11" />
+          <span class="mix-val" id="mixGlassVal">11%</span>
+        </div>
+        <div class="mix-row">
+          <label for="mixBlurRange">Blur</label>
+          <input class="mix-range" id="mixBlurRange" type="range" min="0" max="28" step="1" value="10" />
+          <span class="mix-val" id="mixBlurVal">10px</span>
+        </div>
+      </div>
       <div class="grid-2"><button class="btn" id="cancelThemeBtn" type="button">Cancel</button><button class="btn primary" id="applyThemeBtn" type="button">Apply Theme</button></div>
     </div>
   </div>
@@ -1172,6 +1282,58 @@
       { id: 'apricot-day', name: 'Apricot Day', mode: 'light', bg: '#fff7f0', card: '#ffffff', accent: '#ea580c', text: '#2a140b' }
     ];
     const FOLLOW_DEVICE_KEY = 'ht_follow_device_theme_v1';
+    const THEME_MIX_KEY = 'ht_theme_mix_v1';
+    const DEFAULT_THEME_MIX = { bgFrom: '', accent: '', glassAlpha: 11, blurPx: 10 };
+    const ACCENT_SWATCHES = ['#38bdf8', '#e2c07d', '#34d399', '#f472b6', '#fb923c', '#a78bfa', '#22c55e', '#fb7185', '#0284c7', '#b45309'];
+    function loadThemeMix() {
+      const m = loadJson(THEME_MIX_KEY, null);
+      return m && typeof m === 'object' ? { ...DEFAULT_THEME_MIX, ...m } : { ...DEFAULT_THEME_MIX };
+    }
+    function saveThemeMix(m) { saveJson(THEME_MIX_KEY, m); }
+    function applyMixOverrides(mix, effectiveThemeId) {
+      const root = document.documentElement;
+      const body = document.body;
+      const m = mix || DEFAULT_THEME_MIX;
+      const tObj = THEME_OPTIONS.find(t => t.id === effectiveThemeId) || THEME_OPTIONS[0];
+      const isLight = tObj && tObj.mode === 'light';
+
+      // Clear previous inline overrides first
+      root.style.removeProperty('--mix-accent');
+      body.style.removeProperty('--accent');
+      body.style.removeProperty('--bg');
+      body.style.removeProperty('--aurora');
+      const oldStyle = document.getElementById('dynamicThemeMixStyle');
+      if (oldStyle) oldStyle.remove();
+
+      const rules = [];
+      if (m.bgFrom) {
+        const bgTheme = THEME_OPTIONS.find(t => t.id === m.bgFrom);
+        if (bgTheme) {
+          body.style.setProperty('--bg', bgTheme.bg);
+          rules.push(`body { background-color: ${bgTheme.bg} !important; }`);
+        }
+      }
+      if (m.accent) {
+        body.style.setProperty('--accent', m.accent);
+        rules.push(`.chip.active, .dock button.active, .theme-card.active { border-color: ${m.accent} !important; }`);
+        rules.push(`.mix-range { accent-color: ${m.accent} !important; }`);
+        rules.push(`.drill-hint, .btn.active-toggle { color: ${m.accent} !important; }`);
+      }
+      const alphaNum = Number(m.glassAlpha ?? 11);
+      const blurNum = Number(m.blurPx ?? 10);
+      if (alphaNum !== 11 || blurNum !== 10) {
+        const alpha = (Math.max(4, Math.min(36, alphaNum)) / 100).toFixed(2);
+        const blur = Math.max(0, Math.min(28, blurNum));
+        const rgb = isLight ? '255, 255, 255' : '10, 16, 30';
+        rules.push(`.card { background: rgba(${rgb}, ${alpha}) !important; backdrop-filter: blur(${blur}px) saturate(135%) !important; -webkit-backdrop-filter: blur(${blur}px) saturate(135%) !important; }`);
+      }
+      if (rules.length) {
+        const st = document.createElement('style');
+        st.id = 'dynamicThemeMixStyle';
+        st.textContent = rules.join('\n');
+        document.head.appendChild(st);
+      }
+    }
     const DARK_TO_LIGHT = {
       'midnight-aurora': 'arctic-aurora',
       'obsidian-gold': 'ivory-gold',
@@ -1200,7 +1362,7 @@
         const raw = localStorage.getItem(THEME_KEY) || 'midnight-aurora';
         return raw === 'arctic-glass' ? 'arctic-aurora' : raw;
       })(),
-      previewTheme: 'midnight-aurora'
+      previewTheme: 'midnight-aurora', mix: loadThemeMix(), previewMix: loadThemeMix()
     };
 
     const gbp = n => { const num = Number(n) || 0; return (num < 0 ? '-£' : '£') + Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
@@ -1306,6 +1468,10 @@
       const tObj = THEME_OPTIONS.find(t => t.id === effectiveId) || THEME_OPTIONS[0];
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', tObj.bg);
+      const activeMix = document.getElementById('themeModal') && !document.getElementById('themeModal').classList.contains('hidden')
+        ? (state.previewMix || state.mix)
+        : state.mix;
+      applyMixOverrides(activeMix, effectiveId);
     }
     function applyTheme(themeId) { state.theme = themeId; state.previewTheme = themeId; localStorage.setItem(THEME_KEY, themeId); setBodyTheme(themeId); }
     function renderThemeGrid() {
@@ -1330,6 +1496,35 @@
         btn.addEventListener('click', () => { state.followDevice = false; state.previewTheme = t.id; setBodyTheme(t.id); renderThemeGrid(); });
         grid.appendChild(btn);
       });
+      renderMixControls();
+    }
+    function renderMixControls() {
+      const pm = state.previewMix || DEFAULT_THEME_MIX;
+      const bgSel = document.getElementById('mixBgSelect');
+      if (bgSel) {
+        bgSel.innerHTML = `<option value="">Same as base theme</option>` +
+          THEME_OPTIONS.map(t => `<option value="${t.id}" ${pm.bgFrom === t.id ? 'selected' : ''}>${t.name} (${t.mode})</option>`).join('');
+      }
+      const swWrap = document.getElementById('mixAccentSwatches');
+      if (swWrap) {
+        swWrap.innerHTML = ACCENT_SWATCHES.map(col =>
+          `<button type="button" class="mix-swatch${pm.accent === col ? ' active' : ''}" data-swatch="${col}" style="background:${col};" title="${col}"></button>`
+        ).join('');
+        swWrap.querySelectorAll('.mix-swatch').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const col = btn.dataset.swatch;
+            state.previewMix = { ...state.previewMix, accent: state.previewMix.accent === col ? '' : col };
+            setBodyTheme(state.previewTheme || state.theme);
+            renderMixControls();
+          });
+        });
+      }
+      const gRange = document.getElementById('mixGlassRange'), gVal = document.getElementById('mixGlassVal');
+      if (gRange) gRange.value = String(pm.glassAlpha ?? 11);
+      if (gVal) gVal.textContent = (pm.glassAlpha ?? 11) + '%';
+      const bRange = document.getElementById('mixBlurRange'), bVal = document.getElementById('mixBlurVal');
+      if (bRange) bRange.value = String(pm.blurPx ?? 10);
+      if (bVal) bVal.textContent = (pm.blurPx ?? 10) + 'px';
     }
     function applySectionOrder() {
       const container = document.getElementById('viewOverview');
@@ -1879,8 +2074,8 @@
     document.getElementById('reorderBtn').addEventListener('click', () => { if (state.activeView !== 'overview') switchView('overview'); setReorderMode(!state.reorderMode); });
     document.getElementById('doneOrderBtn').addEventListener('click', () => setReorderMode(false));
     document.getElementById('resetOrderBtn').addEventListener('click', () => { saveJson(ORDER_KEY, DEFAULT_ORDER); applySectionOrder(); });
-    document.getElementById('themeBtn').addEventListener('click', () => { setReorderMode(false); state.previewTheme = state.theme; renderThemeGrid(); document.getElementById('themeModal').classList.remove('hidden'); });
-    document.getElementById('cancelThemeBtn').addEventListener('click', () => { state.previewTheme = state.theme; setBodyTheme(state.theme); document.getElementById('themeModal').classList.add('hidden'); });
+    document.getElementById('themeBtn').addEventListener('click', () => { setReorderMode(false); state.previewTheme = state.theme; state.previewMix = { ...state.mix }; renderThemeGrid(); document.getElementById('themeModal').classList.remove('hidden'); });
+    document.getElementById('cancelThemeBtn').addEventListener('click', () => { state.previewTheme = state.theme; state.previewMix = { ...state.mix }; document.getElementById('themeModal').classList.add('hidden'); setBodyTheme(state.theme); });
     document.getElementById('deviceThemeBtn').addEventListener('click', () => {
       state.followDevice = !state.followDevice;
       localStorage.setItem(FOLLOW_DEVICE_KEY, state.followDevice ? '1' : '0');
@@ -1889,8 +2084,29 @@
     });
     document.getElementById('applyThemeBtn').addEventListener('click', () => {
       localStorage.setItem(FOLLOW_DEVICE_KEY, state.followDevice ? '1' : '0');
+      state.mix = { ...state.previewMix };
+      saveThemeMix(state.mix);
       applyTheme(state.previewTheme);
       document.getElementById('themeModal').classList.add('hidden');
+    });
+    document.getElementById('mixBgSelect')?.addEventListener('change', (e) => {
+      state.previewMix = { ...state.previewMix, bgFrom: e.target.value };
+      setBodyTheme(state.previewTheme || state.theme);
+    });
+    document.getElementById('mixGlassRange')?.addEventListener('input', (e) => {
+      state.previewMix = { ...state.previewMix, glassAlpha: Number(e.target.value) };
+      const v = document.getElementById('mixGlassVal'); if (v) v.textContent = e.target.value + '%';
+      setBodyTheme(state.previewTheme || state.theme);
+    });
+    document.getElementById('mixBlurRange')?.addEventListener('input', (e) => {
+      state.previewMix = { ...state.previewMix, blurPx: Number(e.target.value) };
+      const v = document.getElementById('mixBlurVal'); if (v) v.textContent = e.target.value + 'px';
+      setBodyTheme(state.previewTheme || state.theme);
+    });
+    document.getElementById('resetMixBtn')?.addEventListener('click', () => {
+      state.previewMix = { ...DEFAULT_THEME_MIX };
+      setBodyTheme(state.previewTheme || state.theme);
+      renderMixControls();
     });
     if (window.matchMedia) {
       window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
@@ -2128,7 +2344,7 @@
       closePotModal();
       render();
     });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.35').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.36').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

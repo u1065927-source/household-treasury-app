@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#050811" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Treasury · v4.8.10</title>
+  <title>Treasury · v4.8.11</title>
   <style>
     :root {
       --bg: #050811;
@@ -484,7 +484,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.10</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.11</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1395,8 +1395,42 @@
 
       document.getElementById('viewChores').querySelectorAll('[data-move]').forEach(btn => btn.addEventListener('click', () => moveChoreOrder(btn.dataset.move, Number(btn.dataset.delta))));
       document.getElementById('viewChores').querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => openEditChoreModal(btn.dataset.edit)));
-      document.getElementById('viewChores').querySelectorAll('[data-toggle]').forEach(btn => btn.addEventListener('click', async () => { await apiCall('toggleChore', [btn.dataset.toggle, btn.dataset.done === 'true']); syncDashboard(); }));
-      document.getElementById('viewChores').querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', async () => { await apiCall('deleteChore', [btn.dataset.del]); syncDashboard(); }));
+      document.getElementById('viewChores').querySelectorAll('[data-toggle]').forEach(btn => btn.addEventListener('click', async () => {
+        const id = btn.dataset.toggle;
+        const nextDone = btn.dataset.done === 'true';
+        const c = (state.data && state.data.chores || []).find(x => String(x.id) === String(id));
+        if (!c) return;
+        const prevDone = c.done;
+        const prevUpdated = c.lastUpdated;
+        c.done = nextDone;
+        c.lastUpdated = (state.data && state.data.todayIso) || getTodayIsoLocal();
+        render();
+        try {
+          const res = await apiCall('toggleChore', [id, nextDone]);
+          if (res && res.ok === false) throw new Error(res.error || 'Failed to update chore');
+        } catch (err) {
+          c.done = prevDone;
+          c.lastUpdated = prevUpdated;
+          render();
+          console.error('toggleChore failed:', err);
+        }
+      }));
+      document.getElementById('viewChores').querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', async () => {
+        const id = btn.dataset.del;
+        const list = (state.data && state.data.chores) || [];
+        const idx = list.findIndex(x => String(x.id) === String(id));
+        if (idx === -1) return;
+        const [removed] = list.splice(idx, 1);
+        render();
+        try {
+          const res = await apiCall('deleteChore', [id]);
+          if (res && res.ok === false) throw new Error(res.error || 'Failed to delete chore');
+        } catch (err) {
+          list.splice(idx, 0, removed);
+          render();
+          console.error('deleteChore failed:', err);
+        }
+      }));
     }
 
     applyTheme(state.theme); applySectionOrder(); initDragAndDrop();
@@ -1494,7 +1528,7 @@
       await apiCall('addChore', [task, document.getElementById('choreAssigned').value.trim() || 'Shared', 'Weekly', document.getElementById('choreDue').value.trim()]);
       document.getElementById('choreTask').value = ''; syncDashboard();
     });
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.10').catch(() => {}));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.11').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

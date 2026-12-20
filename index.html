@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.28</title>
+  <title>Treasury · v4.8.30</title>
   <style>
     :root {
       --bg: #050811;
@@ -654,7 +654,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.28</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.30</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -819,7 +819,7 @@
 
       <section class="card hidden" id="holdsCard" data-section="holds" draggable="false">
         <div class="card-head">
-          <span class="label">Active Receipt Holds</span>
+          <span class="label">Receipt Holds</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="badge warn" id="holdsBadge">0</span>
             <span class="reorder-controls"><button class="move-btn" data-move="up" type="button">↑</button><button class="move-btn" data-move="down" type="button">↓</button><span class="drag-handle">⋮⋮</span></span>
@@ -976,19 +976,18 @@
       <input class="input" id="recDesc" placeholder="Merchant or note (e.g. Tesco Fuel)" />
       <div class="grid-2" style="margin-bottom:8px;">
         <input class="input" id="recAmt" type="number" step="0.01" placeholder="Amount (£)" style="margin:0;" />
-        <select class="input" id="recType" style="margin:0;"><option value="pot">Spending Pot Hold</option><option value="fuel">Fuel Hold</option></select>
+        <select class="input" id="recCategory" style="margin:0;">
+          <option value="Transport|fuel">Transport</option>
+          <option value="Groceries|pot">Groceries</option>
+          <option value="Shopping|pot">Shopping</option>
+          <option value="Eating Out|pot">Eating Out</option>
+          <option value="Entertainment|pot">Entertainment</option>
+          <option value="Personal Care|pot">Personal Care</option>
+          <option value="Cash|fuel">Cash</option>
+          <option value="Education|pot">Education</option>
+          <option value="General|pot">General</option>
+        </select>
       </div>
-      <select class="input" id="recFolder" style="margin-bottom:8px;">
-        <option value="Groceries">Drive: Groceries</option>
-        <option value="Transport">Drive: Transport</option>
-        <option value="Shopping">Drive: Shopping</option>
-        <option value="Eating Out">Drive: Eating Out</option>
-        <option value="Entertainment">Drive: Entertainment</option>
-        <option value="Personal Care">Drive: Personal Care</option>
-        <option value="Cash">Drive: Cash</option>
-        <option value="Education">Drive: Education</option>
-        <option value="General">Drive: General</option>
-      </select>
       <div class="rec-photo-row">
         <input type="file" id="recPhotoInput" accept="image/*" capture="environment" style="display:none;" />
         <img id="recPhotoPreview" class="rec-photo-thumb hidden" alt="Receipt preview" />
@@ -1614,8 +1613,9 @@
       const holdsEl = document.getElementById('holdsList'); holdsEl.innerHTML = '';
       rec.holds.forEach(h => {
         const div = document.createElement('div'); div.className = 'hold-item';
+        const tagLabel = h.folder || h.type || 'Hold';
         const receiptBtn = (h.receipt || h.driveUrl) ? `<button class="rec-view-btn" data-viewrec="${h.id}" type="button" title="${h.driveUrl ? 'Open receipt in Drive' : 'View receipt'}">${h.driveUrl ? '☁️🧾' : '🧾'}</button>` : '';
-        div.innerHTML = `<span><strong>${h.desc}</strong> <span class="badge warn" style="margin-left:4px;">${h.type}</span></span><span style="display:flex;align-items:center;gap:6px;">${receiptBtn}<strong>${gbp(h.amount)}</strong><button class="btn bad" style="padding:3px 7px;" data-delhold="${h.id}" type="button">✕</button></span>`;
+        div.innerHTML = `<span><strong>${h.desc}</strong> <span class="badge warn" style="margin-left:4px;">${tagLabel}</span></span><span style="display:flex;align-items:center;gap:6px;">${receiptBtn}<strong>${gbp(h.amount)}</strong><button class="btn bad" style="padding:3px 7px;" data-delhold="${h.id}" type="button">✕</button></span>`;
         div.querySelector('[data-viewrec]')?.addEventListener('click', () => openReceiptViewer(h));
         div.querySelector('[data-delhold]')?.addEventListener('click', () => deleteHold(h.id)); holdsEl.appendChild(div);
       });
@@ -1854,8 +1854,10 @@
       const desc = document.getElementById('recDesc').value.trim(); const amount = Number(document.getElementById('recAmt').value || 0);
       if (!desc || amount <= 0) return;
       const btn = document.getElementById('saveReceiptBtn');
-      const folder = (document.getElementById('recFolder')?.value || 'Shopping').trim();
-      const type = document.getElementById('recType').value;
+      const rawCat = document.getElementById('recCategory')?.value || 'Shopping|pot';
+      const [folderPart, typePart] = rawCat.split('|');
+      const folder = (folderPart || 'Shopping').trim();
+      const type = (typePart || 'pot').trim();
       const photoData = _pendingReceiptDataUrl || '';
       let driveUrl = '';
       if (photoData) {
@@ -2012,7 +2014,7 @@
       closePotModal();
       render();
     });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.28').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.30').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

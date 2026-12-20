@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#050811" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Treasury · v4.8.0</title>
+  <title>Treasury · v4.8.1</title>
   <style>
     :root {
       --bg: #050811;
@@ -201,7 +201,7 @@
       background: var(--bg);
       background-image: var(--aurora);
       overflow: hidden;
-      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.95s ease;
     }
     .splash.leaving {
       opacity: 0;
@@ -331,7 +331,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.0</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.1</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1064,24 +1064,36 @@
     });
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     
+    const SPLASH_MIN_MS = 2400;
+    const splashOpenedAt = Date.now();
     let splashDismissed = false;
+    let splashTimer = null;
+
     function dismissSplash(force) {
       if (splashDismissed && !force) return;
-      splashDismissed = true;
       const el = document.getElementById('splashScreen');
       if (!el) return;
-      el.classList.add('ready');
-      setTimeout(() => el.classList.add('leaving'), force ? 0 : 220);
+
+      const elapsed = Date.now() - splashOpenedAt;
+      const waitMs = force ? 0 : Math.max(0, SPLASH_MIN_MS - elapsed);
+
+      clearTimeout(splashTimer);
+      splashTimer = setTimeout(() => {
+        if (splashDismissed && !force) return;
+        splashDismissed = true;
+        el.classList.add('ready');
+        setTimeout(() => el.classList.add('leaving'), force ? 0 : 420);
+      }, waitMs);
     }
+
     document.getElementById('splashEnterBtn')?.addEventListener('click', () => dismissSplash(true));
-    // Safety fallback so splash never blocks if offline/slow
     setTimeout(() => {
       const st = document.getElementById('splashStatus');
       if (st && !splashDismissed) st.textContent = 'Using cached vault snapshot…';
       dismissSplash(false);
-    }, 2600);
+    }, 4800);
 
-    if (state.data) { render(); setTimeout(() => dismissSplash(false), 650); }
+    if (state.data) { render(); }
     syncDashboard();
   </script>
 </body>

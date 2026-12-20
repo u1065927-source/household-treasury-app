@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#050811" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Treasury · v4.8.4</title>
+  <title>Treasury · v4.8.5</title>
   <style>
     :root {
       --bg: #050811;
@@ -35,43 +35,136 @@
       --topbar-bg: rgba(5, 8, 17, 0.78);
       --dock-bg: rgba(10, 16, 30, 0.88);
     }
+    /* 10 Themes: 5 Dark + 5 Light */
+    [data-theme="midnight-aurora"] {
+      color-scheme: dark;
+      --bg: #050811;
+      --aurora: radial-gradient(ellipse 90% 55% at 88% -8%, rgba(56, 189, 248, 0.22), transparent 62%), radial-gradient(ellipse 70% 50% at 12% 14%, rgba(167, 139, 250, 0.14), transparent 58%), radial-gradient(ellipse 65% 45% at 50% 105%, rgba(236, 72, 153, 0.12), transparent 60%);
+      --surface: rgba(14, 21, 38, 0.80); --surface-solid: #0e1526; --surface-2: rgba(24, 35, 60, 0.72);
+      --hairline: rgba(148, 163, 184, 0.15); --hairline-hi: rgba(248, 250, 252, 0.22);
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --gold: #e2c07d; --gold-soft: rgba(226, 192, 125, 0.14);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.52); --ring: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --topbar-bg: rgba(5, 8, 17, 0.80); --dock-bg: rgba(10, 16, 30, 0.90);
+    }
+    [data-theme="arctic-aurora"] {
+      color-scheme: light;
+      --bg: #eef4fb;
+      --aurora: radial-gradient(ellipse 90% 55% at 88% -8%, rgba(2, 132, 199, 0.16), transparent 62%), radial-gradient(ellipse 70% 50% at 12% 14%, rgba(124, 58, 237, 0.10), transparent 58%);
+      --surface: rgba(255, 255, 255, 0.92); --surface-solid: #ffffff; --surface-2: rgba(241, 245, 249, 0.96);
+      --hairline: rgba(15, 23, 42, 0.11); --hairline-hi: rgba(15, 23, 42, 0.20);
+      --text: #0f172a; --muted: #475569; --accent: #0284c7; --gold: #b45309; --gold-soft: rgba(180, 83, 9, 0.12);
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08); --ring: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --topbar-bg: rgba(238, 244, 251, 0.88); --dock-bg: rgba(255, 255, 255, 0.94);
+    }
     [data-theme="obsidian-gold"] {
+      color-scheme: dark;
       --bg: #080706;
       --aurora: radial-gradient(ellipse 90% 55% at 85% -10%, rgba(226, 192, 125, 0.22), transparent 62%), radial-gradient(ellipse 65% 50% at 15% 100%, rgba(180, 130, 60, 0.14), transparent 60%);
-      --surface: rgba(20, 18, 15, 0.84); --surface-solid: #14120f; --surface-2: rgba(33, 29, 23, 0.76);
-      --hairline: rgba(226, 192, 125, 0.16); --hairline-hi: rgba(226, 192, 125, 0.34); --accent: #e2c07d;
-      --topbar-bg: rgba(8, 7, 6, 0.82); --dock-bg: rgba(16, 14, 11, 0.90);
+      --surface: rgba(20, 18, 15, 0.86); --surface-solid: #14120f; --surface-2: rgba(33, 29, 23, 0.78);
+      --hairline: rgba(226, 192, 125, 0.16); --hairline-hi: rgba(226, 192, 125, 0.34);
+      --text: #f8fafc; --muted: #a8a29e; --accent: #e2c07d; --gold: #e2c07d; --gold-soft: rgba(226, 192, 125, 0.14);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.55); --ring: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --topbar-bg: rgba(8, 7, 6, 0.84); --dock-bg: rgba(16, 14, 11, 0.92);
+    }
+    [data-theme="ivory-gold"] {
+      color-scheme: light;
+      --bg: #faf6ee;
+      --aurora: radial-gradient(ellipse 90% 55% at 85% -10%, rgba(180, 83, 9, 0.14), transparent 62%), radial-gradient(ellipse 65% 50% at 15% 100%, rgba(217, 119, 6, 0.10), transparent 60%);
+      --surface: rgba(255, 253, 248, 0.94); --surface-solid: #fffdf8; --surface-2: rgba(245, 239, 226, 0.96);
+      --hairline: rgba(68, 51, 23, 0.12); --hairline-hi: rgba(180, 83, 9, 0.25);
+      --text: #1c1917; --muted: #57534e; --accent: #b45309; --gold: #92400e; --gold-soft: rgba(180, 83, 9, 0.12);
+      --shadow: 0 12px 32px rgba(28, 25, 23, 0.07); --ring: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --topbar-bg: rgba(250, 246, 238, 0.90); --dock-bg: rgba(255, 253, 248, 0.95);
     }
     [data-theme="emerald-vault"] {
+      color-scheme: dark;
       --bg: #03100d;
       --aurora: radial-gradient(ellipse 90% 55% at 85% -10%, rgba(52, 211, 153, 0.22), transparent 62%), radial-gradient(ellipse 65% 50% at 15% 100%, rgba(226, 192, 125, 0.11), transparent 60%);
-      --surface: rgba(7, 25, 21, 0.82); --surface-solid: #071915; --surface-2: rgba(13, 41, 35, 0.74); --accent: #34d399;
-      --topbar-bg: rgba(3, 16, 13, 0.82); --dock-bg: rgba(6, 20, 17, 0.90);
+      --surface: rgba(7, 25, 21, 0.84); --surface-solid: #071915; --surface-2: rgba(13, 41, 35, 0.76);
+      --hairline: rgba(52, 211, 153, 0.16); --hairline-hi: rgba(52, 211, 153, 0.30);
+      --text: #ecfdf5; --muted: #86efac; --accent: #34d399; --gold: #e2c07d; --gold-soft: rgba(226, 192, 125, 0.14);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.52); --ring: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --topbar-bg: rgba(3, 16, 13, 0.84); --dock-bg: rgba(6, 20, 17, 0.92);
+    }
+    [data-theme="mint-ledger"] {
+      color-scheme: light;
+      --bg: #eefaf5;
+      --aurora: radial-gradient(ellipse 90% 55% at 85% -10%, rgba(16, 185, 129, 0.15), transparent 62%), radial-gradient(ellipse 65% 50% at 15% 100%, rgba(5, 150, 105, 0.10), transparent 60%);
+      --surface: rgba(255, 255, 255, 0.93); --surface-solid: #ffffff; --surface-2: rgba(236, 253, 245, 0.96);
+      --hairline: rgba(6, 78, 59, 0.12); --hairline-hi: rgba(5, 150, 105, 0.24);
+      --text: #062e24; --muted: #3f6257; --accent: #059669; --gold: #047857; --gold-soft: rgba(5, 150, 105, 0.12);
+      --shadow: 0 12px 32px rgba(6, 78, 59, 0.07); --ring: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --topbar-bg: rgba(238, 250, 245, 0.90); --dock-bg: rgba(255, 255, 255, 0.95);
     }
     [data-theme="rose-velvet"] {
+      color-scheme: dark;
       --bg: #120810;
       --aurora: radial-gradient(ellipse 90% 55% at 88% -8%, rgba(244, 114, 182, 0.24), transparent 62%), radial-gradient(ellipse 70% 50% at 12% 100%, rgba(251, 146, 60, 0.14), transparent 58%);
-      --surface: rgba(32, 14, 28, 0.82); --surface-solid: #200e1c; --surface-2: rgba(48, 22, 42, 0.74);
-      --hairline: rgba(249, 168, 212, 0.16); --hairline-hi: rgba(249, 168, 212, 0.30); --accent: #f472b6; --gold: #fbcfe8;
-      --topbar-bg: rgba(18, 8, 16, 0.82); --dock-bg: rgba(26, 11, 22, 0.90);
+      --surface: rgba(32, 14, 28, 0.84); --surface-solid: #200e1c; --surface-2: rgba(48, 22, 42, 0.76);
+      --hairline: rgba(249, 168, 212, 0.16); --hairline-hi: rgba(249, 168, 212, 0.30);
+      --text: #fdf2f8; --muted: #d8b4c8; --accent: #f472b6; --gold: #fbcfe8; --gold-soft: rgba(244, 114, 182, 0.16);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.52); --ring: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --topbar-bg: rgba(18, 8, 16, 0.84); --dock-bg: rgba(26, 11, 22, 0.92);
     }
-    [data-theme="arctic-glass"] {
+    [data-theme="blush-quartz"] {
       color-scheme: light;
-      --bg: #eef2f7;
-      --aurora: radial-gradient(ellipse 90% 55% at 88% -8%, rgba(56, 189, 248, 0.22), transparent 62%), radial-gradient(ellipse 70% 50% at 12% 100%, rgba(167, 139, 250, 0.16), transparent 58%);
-      --surface: rgba(255, 255, 255, 0.86); --surface-solid: #ffffff; --surface-2: rgba(241, 245, 249, 0.92);
-      --hairline: rgba(15, 23, 42, 0.10); --hairline-hi: rgba(15, 23, 42, 0.18); --text: #0f172a; --muted: #475569;
-      --accent: #0284c7; --gold: #b45309; --gold-soft: rgba(217, 119, 6, 0.12);
-      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08); --ring: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      --topbar-bg: rgba(238, 242, 247, 0.84); --dock-bg: rgba(255, 255, 255, 0.90);
+      --bg: #fdf2f7;
+      --aurora: radial-gradient(ellipse 90% 55% at 88% -8%, rgba(219, 39, 119, 0.14), transparent 62%), radial-gradient(ellipse 70% 50% at 12% 100%, rgba(244, 114, 182, 0.12), transparent 58%);
+      --surface: rgba(255, 255, 255, 0.93); --surface-solid: #ffffff; --surface-2: rgba(252, 231, 243, 0.92);
+      --hairline: rgba(131, 24, 67, 0.12); --hairline-hi: rgba(219, 39, 119, 0.24);
+      --text: #2a0d1d; --muted: #6b3b54; --accent: #db2777; --gold: #9d174d; --gold-soft: rgba(219, 39, 119, 0.12);
+      --shadow: 0 12px 32px rgba(131, 24, 67, 0.07); --ring: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --topbar-bg: rgba(253, 242, 247, 0.90); --dock-bg: rgba(255, 255, 255, 0.95);
     }
     [data-theme="sunset-ember"] {
+      color-scheme: dark;
       --bg: #120906;
       --aurora: radial-gradient(ellipse 90% 55% at 85% -10%, rgba(251, 146, 60, 0.24), transparent 62%), radial-gradient(ellipse 65% 50% at 15% 100%, rgba(244, 63, 94, 0.16), transparent 60%);
-      --surface: rgba(31, 17, 13, 0.82); --surface-solid: #1f110d; --surface-2: rgba(48, 26, 20, 0.74);
-      --hairline: rgba(253, 186, 116, 0.16); --hairline-hi: rgba(253, 186, 116, 0.30); --accent: #fb923c; --gold: #fed7aa;
-      --topbar-bg: rgba(18, 9, 6, 0.82); --dock-bg: rgba(26, 14, 10, 0.90);
+      --surface: rgba(31, 17, 13, 0.84); --surface-solid: #1f110d; --surface-2: rgba(48, 26, 20, 0.76);
+      --hairline: rgba(253, 186, 116, 0.16); --hairline-hi: rgba(253, 186, 116, 0.30);
+      --text: #fff7ed; --muted: #d6b8a2; --accent: #fb923c; --gold: #fed7aa; --gold-soft: rgba(251, 146, 60, 0.16);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.52); --ring: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --topbar-bg: rgba(18, 9, 6, 0.84); --dock-bg: rgba(26, 14, 10, 0.92);
     }
+    [data-theme="apricot-day"] {
+      color-scheme: light;
+      --bg: #fff7f0;
+      --aurora: radial-gradient(ellipse 90% 55% at 85% -10%, rgba(234, 88, 12, 0.15), transparent 62%), radial-gradient(ellipse 65% 50% at 15% 100%, rgba(245, 158, 11, 0.12), transparent 60%);
+      --surface: rgba(255, 255, 255, 0.93); --surface-solid: #ffffff; --surface-2: rgba(255, 237, 213, 0.92);
+      --hairline: rgba(124, 45, 18, 0.12); --hairline-hi: rgba(234, 88, 12, 0.24);
+      --text: #2a140b; --muted: #6e4735; --accent: #ea580c; --gold: #9a3412; --gold-soft: rgba(234, 88, 12, 0.12);
+      --shadow: 0 12px 32px rgba(124, 45, 18, 0.07); --ring: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --topbar-bg: rgba(255, 247, 240, 0.90); --dock-bg: rgba(255, 255, 255, 0.95);
+    }
+
+    /* Light-mode overrides for all 5 light themes */
+    [data-theme="arctic-aurora"], [data-theme="ivory-gold"], [data-theme="mint-ledger"], [data-theme="blush-quartz"], [data-theme="apricot-day"] {
+      --ok-soft: rgba(21, 128, 61, 0.12);
+      --warn-soft: rgba(180, 83, 9, 0.12);
+      --bad-soft: rgba(190, 18, 60, 0.12);
+    }
+    [data-theme="arctic-aurora"] .num-ok, [data-theme="ivory-gold"] .num-ok, [data-theme="mint-ledger"] .num-ok, [data-theme="blush-quartz"] .num-ok, [data-theme="apricot-day"] .num-ok,
+    [data-theme="arctic-aurora"] .badge.ok, [data-theme="ivory-gold"] .badge.ok, [data-theme="mint-ledger"] .badge.ok, [data-theme="blush-quartz"] .badge.ok, [data-theme="apricot-day"] .badge.ok,
+    [data-theme="arctic-aurora"] .btn.primary, [data-theme="ivory-gold"] .btn.primary, [data-theme="mint-ledger"] .btn.primary, [data-theme="blush-quartz"] .btn.primary, [data-theme="apricot-day"] .btn.primary {
+      color: #15803d !important;
+    }
+    [data-theme="arctic-aurora"] .num-bad, [data-theme="ivory-gold"] .num-bad, [data-theme="mint-ledger"] .num-bad, [data-theme="blush-quartz"] .num-bad, [data-theme="apricot-day"] .num-bad,
+    [data-theme="arctic-aurora"] .badge.bad, [data-theme="ivory-gold"] .badge.bad, [data-theme="mint-ledger"] .badge.bad, [data-theme="blush-quartz"] .badge.bad, [data-theme="apricot-day"] .badge.bad {
+      color: #be123c !important;
+    }
+    [data-theme="arctic-aurora"] .badge.warn, [data-theme="ivory-gold"] .badge.warn, [data-theme="mint-ledger"] .badge.warn, [data-theme="blush-quartz"] .badge.warn, [data-theme="apricot-day"] .badge.warn {
+      color: #b45309 !important;
+    }
+    [data-theme="arctic-aurora"] .modal-backdrop, [data-theme="ivory-gold"] .modal-backdrop, [data-theme="mint-ledger"] .modal-backdrop, [data-theme="blush-quartz"] .modal-backdrop, [data-theme="apricot-day"] .modal-backdrop {
+      background: rgba(15, 23, 42, 0.32);
+    }
+    .device-theme-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 13px; border-radius: 15px; margin-bottom: 11px;
+      background: var(--surface-2); border: 1px solid var(--hairline-hi);
+    }
+    .device-theme-row strong { font-size: 12.5px; display: block; }
+    .device-theme-row small { font-size: 11px; color: var(--muted); }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -364,7 +457,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.4</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.5</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -600,6 +693,13 @@
   <div class="modal-backdrop hidden" id="themeModal">
     <div class="modal">
       <div class="card-head"><span class="label">Theme Preview</span><span class="sub" id="themePreviewLabel">Tap a theme to preview live</span></div>
+      <div class="device-theme-row">
+        <div>
+          <strong>Follow Device Theme (Dark / Light)</strong>
+          <small id="deviceThemeStatus">Matches your phone's system mode</small>
+        </div>
+        <button class="btn" id="deviceThemeBtn" type="button">Device</button>
+      </div>
       <div class="theme-grid" id="themeGrid"></div>
       <div class="grid-2"><button class="btn" id="cancelThemeBtn" type="button">Cancel</button><button class="btn primary" id="applyThemeBtn" type="button">Apply Theme</button></div>
     </div>
@@ -637,19 +737,47 @@
     const EXCLUDED_MERCHANT_CATS = ['housing', 'bills', 'child maintenance', 'transfer', 'cash'];
 
     const THEME_OPTIONS = [
-      { id: '', name: 'Midnight Aurora', bg: '#050811', card: '#101b33', accent: '#38bdf8', text: '#f8fafc' },
-      { id: 'obsidian-gold', name: 'Obsidian Gold', bg: '#080706', card: '#191612', accent: '#e2c07d', text: '#f8fafc' },
-      { id: 'emerald-vault', name: 'Emerald Vault', bg: '#03100d', card: '#0b2620', accent: '#34d399', text: '#f8fafc' },
-      { id: 'rose-velvet', name: 'Rose Velvet', bg: '#120810', card: '#281224', accent: '#f472b6', text: '#f8fafc' },
-      { id: 'arctic-glass', name: 'Arctic Glass', bg: '#eef2f7', card: '#ffffff', accent: '#0284c7', text: '#0f172a' },
-      { id: 'sunset-ember', name: 'Sunset Ember', bg: '#120906', card: '#26140f', accent: '#fb923c', text: '#f8fafc' }
+      { id: 'midnight-aurora', name: 'Midnight Aurora', mode: 'dark', bg: '#050811', card: '#101b33', accent: '#38bdf8', text: '#f8fafc' },
+      { id: 'arctic-aurora', name: 'Arctic Aurora', mode: 'light', bg: '#eef4fb', card: '#ffffff', accent: '#0284c7', text: '#0f172a' },
+      { id: 'obsidian-gold', name: 'Obsidian Gold', mode: 'dark', bg: '#080706', card: '#191612', accent: '#e2c07d', text: '#f8fafc' },
+      { id: 'ivory-gold', name: 'Ivory Gold', mode: 'light', bg: '#faf6ee', card: '#fffdf8', accent: '#b45309', text: '#1c1917' },
+      { id: 'emerald-vault', name: 'Emerald Vault', mode: 'dark', bg: '#03100d', card: '#0b2620', accent: '#34d399', text: '#ecfdf5' },
+      { id: 'mint-ledger', name: 'Mint Ledger', mode: 'light', bg: '#eefaf5', card: '#ffffff', accent: '#059669', text: '#062e24' },
+      { id: 'rose-velvet', name: 'Rose Velvet', mode: 'dark', bg: '#120810', card: '#281224', accent: '#f472b6', text: '#fdf2f8' },
+      { id: 'blush-quartz', name: 'Blush Quartz', mode: 'light', bg: '#fdf2f7', card: '#ffffff', accent: '#db2777', text: '#2a0d1d' },
+      { id: 'sunset-ember', name: 'Sunset Ember', mode: 'dark', bg: '#120906', card: '#26140f', accent: '#fb923c', text: '#fff7ed' },
+      { id: 'apricot-day', name: 'Apricot Day', mode: 'light', bg: '#fff7f0', card: '#ffffff', accent: '#ea580c', text: '#2a140b' }
     ];
+    const FOLLOW_DEVICE_KEY = 'ht_follow_device_theme_v1';
+    const DARK_TO_LIGHT = {
+      'midnight-aurora': 'arctic-aurora',
+      'obsidian-gold': 'ivory-gold',
+      'emerald-vault': 'mint-ledger',
+      'rose-velvet': 'blush-quartz',
+      'sunset-ember': 'apricot-day'
+    };
+    const LIGHT_TO_DARK = Object.fromEntries(Object.entries(DARK_TO_LIGHT).map(([k, v]) => [v, k]));
+    function getDeviceMode() {
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    function resolveThemeForDevice(baseThemeId) {
+      const mode = getDeviceMode();
+      const isLight = Boolean(DARK_TO_LIGHT[baseThemeId]) === false && Boolean(LIGHT_TO_DARK[baseThemeId]);
+      if (mode === 'light' && !isLight) return DARK_TO_LIGHT[baseThemeId] || 'arctic-aurora';
+      if (mode === 'dark' && isLight) return LIGHT_TO_DARK[baseThemeId] || 'midnight-aurora';
+      return baseThemeId || (mode === 'light' ? 'arctic-aurora' : 'midnight-aurora');
+    }
     const CHART_COLORS = ['#38bdf8', '#e2c07d', '#a78bfa', '#f472b6', '#34d399', '#fb923c', '#94a3b8'];
 
     let state = {
       data: loadJson(CACHE_KEY, null), activeView: 'overview', activeCycle: 'A', acctFilter: 'all',
       txFilter: 'all', txQuery: '', showCleared: false, showPendingBank: true, reorderMode: false,
-      merchantFilter: 'discretionary', theme: localStorage.getItem(THEME_KEY) ?? '', previewTheme: localStorage.getItem(THEME_KEY) ?? ''
+      merchantFilter: 'discretionary', followDevice: localStorage.getItem(FOLLOW_DEVICE_KEY) === '1',
+      theme: (() => {
+        const raw = localStorage.getItem(THEME_KEY) || 'midnight-aurora';
+        return raw === 'arctic-glass' ? 'arctic-aurora' : raw;
+      })(),
+      previewTheme: 'midnight-aurora'
     };
 
     const gbp = n => { const num = Number(n) || 0; return (num < 0 ? '-£' : '£') + Math.abs(num).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
@@ -703,21 +831,34 @@
       document.getElementById('insightModal').classList.remove('hidden');
     }
     function setBodyTheme(themeId) {
-      document.body.dataset.theme = themeId;
+      const cleanId = themeId === 'arctic-glass' ? 'arctic-aurora' : (themeId || 'midnight-aurora');
+      const effectiveId = state.followDevice ? resolveThemeForDevice(cleanId) : cleanId;
+      document.body.dataset.theme = effectiveId;
+      const tObj = THEME_OPTIONS.find(t => t.id === effectiveId) || THEME_OPTIONS[0];
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', themeId === 'arctic-glass' ? '#eef2f7' : '#050811');
+      if (meta) meta.setAttribute('content', tObj.bg);
     }
     function applyTheme(themeId) { state.theme = themeId; state.previewTheme = themeId; localStorage.setItem(THEME_KEY, themeId); setBodyTheme(themeId); }
     function renderThemeGrid() {
       const grid = document.getElementById('themeGrid'), lbl = document.getElementById('themePreviewLabel');
+      const devBtn = document.getElementById('deviceThemeBtn'), devStatus = document.getElementById('deviceThemeStatus');
+      if (devBtn) {
+        devBtn.classList.toggle('active-toggle', Boolean(state.followDevice));
+        devBtn.textContent = state.followDevice ? 'On' : 'Device';
+      }
+      if (devStatus) {
+        devStatus.textContent = state.followDevice
+          ? 'Following device (' + getDeviceMode() + ' mode active)'
+          : 'Manual theme selected (tap Device to auto-match)';
+      }
       if (!grid) return; grid.innerHTML = '';
       const activeObj = THEME_OPTIONS.find(t => t.id === state.previewTheme) || THEME_OPTIONS[0];
-      if (lbl) lbl.textContent = 'Previewing: ' + activeObj.name;
+      if (lbl) lbl.textContent = 'Previewing: ' + activeObj.name + ' (' + activeObj.mode + ')';
       THEME_OPTIONS.forEach(t => {
         const btn = document.createElement('button'); btn.type = 'button';
         btn.className = 'theme-card' + (state.previewTheme === t.id ? ' active' : '');
-        btn.innerHTML = `<div class="theme-mini" style="background:${t.bg};"><div class="theme-mini-top"><div class="theme-mini-bar" style="background:${t.accent};"></div><div class="theme-mini-dot" style="background:${t.accent};"></div></div><div style="background:${t.card};border-radius:6px;padding:5px;"><div class="theme-mini-line" style="background:${t.text};width:70%;"></div><div class="theme-mini-line" style="background:${t.accent};width:40%;"></div></div></div><div class="theme-name"><span>${t.name}</span><span>${state.previewTheme === t.id ? '●' : ''}</span></div>`;
-        btn.addEventListener('click', () => { state.previewTheme = t.id; setBodyTheme(t.id); renderThemeGrid(); });
+        btn.innerHTML = `<div class="theme-mini" style="background:${t.bg};"><div class="theme-mini-top"><div class="theme-mini-bar" style="background:${t.accent};"></div><div class="theme-mini-dot" style="background:${t.accent};"></div></div><div style="background:${t.card};border-radius:6px;padding:5px;"><div class="theme-mini-line" style="background:${t.text};width:70%;"></div><div class="theme-mini-line" style="background:${t.accent};width:40%;"></div></div></div><div class="theme-name"><span>${t.name}</span><span>${t.mode === 'light' ? '☀' : '☾'}</span></div>`;
+        btn.addEventListener('click', () => { state.followDevice = false; state.previewTheme = t.id; setBodyTheme(t.id); renderThemeGrid(); });
         grid.appendChild(btn);
       });
     }
@@ -1091,7 +1232,22 @@
     document.getElementById('resetOrderBtn').addEventListener('click', () => { saveJson(ORDER_KEY, DEFAULT_ORDER); applySectionOrder(); });
     document.getElementById('themeBtn').addEventListener('click', () => { setReorderMode(false); state.previewTheme = state.theme; renderThemeGrid(); document.getElementById('themeModal').classList.remove('hidden'); });
     document.getElementById('cancelThemeBtn').addEventListener('click', () => { state.previewTheme = state.theme; setBodyTheme(state.theme); document.getElementById('themeModal').classList.add('hidden'); });
-    document.getElementById('applyThemeBtn').addEventListener('click', () => { applyTheme(state.previewTheme); document.getElementById('themeModal').classList.add('hidden'); });
+    document.getElementById('deviceThemeBtn').addEventListener('click', () => {
+      state.followDevice = !state.followDevice;
+      localStorage.setItem(FOLLOW_DEVICE_KEY, state.followDevice ? '1' : '0');
+      setBodyTheme(state.previewTheme || state.theme);
+      renderThemeGrid();
+    });
+    document.getElementById('applyThemeBtn').addEventListener('click', () => {
+      localStorage.setItem(FOLLOW_DEVICE_KEY, state.followDevice ? '1' : '0');
+      applyTheme(state.previewTheme);
+      document.getElementById('themeModal').classList.add('hidden');
+    });
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+        if (state.followDevice) setBodyTheme(state.theme);
+      });
+    }
     document.getElementById('receiptBtn').addEventListener('click', () => { setReorderMode(false); document.getElementById('receiptModal').classList.remove('hidden'); });
     document.getElementById('closeReceiptBtn').addEventListener('click', () => document.getElementById('receiptModal').classList.add('hidden'));
     document.getElementById('saveReceiptBtn').addEventListener('click', () => {
@@ -1111,7 +1267,7 @@
       await apiCall('addChore', [task, document.getElementById('choreAssigned').value.trim() || 'Shared', 'Weekly', document.getElementById('choreDue').value.trim()]);
       document.getElementById('choreTask').value = ''; syncDashboard();
     });
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.4').catch(() => {}));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.5').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

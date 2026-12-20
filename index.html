@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.34</title>
+  <title>Treasury · v4.8.35</title>
   <style>
     :root {
       --bg: #050811;
@@ -737,7 +737,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.34</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.35</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1292,6 +1292,7 @@
       return { txs: inCycle.length ? inCycle : txs, isCycleScoped: inCycle.length > 0 };
     }
     function isAtmTx(t) { return Boolean(t.isAtm) || /atm|cash/i.test(String(t.txType || '')) || norm(t.category) === 'cash'; }
+    function isTransferTx(t) { return norm(t.category) === 'transfer' || /transfer/i.test(String(t.txType || '')); }
 
     function openInsightModal(title, html) {
       document.getElementById('insightModalTitle').textContent = title;
@@ -1446,9 +1447,16 @@
       openInsightModal('Bill Runway · Cycle A', `<div class="sub" style="margin-bottom:8px;">Starting non-fuel cash: <strong>${gbp(d.nonFuelCash)}</strong></div>${rows}`);
     }
     function openFlowDrill(d) {
-      const win = getWindowTxs(d); const credits = win.txs.filter(t => t.isCredit); const debits = win.txs.filter(t => !t.isCredit);
+      const win = getWindowTxs(d);
+      const flowTxs = win.txs.filter(t => !isTransferTx(t));
+      const transfers = win.txs.filter(t => isTransferTx(t));
+      const credits = flowTxs.filter(t => t.isCredit);
+      const debits = flowTxs.filter(t => !t.isCredit);
       const sumC = r2(credits.reduce((s, t) => s + t.amount, 0)), sumD = r2(debits.reduce((s, t) => s + t.amount, 0)), net = r2(sumC - sumD);
-      const html = `<div class="grid-3" style="margin-top:0;margin-bottom:10px;"><div class="kpi"><div class="k">Inflow</div><div class="v num-ok">+${gbp(sumC)}</div><div class="s">${plural(credits.length, 'item')}</div></div><div class="kpi"><div class="k">Outflow</div><div class="v num-bad">-${gbp(sumD)}</div><div class="s">${plural(debits.length, 'item')}</div></div><div class="kpi"><div class="k">Net</div><div class="v ${net >= 0 ? 'num-ok' : 'num-bad'}">${net >= 0 ? '+' : ''}${gbp(net)}</div><div class="s">${win.isCycleScoped ? 'Cycle A' : 'Last 20'}</div></div></div><div class="label" style="margin-bottom:4px;">Credits (${credits.length})</div>${credits.length ? credits.map(t => `<div class="row"><div class="row-l"><div class="row-title">${t.desc}</div><div class="row-sub">${t.date} · ${t.category}</div></div><span class="amt num-ok">+${gbp(t.amount)}</span></div>`).join('') : '<div class="sub">None in this window.</div>'}`;
+      const transferNote = transfers.length
+        ? `<div class="sub" style="margin-top:10px;opacity:0.75;">Excluded ${plural(transfers.length, 'internal transfer')} (${transfers.map(t => (t.isCredit ? '+' : '-') + gbp(t.amount)).join(', ')})</div>`
+        : '';
+      const html = `<div class="grid-3" style="margin-top:0;margin-bottom:10px;"><div class="kpi"><div class="k">Inflow</div><div class="v num-ok">+${gbp(sumC)}</div><div class="s">${plural(credits.length, 'item')}</div></div><div class="kpi"><div class="k">Outflow</div><div class="v num-bad">-${gbp(sumD)}</div><div class="s">${plural(debits.length, 'item')}</div></div><div class="kpi"><div class="k">Net</div><div class="v ${net >= 0 ? 'num-ok' : 'num-bad'}">${net >= 0 ? '+' : ''}${gbp(net)}</div><div class="s">${win.isCycleScoped ? 'Cycle A' : 'Last 20'}</div></div></div><div class="label" style="margin-bottom:4px;">Credits (${credits.length})</div>${credits.length ? credits.map(t => `<div class="row"><div class="row-l"><div class="row-title">${t.desc}</div><div class="row-sub">${t.date} · ${t.category}</div></div><span class="amt num-ok">+${gbp(t.amount)}</span></div>`).join('') : '<div class="sub">None in this window.</div>'}${transferNote}`;
       openInsightModal('Inflow vs Outflow', html);
     }
     function openCycleCmpDrill(rec) {
@@ -1614,8 +1622,9 @@
       const rVal = r2(Number(d.nonFuelCash || 0) - remA);
       const rwEl = document.getElementById('runwayValue'); rwEl.textContent = gbp(rVal); rwEl.className = 'v ' + (rVal >= 0 ? 'num-ok' : 'num-bad');
       const win = getWindowTxs(d);
-      const sumC = r2(win.txs.filter(t => t.isCredit).reduce((s, t) => s + t.amount, 0));
-      const sumD = r2(win.txs.filter(t => !t.isCredit).reduce((s, t) => s + t.amount, 0));
+      const flowTxs = win.txs.filter(t => !isTransferTx(t));
+      const sumC = r2(flowTxs.filter(t => t.isCredit).reduce((s, t) => s + t.amount, 0));
+      const sumD = r2(flowTxs.filter(t => !t.isCredit).reduce((s, t) => s + t.amount, 0));
       const net = r2(sumC - sumD);
       const flEl = document.getElementById('flowNetValue'); flEl.textContent = (net >= 0 ? '+' : '') + gbp(net); flEl.className = 'v ' + (net >= 0 ? 'num-ok' : 'num-bad');
       document.getElementById('flowSub').innerHTML = `${win.isCycleScoped ? 'Cycle A' : 'Last 20'} · <span class="drill-hint">Details →</span>`;
@@ -2119,7 +2128,7 @@
       closePotModal();
       render();
     });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.34').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.35').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

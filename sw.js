@@ -1,4 +1,4 @@
-const CACHE_NAME = 'household-treasury-v4.8.7';
+const CACHE_NAME = 'household-treasury-v4.8.8';
 const STATIC_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {

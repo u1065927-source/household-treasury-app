@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.24</title>
+  <title>Treasury · v4.8.25</title>
   <style>
     :root {
       --bg: #050811;
@@ -630,7 +630,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.24</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.25</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1337,15 +1337,20 @@
       document.getElementById('mFiltAll')?.addEventListener('click', () => openMerchantsDrill(d, 'all'));
     }
     function openPotDrill(d, pot) {
-      const startIso = getCycleAStartIso(d); const tokens = norm(pot.name).split(' ').filter(w => w.length >= 3 && w !== 'and');
+      const startIso = getCycleAStartIso(d) || d.cycleAStartIso || '';
+      const rawCats = Array.isArray(pot.categories) && pot.categories.length
+        ? pot.categories
+        : (pot.keywords ? String(pot.keywords).split(',') : norm(pot.name).split(' '));
+      const tokens = rawCats.map(w => norm(w)).filter(w => w.length >= 3 && w !== 'and');
+      const includesCash = tokens.some(k => k === 'cash' || k === 'atm');
       const matches = (d.recentTransactions || []).filter(t => {
-        if (t.isCredit || isAtmTx(t)) return false;
-        if (startIso && t.date && t.date < startIso) return false;
-        const startIso = (state.data && state.data.cycleAStartIso) || '';
+        if (t.isCredit) return false;
+        if (!includesCash && isAtmTx(t)) return false;
         const tDate = String(t.date || '').slice(0, 10);
         if (startIso && tDate && tDate < startIso) return false;
-        const cat = norm(t.category), desc = norm(t.desc);
-        return tokens.some(tok => (cat && (cat.includes(tok) || tok.includes(cat))) || desc.includes(tok));
+        const cat = norm(t.category || ''), desc = norm(t.desc || '');
+        const catMatch = cat && tokens.some(tok => cat === tok);
+        return catMatch || tokens.some(tok => (cat && (cat.includes(tok) || tok.includes(cat))) || desc.includes(tok));
       });
       const matchedSum = r2(matches.reduce((s, t) => s + t.amount, 0));
       const html = `<div class="grid-3" style="margin-top:0;margin-bottom:10px;"><div class="kpi"><div class="k">Spent</div><div class="v">${gbp(pot.spent)}</div></div><div class="kpi"><div class="k">Cap</div><div class="v">${gbp(pot.cap)}</div></div><div class="kpi"><div class="k">Remaining</div><div class="v ${pot.cap - pot.spent >= 0 ? 'num-ok' : 'num-bad'}">${gbp(r2(pot.cap - pot.spent))}</div></div></div><div class="label" style="margin-bottom:4px;">Cycle A Transactions (${plural(matches.length, 'item')} · ${gbp(matchedSum)})</div>${matches.length ? matches.map(t => `<div class="row"><div class="row-l"><div class="row-title">${t.desc} ${t.amount >= 75 ? '<span class="badge warn" style="margin-left:4px;">One-off?</span>' : ''}</div><div class="row-sub">${t.date} · ${t.category}</div></div><span class="amt">-${gbp(t.amount)}</span></div>`).join('') : '<div class="sub">No Cycle A transactions found in the recent feed for this pot.</div>'}`;
@@ -1354,20 +1359,22 @@
 
     function renderUnifiedSpendPots(d) {
       const txList = d.recentTransactions || [];
-      const startIso = d.cycleAStartIso || '';
+      const startIso = getCycleAStartIso(d) || d.cycleAStartIso || '';
       const baseOverrides = getBasePotOverrides();
       const calcSpentByCats = (cats) => {
         const kws = (cats || []).map(s => norm(s)).filter(Boolean);
         if (!kws.length) return 0;
+        const includesCash = kws.some(k => k === 'cash' || k === 'atm');
         return r2(txList.reduce((sum, t) => {
-          if (t.amount >= 0) return sum;
+          if (t.isCredit) return sum;
+          if (!includesCash && isAtmTx(t)) return sum;
           const tDate = String(t.date || '').slice(0, 10);
           if (startIso && tDate && tDate < startIso) return sum;
           const cat = norm(t.category || '');
           const desc = norm(t.desc || '');
           const catMatch = cat && kws.some(k => cat === k);
           const fallbackMatch = !catMatch && kws.some(k => (cat && (cat.includes(k) || k.includes(cat))) || desc.includes(k));
-          return (catMatch || fallbackMatch) ? sum + Math.abs(t.amount) : sum;
+          return (catMatch || fallbackMatch) ? sum + Math.abs(Number(t.amount || 0)) : sum;
         }, 0));
       };
       const basePots = (d.cycleAPots || []).map(p => {
@@ -1875,7 +1882,7 @@
       closePotModal();
       render();
     });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.24').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.25').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

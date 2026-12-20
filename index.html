@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#050811" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Treasury · v4.8.1</title>
+  <title>Treasury · v4.8.3</title>
   <style>
     :root {
       --bg: #050811;
@@ -56,6 +56,7 @@
       --topbar-bg: rgba(18, 8, 16, 0.82); --dock-bg: rgba(26, 11, 22, 0.90);
     }
     [data-theme="arctic-glass"] {
+      color-scheme: light;
       --bg: #eef2f7;
       --aurora: radial-gradient(ellipse 90% 55% at 88% -8%, rgba(56, 189, 248, 0.22), transparent 62%), radial-gradient(ellipse 70% 50% at 12% 100%, rgba(167, 139, 250, 0.16), transparent 58%);
       --surface: rgba(255, 255, 255, 0.86); --surface-solid: #ffffff; --surface-2: rgba(241, 245, 249, 0.92);
@@ -73,7 +74,8 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; }
+    html, body {
+      color-scheme: dark; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
       background: var(--bg); background-image: var(--aurora); background-attachment: fixed;
@@ -306,6 +308,37 @@
       border-radius: 999px; cursor: pointer;
     }
 
+  
+    [data-theme="arctic-glass"],
+    [data-theme="arctic-glass"] body,
+    [data-theme="arctic-glass"] .card,
+    [data-theme="arctic-glass"] .modal,
+    [data-theme="arctic-glass"] .dock,
+    [data-theme="arctic-glass"] .topbar,
+    [data-theme="arctic-glass"] .splash,
+    [data-theme="arctic-glass"] .splash-card {
+      color-scheme: light;
+    }
+    [data-theme="arctic-glass"] .num-ok,
+    [data-theme="arctic-glass"] .badge.ok,
+    [data-theme="arctic-glass"] .btn.primary {
+      color: #15803d !important;
+    }
+    [data-theme="arctic-glass"] .num-bad,
+    [data-theme="arctic-glass"] .badge.bad {
+      color: #be123c !important;
+    }
+    [data-theme="arctic-glass"] .badge.warn {
+      color: #b45309 !important;
+    }
+    [data-theme="arctic-glass"] .modal-backdrop {
+      background: rgba(15, 23, 42, 0.35);
+    }
+    [data-theme="arctic-glass"] .theme-card {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
   </style>
 </head>
 <body>
@@ -331,7 +364,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.1</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.3</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -373,7 +406,7 @@
               <circle id="cycleRing" cx="40" cy="40" r="33" fill="none" stroke="url(#ringGrad)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="207.3" />
               <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8" /><stop offset="100%" stop-color="#e2c07d" /></linearGradient></defs>
             </svg>
-            <div class="ring-label"><span id="cycleDaysLeft">0d</span><small>left</small></div>
+            <div class="ring-label"><span id="cycleDaysLeft">0</span><small>d left</small></div>
           </div>
         </div>
         <div class="seg-bar">
@@ -835,7 +868,10 @@
 
     function renderUnifiedSpendPots(d) {
       const pots = (d.cycleAPots || []).slice().sort((a, b) => (b.cap > 0 ? b.spent / b.cap : 0) - (a.cap > 0 ? a.spent / a.cap : 0));
-      const totalDays = Math.max(1, Number(d.cycleADaysTotal || 25)); const remDays = Math.max(0, Math.min(totalDays, Number(d.cycleADaysRemaining ?? 0)));
+      const rawTotal = Number(d.cycleADaysTotal);
+      const totalDays = Number.isFinite(rawTotal) && rawTotal > 0 ? Math.min(60, Math.max(1, Math.round(rawTotal))) : 25;
+      const rawRem = Number(d.cycleADaysRemaining);
+      const remDays = Number.isFinite(rawRem) ? Math.max(0, Math.min(totalDays, Math.round(rawRem))) : 0;
       const elapsedDays = Math.max(1, totalDays - remDays); const elapsedPct = Math.round((elapsedDays / totalDays) * 100);
       const showProjection = elapsedDays >= 5;
       const totalSpent = r2(pots.reduce((s, p) => s + Number(p.spent || 0), 0)), totalCap = r2(pots.reduce((s, p) => s + Number(p.cap || 0), 0));
@@ -956,9 +992,9 @@
       const d = state.data; if (!d) return;
       const rec = reconcile(d);
       const totalDays = Math.max(1, Number(d.cycleADaysTotal || 25)); const remDays = Math.max(0, Math.min(totalDays, Number(d.cycleADaysRemaining ?? 0)));
-      const elapsedPct = Math.round(((totalDays - remDays) / totalDays) * 100);
+      const elapsedPct = Math.max(0, Math.min(100, Math.round(((totalDays - remDays) / totalDays) * 100)));
       document.getElementById('cycleRing').style.strokeDashoffset = String(2 * Math.PI * 33 * (1 - elapsedPct / 100));
-      document.getElementById('cycleDaysLeft').textContent = remDays + 'd';
+      document.getElementById('cycleDaysLeft').textContent = String(remDays);
       document.getElementById('cycleLabel').textContent = (d.cycleLabel || 'Cycle A') + ' · ' + remDays + 'd of ' + totalDays + 'd';
       const ceilingEl = document.getElementById('realCashCeiling'); ceilingEl.textContent = gbp(rec.realCashCeiling); ceilingEl.className = 'hero-num ' + (rec.realCashCeiling >= 0 ? 'num-ok' : 'num-bad');
       const health = document.getElementById('healthBadge'); health.textContent = rec.realCashCeiling >= 0 ? '● Healthy' : '● Tight'; health.className = 'badge ' + (rec.realCashCeiling >= 0 ? 'ok' : 'bad');
@@ -1062,7 +1098,7 @@
       await apiCall('addChore', [task, document.getElementById('choreAssigned').value.trim() || 'Shared', 'Weekly', document.getElementById('choreDue').value.trim()]);
       document.getElementById('choreTask').value = ''; syncDashboard();
     });
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.3').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

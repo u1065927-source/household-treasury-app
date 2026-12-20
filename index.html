@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.31</title>
+  <title>Treasury · v4.8.32</title>
   <style>
     :root {
       --bg: #050811;
@@ -667,6 +667,51 @@
     [data-theme="blush-quartz"] .modal {
       background: rgba(255, 255, 255, 0.52) !important;
     }
+
+    /* === v4.8.32 High-Transparency Inner Tiles & Rows === */
+    .kpi,
+    .pot-item,
+    .hold-item,
+    .legend-row,
+    .row,
+    .donut-wrap,
+    .donut-center,
+    .ring-wrap,
+    .ring-center,
+    .chip,
+    .input,
+    .seg-bar {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .kpi,
+    .pot-item,
+    .hold-item {
+      border-color: rgba(255, 255, 255, 0.10) !important;
+    }
+    .seg-bar {
+      background: rgba(255, 255, 255, 0.10) !important;
+    }
+    .chip.active {
+      background: rgba(56, 189, 248, 0.14) !important;
+    }
+    [data-theme*="light"] .kpi,
+    [data-theme*="light"] .pot-item,
+    [data-theme*="light"] .hold-item,
+    [data-theme="arctic-aurora"] .kpi,
+    [data-theme="arctic-aurora"] .pot-item,
+    [data-theme="arctic-aurora"] .hold-item,
+    [data-theme="ivory-gold"] .kpi,
+    [data-theme="ivory-gold"] .pot-item,
+    [data-theme="ivory-gold"] .hold-item,
+    [data-theme="mint-ledger"] .kpi,
+    [data-theme="mint-ledger"] .pot-item,
+    [data-theme="mint-ledger"] .hold-item,
+    [data-theme="blush-quartz"] .kpi,
+    [data-theme="blush-quartz"] .pot-item,
+    [data-theme="blush-quartz"] .hold-item {
+      border-color: rgba(15, 23, 42, 0.10) !important;
+    }
   </style>
 </head>
 <body>
@@ -692,7 +737,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.31</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.32</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2052,7 +2097,7 @@
       closePotModal();
       render();
     });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.31').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.32').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

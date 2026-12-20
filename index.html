@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.22</title>
+  <title>Treasury · v4.8.24</title>
   <style>
     :root {
       --bg: #050811;
@@ -586,6 +586,25 @@
         0 12px 26px -10px rgba(15, 23, 42, 0.16),
         inset 0 1.5px 0 rgba(255, 255, 255, 0.95) !important;
     }
+
+    /* === v4.8.24 Mix & Match Pot Chips === */
+    .pot-chip-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .pot-cat-chip {
+      appearance: none; border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06); color: var(--muted);
+      border-radius: 999px; padding: 6px 11px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .pot-cat-chip.active {
+      background: rgba(56, 189, 248, 0.22); border-color: var(--accent);
+      color: var(--text); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.28);
+    }
+    .pot-edit-btn {
+      appearance: none; background: transparent; border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--muted); border-radius: 8px; padding: 2px 6px; font-size: 11px;
+      cursor: pointer; line-height: 1.2;
+    }
+    .pot-edit-btn:hover { color: var(--text); border-color: var(--accent); }
   </style>
 </head>
 <body>
@@ -611,7 +630,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.22</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.24</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -888,25 +907,15 @@
   <div class="modal-backdrop hidden" id="potModal">
     <div class="modal">
       <div class="card-head" style="margin-bottom:10px;">
-        <span class="label">Add / Edit Spending Pot</span>
+        <span class="label" id="potModalTitle">Mix &amp; Match Pot</span>
         <button class="btn ghost" id="closePotModalBtn" type="button" style="padding:4px 8px;">✕</button>
       </div>
       <input type="hidden" id="potEditId" />
-      <input class="input" id="potNameInput" placeholder="Pot name (e.g. Kids &amp; Toys, Dining Out)" />
-      <div class="grid-2" style="margin-bottom:10px;">
-        <input class="input" id="potCapInput" type="number" step="0.01" min="0" placeholder="Cap (£, e.g. 150)" style="margin:0;" />
-        <select class="input" id="potKeywordsInput" style="margin:0;">
-          <option value="Eating Out">Eating Out</option>
-          <option value="Entertainment">Entertainment</option>
-          <option value="Personal Care">Personal Care</option>
-          <option value="Cash">Cash</option>
-          <option value="General">General</option>
-          <option value="Education">Education</option>
-          <option value="Groceries">Groceries</option>
-          <option value="Transport">Transport</option>
-          <option value="Shopping">Shopping</option>
-        </select>
-      </div>
+      <input type="hidden" id="potEditMode" />
+      <div class="sub" style="margin-bottom:6px;">Select one or more Emma categories to include:</div>
+      <div class="pot-chip-grid" id="potCatChips"></div>
+      <div class="sub" style="margin-bottom:6px;">Monthly / Cycle Cap (£)</div>
+      <input class="input" id="potCapInput" type="number" step="0.01" min="0" placeholder="Cap (£, e.g. 150)" style="margin-bottom:12px;" />
       <div style="display:flex;gap:8px;">
         <button class="btn bad hidden" id="deletePotBtn" type="button">Delete</button>
         <button class="btn ghost" id="cancelPotBtn" type="button" style="flex:1;">Cancel</button>
@@ -1070,6 +1079,15 @@
     }
     function saveCustomPots(list) {
       saveJson(CUSTOM_POTS_KEY, list);
+    }
+    const BASE_POT_OVERRIDES_KEY = 'ht_base_pot_overrides_v1';
+    const EMMA_CATEGORIES = ['Eating Out', 'Entertainment', 'Personal Care', 'Cash', 'General', 'Education', 'Groceries', 'Transport', 'Shopping'];
+    function getBasePotOverrides() {
+      const o = loadJson(BASE_POT_OVERRIDES_KEY, {});
+      return (o && typeof o === 'object') ? o : {};
+    }
+    function saveBasePotOverrides(o) {
+      saveJson(BASE_POT_OVERRIDES_KEY, o);
     }
     let choreFilter = localStorage.getItem(CHORE_FILTER_KEY) || 'All';
     let showChoreHistory = false;
@@ -1335,25 +1353,53 @@
     }
 
     function renderUnifiedSpendPots(d) {
-      const basePots = (d.cycleAPots || []).map(p => ({ ...p, _custom: false }));
       const txList = d.recentTransactions || [];
       const startIso = d.cycleAStartIso || '';
-      const customDefs = getCustomPots();
-      const customPots = customDefs.map(cp => {
-        const kws = (cp.keywords || cp.name || '').split(',').map(s => norm(s)).filter(Boolean);
-        const spent = r2(txList.reduce((sum, t) => {
+      const baseOverrides = getBasePotOverrides();
+      const calcSpentByCats = (cats) => {
+        const kws = (cats || []).map(s => norm(s)).filter(Boolean);
+        if (!kws.length) return 0;
+        return r2(txList.reduce((sum, t) => {
           if (t.amount >= 0) return sum;
           const tDate = String(t.date || '').slice(0, 10);
           if (startIso && tDate && tDate < startIso) return sum;
           const cat = norm(t.category || '');
           const desc = norm(t.desc || '');
-          // 1. Prefer exact normalized Emma category match first
           const catMatch = cat && kws.some(k => cat === k);
-          // 2. Fallback to description/category substring match for edge cases
           const fallbackMatch = !catMatch && kws.some(k => (cat && (cat.includes(k) || k.includes(cat))) || desc.includes(k));
           return (catMatch || fallbackMatch) ? sum + Math.abs(t.amount) : sum;
         }, 0));
-        return { id: cp.id, name: cp.name, cap: Number(cp.cap || 0), spent, keywords: cp.keywords || cp.name, _custom: true };
+      };
+      const basePots = (d.cycleAPots || []).map(p => {
+        const ov = baseOverrides[p.name];
+        if (!ov) return { ...p, _custom: false, _baseKey: p.name };
+        if (ov.hidden) return null;
+        const cats = Array.isArray(ov.categories) && ov.categories.length ? ov.categories : null;
+        return {
+          ...p,
+          name: ov.name || (cats ? cats.join(' + ') : p.name),
+          cap: ov.cap !== undefined ? Number(ov.cap) : Number(p.cap || 0),
+          spent: cats ? calcSpentByCats(cats) : Number(p.spent || 0),
+          keywords: cats ? cats.join(',') : (p.keywords || p.name),
+          categories: cats,
+          _custom: false,
+          _baseKey: p.name
+        };
+      }).filter(Boolean);
+      const customDefs = getCustomPots();
+      const customPots = customDefs.map(cp => {
+        const cats = Array.isArray(cp.categories) && cp.categories.length
+          ? cp.categories
+          : (cp.keywords || cp.name || '').split(',').map(s => s.trim()).filter(Boolean);
+        return {
+          id: cp.id,
+          name: cp.name || cats.join(' + '),
+          cap: Number(cp.cap || 0),
+          spent: calcSpentByCats(cats),
+          keywords: cats.join(','),
+          categories: cats,
+          _custom: true
+        };
       });
       const pots = [...basePots, ...customPots].sort((a, b) => (b.cap > 0 ? b.spent / b.cap : 0) - (a.cap > 0 ? a.spent / a.cap : 0));
       const rawTotal = Number(d.cycleADaysTotal);
@@ -1400,7 +1446,8 @@
         const barColor = over ? 'var(--bad)' : (hot ? 'var(--warn)' : 'var(--accent)');
         const rightMeta = (over ? gbp(Math.abs(rem)) + ' over' : gbp(rem) + ' left') + (showProjection ? ' · Est ' + gbp(proj) : ' · Early cycle');
         const item = document.createElement('div'); item.className = 'pot-item tappable';
-        item.innerHTML = `<div class="pot-top"><span class="pot-name">${p.name}</span>${statusTag}</div><div class="seg-bar" style="margin:0;"><span style="width:${Math.min(100, pct)}%;background:${barColor};"></span>${cap > 0 ? `<i class="pace-marker" style="left:${Math.min(99, elapsedPct)}%;"></i>` : ''}</div><div class="pot-sub"><span>${gbp(spent)} / ${gbp(cap)} (${pct}%)</span><span>${rightMeta}</span></div>`;
+        item.innerHTML = `<div class="pot-top"><span class="pot-name">${p.name}</span><div style="display:flex;align-items:center;gap:6px;"><button class="pot-edit-btn" type="button" aria-label="Edit pot">✎</button>${statusTag}</div></div><div class="seg-bar" style="margin:0;"><span style="width:${Math.min(100, pct)}%;background:${barColor};"></span>${cap > 0 ? `<i class="pace-marker" style="left:${Math.min(99, elapsedPct)}%;"></i>` : ''}</div><div class="pot-sub"><span>${gbp(spent)} / ${gbp(cap)} (${pct}%)</span><span>${rightMeta}</span></div>`;
+        item.querySelector('.pot-edit-btn').addEventListener('click', (e) => { e.stopPropagation(); openPotModal(p); });
         item.addEventListener('click', () => openPotDrill(d, p)); listEl.appendChild(item);
       });
     }
@@ -1746,18 +1793,43 @@
       await apiCall('addChore', [task, document.getElementById('choreAssigned').value.trim() || 'Shared', freq, document.getElementById('choreDue').value.trim()]);
       document.getElementById('choreTask').value = ''; syncDashboard();
     });
-        function openPotModal(existing) {
-      document.getElementById('potEditId').value = existing ? existing.id : '';
-      document.getElementById('potNameInput').value = existing ? existing.name : '';
-      document.getElementById('potCapInput').value = existing ? existing.cap : '';
-      const kwSel = document.getElementById('potKeywordsInput');
-      const targetVal = existing ? (existing.keywords || 'Eating Out') : 'Eating Out';
-      if (Array.from(kwSel.options).some(o => o.value === targetVal)) {
-        kwSel.value = targetVal;
-      } else {
-        kwSel.value = 'General';
-      }
-      document.getElementById('deletePotBtn').classList.toggle('hidden', !existing);
+    let _potSelectedCats = new Set();
+    function renderPotCatChips() {
+      const wrap = document.getElementById('potCatChips');
+      if (!wrap) return;
+      wrap.innerHTML = EMMA_CATEGORIES.map(cat =>
+        `<button type="button" class="pot-cat-chip${_potSelectedCats.has(cat) ? ' active' : ''}" data-cat="${cat}">${cat}</button>`
+      ).join('');
+      wrap.querySelectorAll('.pot-cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-cat');
+          if (_potSelectedCats.has(cat)) _potSelectedCats.delete(cat);
+          else _potSelectedCats.add(cat);
+          btn.classList.toggle('active', _potSelectedCats.has(cat));
+        });
+      });
+    }
+    function inferCatsFromPot(p) {
+      if (Array.isArray(p.categories) && p.categories.length) return p.categories;
+      const raw = (p.keywords || p.name || '').toLowerCase();
+      const matched = EMMA_CATEGORIES.filter(c => raw.includes(c.toLowerCase()));
+      if (matched.length) return matched;
+      if (raw.includes('fuel') || raw.includes('transport')) return ['Transport'];
+      if (raw.includes('retail') || raw.includes('shop')) return ['Shopping'];
+      if (raw.includes('grocer')) return ['Groceries'];
+      return [];
+    }
+    function openPotModal(existing) {
+      const isBase = existing && !existing._custom && existing._baseKey;
+      document.getElementById('potModalTitle').textContent = existing ? (isBase ? 'Edit Base Pot & Cap' : 'Edit Spending Pot') : 'Mix & Match New Pot';
+      document.getElementById('potEditMode').value = existing ? (isBase ? 'base' : 'custom') : 'new';
+      document.getElementById('potEditId').value = existing ? (isBase ? existing._baseKey : existing.id) : '';
+      document.getElementById('potCapInput').value = existing ? Number(existing.cap || 0) : '';
+      _potSelectedCats = new Set(existing ? inferCatsFromPot(existing) : ['Eating Out']);
+      renderPotCatChips();
+      const delBtn = document.getElementById('deletePotBtn');
+      delBtn.classList.toggle('hidden', !existing);
+      delBtn.textContent = isBase ? 'Hide' : 'Delete';
       document.getElementById('potModal').classList.remove('hidden');
     }
     function closePotModal() { document.getElementById('potModal').classList.add('hidden'); }
@@ -1765,30 +1837,45 @@
     document.getElementById('closePotModalBtn')?.addEventListener('click', closePotModal);
     document.getElementById('cancelPotBtn')?.addEventListener('click', closePotModal);
     document.getElementById('savePotBtn')?.addEventListener('click', () => {
-      const name = document.getElementById('potNameInput').value.trim();
-      if (!name) return;
-      const cap = Math.max(0, Number(document.getElementById('potCapInput').value || 0));
-      const keywords = document.getElementById('potKeywordsInput').value.trim() || name;
+      const cats = Array.from(_potSelectedCats);
+      if (!cats.length) return;
+      const mode = document.getElementById('potEditMode').value;
       const editId = document.getElementById('potEditId').value;
-      const list = getCustomPots();
-      if (editId) {
-        const idx = list.findIndex(x => x.id === editId);
-        if (idx >= 0) list[idx] = { ...list[idx], name, cap, keywords };
+      const cap = Math.max(0, Number(document.getElementById('potCapInput').value || 0));
+      const name = cats.join(' + ');
+      const keywords = cats.join(',');
+      if (mode === 'base' && editId) {
+        const ov = getBasePotOverrides();
+        ov[editId] = { name, cap, categories: cats, hidden: false };
+        saveBasePotOverrides(ov);
       } else {
-        list.push({ id: 'pot_' + Date.now(), name, cap, keywords });
+        const list = getCustomPots();
+        if (mode === 'custom' && editId) {
+          const idx = list.findIndex(x => x.id === editId);
+          if (idx >= 0) list[idx] = { ...list[idx], name, cap, keywords, categories: cats };
+        } else {
+          list.push({ id: 'pot_' + Date.now(), name, cap, keywords, categories: cats });
+        }
+        saveCustomPots(list);
       }
-      saveCustomPots(list);
       closePotModal();
       render();
     });
     document.getElementById('deletePotBtn')?.addEventListener('click', () => {
+      const mode = document.getElementById('potEditMode').value;
       const editId = document.getElementById('potEditId').value;
       if (!editId) return;
-      saveCustomPots(getCustomPots().filter(x => x.id !== editId));
+      if (mode === 'base') {
+        const ov = getBasePotOverrides();
+        ov[editId] = { ...(ov[editId] || {}), hidden: true };
+        saveBasePotOverrides(ov);
+      } else {
+        saveCustomPots(getCustomPots().filter(x => x.id !== editId));
+      }
       closePotModal();
       render();
     });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.22').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.24').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

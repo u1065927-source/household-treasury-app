@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.12</title>
+  <title>Treasury · v4.8.13</title>
   <style>
     :root {
       --bg: #050811;
@@ -486,7 +486,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.12</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.13</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -706,6 +706,11 @@
           <input class="input" id="choreAssigned" placeholder="Assigned (Shared)" style="margin:0;" />
           <input class="input" id="choreDue" placeholder="Due (e.g. Sun)" style="margin:0;" />
         </div>
+        <select class="input" id="choreFreq" style="margin-bottom:8px;">
+          <option value="Daily">Daily</option>
+          <option value="Weekly" selected>Weekly</option>
+          <option value="Monthly">Monthly</option>
+        </select>
         <button class="btn primary" id="addChoreBtn" type="button" style="width:100%;">+ Add Chore</button>
         <div id="choreFilterBar" class="chore-filter-bar"></div>
         <div id="choresList" style="margin-top:8px;"></div>
@@ -739,7 +744,11 @@
         <input class="input" id="editChoreAssigned" placeholder="Assigned" style="margin:0;" />
         <input class="input" id="editChoreDue" placeholder="Due (e.g. Sun)" style="margin:0;" />
       </div>
-      <input class="input" id="editChoreFreq" placeholder="Frequency (e.g. Weekly)" style="margin-bottom:12px;" />
+      <select class="input" id="editChoreFreq" style="margin-bottom:12px;">
+        <option value="Daily">Daily</option>
+        <option value="Weekly">Weekly</option>
+        <option value="Monthly">Monthly</option>
+      </select>
       <div style="display:flex;gap:8px;">
         <button class="btn ghost" id="cancelEditChoreBtn" type="button" style="flex:1;">Cancel</button>
         <button class="btn primary" id="saveEditChoreBtn" type="button" style="flex:1;">Save Changes</button>
@@ -1375,10 +1384,24 @@
         return `<div class="row"><div class="row-l"><div class="row-title" style="text-decoration:${c.done ? 'line-through' : 'none'};opacity:${c.done ? 0.55 : 1};">${c.task}</div><div class="row-sub">${c.assigned || 'Unassigned'}${dateSub}</div></div><div class="row-r">${moveBtns}<button class="btn ghost chore-move-btn" data-edit="${c.id}" type="button" aria-label="Edit chore">✎</button><button class="btn ${c.done ? 'warn' : 'primary'}" data-toggle="${c.id}" data-done="${!c.done}" type="button">${c.done ? 'Undo' : 'Done'}</button><button class="btn bad" data-del="${c.id}" type="button">✕</button></div></div>`;
       };
 
+      const normFreq = (f) => {
+        const s = String(f || '').trim().toLowerCase();
+        if (s.startsWith('day') || s === 'daily') return 'Daily';
+        if (s.startsWith('mon') || s === 'monthly') return 'Monthly';
+        return 'Weekly';
+      };
       const choresEl = document.getElementById('choresList');
-      choresEl.innerHTML = activeChores.length
-        ? activeChores.map((c, idx) => renderChoreRow(c, idx, activeChores.length, true)).join('')
-        : '<div class="empty">All caught up — no active chores.</div>';
+      if (!activeChores.length) {
+        choresEl.innerHTML = '<div class="empty">All caught up — no active chores.</div>';
+      } else {
+        const groups = ['Daily', 'Weekly', 'Monthly'];
+        choresEl.innerHTML = groups.map((g) => {
+          const items = activeChores.filter(c => normFreq(c.frequency || c.freq) === g);
+          if (!items.length) return '';
+          return `<div class="chore-section-head"><span>${g} (${items.length})</span></div>` +
+            items.map((c, idx) => renderChoreRow(c, idx, items.length, true)).join('');
+        }).join('');
+      }
 
       const todayWrap = document.getElementById('choresCompletedTodayWrap');
       const todayEl = document.getElementById('choresCompletedToday');
@@ -1527,10 +1550,11 @@
     });
     document.getElementById('addChoreBtn').addEventListener('click', async () => {
       const task = document.getElementById('choreTask').value.trim(); if (!task) return;
-      await apiCall('addChore', [task, document.getElementById('choreAssigned').value.trim() || 'Shared', 'Weekly', document.getElementById('choreDue').value.trim()]);
+      const freq = document.getElementById('choreFreq')?.value || 'Weekly';
+      await apiCall('addChore', [task, document.getElementById('choreAssigned').value.trim() || 'Shared', freq, document.getElementById('choreDue').value.trim()]);
       document.getElementById('choreTask').value = ''; syncDashboard();
     });
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.12').catch(() => {}));
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.13').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.30</title>
+  <title>Treasury · v4.8.31</title>
   <style>
     :root {
       --bg: #050811;
@@ -629,6 +629,44 @@
       border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.18);
       background: rgba(0, 0, 0, 0.35); display: block;
     }
+
+    /* === v4.8.31 High-Transparency Scrolling Panels === */
+    main,
+    main > section.card {
+      background: transparent !important;
+    }
+    .card {
+      background: rgba(10, 16, 30, 0.11) !important;
+      backdrop-filter: blur(10px) saturate(135%) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    .modal-backdrop {
+      background: rgba(2, 6, 23, 0.34) !important;
+      backdrop-filter: blur(4px) !important;
+      -webkit-backdrop-filter: blur(4px) !important;
+    }
+    .modal {
+      background: rgba(12, 19, 36, 0.42) !important;
+      backdrop-filter: blur(18px) saturate(150%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+    [data-theme*="light"] .card,
+    [data-theme="arctic-aurora"] .card,
+    [data-theme="ivory-gold"] .card,
+    [data-theme="mint-ledger"] .card,
+    [data-theme="blush-quartz"] .card {
+      background: rgba(255, 255, 255, 0.22) !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+    }
+    [data-theme*="light"] .modal,
+    [data-theme="arctic-aurora"] .modal,
+    [data-theme="ivory-gold"] .modal,
+    [data-theme="mint-ledger"] .modal,
+    [data-theme="blush-quartz"] .modal {
+      background: rgba(255, 255, 255, 0.52) !important;
+    }
   </style>
 </head>
 <body>
@@ -654,7 +692,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.30</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.31</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -2014,7 +2052,7 @@
       closePotModal();
       render();
     });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.30').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.31').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

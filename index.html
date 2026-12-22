@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.38</title>
+  <title>Treasury · v4.8.39</title>
   <style>
     :root {
       --bg: #050811;
@@ -823,7 +823,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.38</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.39</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1264,6 +1264,7 @@
     const CACHE_KEY = 'ht_dashboard_cache_v4';
     const OVERLAY_KEY = 'ht_pending_web_payments_v4';
     const HOLDS_KEY = 'ht_receipt_holds_v4';
+    const PAUSED_KEY = 'ht_paused_bills_v1';
     const ORDER_KEY = 'ht_overview_order_v2';
     const THEME_KEY = 'ht_theme_name_v2';
     const DEFAULT_ORDER = ['hero', 'spend-pots', 'cashflow', 'velocity', 'accounts', 'up-next', 'holds'];
@@ -1356,7 +1357,7 @@
 
     let state = {
       data: loadJson(CACHE_KEY, null), activeView: 'overview', activeCycle: 'A', acctFilter: 'all',
-      txFilter: 'all', txQuery: '', showCleared: false, showPendingBank: true, reorderMode: false,
+      txFilter: 'all', txQuery: '', showCleared: false, showPendingBank: true, showPaused: true, reorderMode: false,
       merchantFilter: 'discretionary', followDevice: localStorage.getItem(FOLLOW_DEVICE_KEY) === '1',
       theme: (() => {
         const raw = localStorage.getItem(THEME_KEY) || 'midnight-aurora';
@@ -1617,10 +1618,13 @@
       const clearedKeys = new Set([...(data.cycleA || []), ...(data.cycleB || [])].filter(b => b.status === 'Cleared').map(b => billKey(b, b.cycle || 'A')));
       const overlay = loadJson(OVERLAY_KEY, []).filter(x => !clearedKeys.has(x.key));
       saveJson(OVERLAY_KEY, overlay); const overlayMap = new Map(overlay.map(x => [x.key, x]));
+      const pausedList = loadJson(PAUSED_KEY, []).filter(k => !clearedKeys.has(k));
+      saveJson(PAUSED_KEY, pausedList); const pausedSet = new Set(pausedList);
       const holds = loadJson(HOLDS_KEY, []); const holdsTotal = r2(holds.reduce((s, h) => s + Number(h.amount || 0), 0));
       const apply = (bills, cKey) => (bills || []).map(b => {
         const key = billKey(b, cKey);
         if (b.status === 'Cleared') return { ...b, key, remaining: 0, uiStatus: 'Cleared' };
+        if (pausedSet.has(key)) return { ...b, key, remaining: 0, uiStatus: 'Paused' };
         if (overlayMap.has(key)) return { ...b, key, remaining: 0, uiStatus: 'PendingBank' };
         return { ...b, key, remaining: Number(b.remaining ?? b.dueAmount ?? 0), uiStatus: 'Pending' };
       });
@@ -1639,6 +1643,19 @@
       saveJson(OVERLAY_KEY, list); render();
     }
     function undoPaid(key) { saveJson(OVERLAY_KEY, loadJson(OVERLAY_KEY, []).filter(x => x.key !== key)); render(); }
+    function togglePauseBill(bill, cycleKey) {
+      const key = billKey(bill, cycleKey);
+      const list = loadJson(PAUSED_KEY, []);
+      const idx = list.indexOf(key);
+      if (idx >= 0) list.splice(idx, 1);
+      else {
+        list.push(key);
+        // If it was marked paid, remove from overlay so it sits cleanly under Paused
+        saveJson(OVERLAY_KEY, loadJson(OVERLAY_KEY, []).filter(x => x.key !== key));
+      }
+      saveJson(PAUSED_KEY, list);
+      render();
+    }
     function deleteHold(id) { saveJson(HOLDS_KEY, loadJson(HOLDS_KEY, []).filter(h => h.id !== id)); render(); }
 
     function openRunwayDrill(d, rec) {
@@ -1871,11 +1888,15 @@
     function renderBillRow(b, cycleKey) {
       const row = document.createElement('div'); row.className = 'row';
       let subText = b.due + ' · ' + b.account, tags = '';
-      let btnHtml = `<button class="btn primary" data-pay="${b.key}" type="button">Mark Paid</button>`;
+      let btnHtml = `<button class="btn" data-pause="${b.key}" type="button" title="Payment holiday">Pause</button><button class="btn primary" data-pay="${b.key}" type="button">Mark Paid</button>`;
       if (b.uiStatus === 'Cleared') {
         subText = b.matchedTx || b.matchReason || 'Cleared in Family feed';
         if (/combined/i.test(b.matchReason || '')) tags = '<div class="row-tags"><span class="badge ok">Combined Match</span></div>';
         btnHtml = '<span class="badge ok">Cleared</span>';
+      } else if (b.uiStatus === 'Paused') {
+        subText = 'Payment holiday · excluded from cash ceiling (' + b.due + ')';
+        tags = '<div class="row-tags"><span class="badge warn">Paused</span></div>';
+        btnHtml = `<button class="btn warn" data-pause="${b.key}" type="button">Resume</button>`;
       } else if (b.uiStatus === 'PendingBank') {
         subText = 'Marked paid · awaiting bank feed (' + b.due + ')';
         btnHtml = `<button class="btn warn" data-undo="${b.key}" type="button">Undo</button>`;
@@ -1887,6 +1908,7 @@
       row.innerHTML = `<div class="row-l"><div class="row-title">${b.name}</div><div class="row-sub">${subText}</div>${tags}</div><div class="row-r"><span class="amt">${gbp(b.dueAmount)}</span>${btnHtml}</div>`;
       row.querySelector('[data-pay]')?.addEventListener('click', () => markPaid(b, cycleKey));
       row.querySelector('[data-undo]')?.addEventListener('click', () => undoPaid(b.key));
+      row.querySelector('[data-pause]')?.addEventListener('click', () => togglePauseBill(b, cycleKey));
       return row;
     }
 
@@ -1941,7 +1963,7 @@
       const rawCycleBills = state.activeCycle === 'A' ? rec.cycleA : rec.cycleB;
       const activeBills = rawCycleBills.filter(b => state.acctFilter === 'all' || new RegExp(state.acctFilter, 'i').test(b.account));
       document.getElementById('billWindowSub').textContent = state.activeCycle === 'A' ? (d.cycleAWindow || '') : (d.cycleBWindow || '');
-      const pending = activeBills.filter(b => b.uiStatus === 'Pending'), pendingBank = activeBills.filter(b => b.uiStatus === 'PendingBank'), cleared = activeBills.filter(b => b.uiStatus === 'Cleared');
+      const pending = activeBills.filter(b => b.uiStatus === 'Pending'), pausedBills = activeBills.filter(b => b.uiStatus === 'Paused'), pendingBank = activeBills.filter(b => b.uiStatus === 'PendingBank'), cleared = activeBills.filter(b => b.uiStatus === 'Cleared');
       const sumPending = r2(pending.reduce((s, b) => s + Number(b.remaining || 0), 0));
       const sumCleared = r2(cleared.reduce((s, b) => s + Number(b.dueAmount || 0), 0) + pendingBank.reduce((s, b) => s + Number(b.dueAmount || 0), 0));
       document.getElementById('billSumPending').textContent = gbp(sumPending); document.getElementById('billSumCleared').textContent = gbp(sumCleared); document.getElementById('billSumTotal').textContent = gbp(r2(sumPending + sumCleared));
@@ -1949,6 +1971,7 @@
       if (!activeBills.length) billsEl.innerHTML = '<div class="empty">No bills match this filter.</div>';
       else {
         pending.forEach(b => billsEl.appendChild(renderBillRow(b, state.activeCycle)));
+        if (pausedBills.length) { const btn = document.createElement('button'); btn.className = 'group-btn'; btn.type = 'button'; btn.innerHTML = `<span>Paused / Payment Holiday (${pausedBills.length})</span><span>${state.showPaused ? 'Hide' : 'Show'}</span>`; btn.addEventListener('click', () => { state.showPaused = !state.showPaused; render(); }); billsEl.appendChild(btn); if (state.showPaused) pausedBills.forEach(b => billsEl.appendChild(renderBillRow(b, state.activeCycle))); }
         if (pendingBank.length) { const btn = document.createElement('button'); btn.className = 'group-btn'; btn.type = 'button'; btn.innerHTML = `<span>Paid · Pending Bank (${pendingBank.length})</span><span>${state.showPendingBank ? 'Hide' : 'Show'}</span>`; btn.addEventListener('click', () => { state.showPendingBank = !state.showPendingBank; render(); }); billsEl.appendChild(btn); if (state.showPendingBank) pendingBank.forEach(b => billsEl.appendChild(renderBillRow(b, state.activeCycle))); }
         if (cleared.length) { const btn = document.createElement('button'); btn.className = 'group-btn'; btn.type = 'button'; btn.innerHTML = `<span>Cleared (${cleared.length})</span><span>${state.showCleared ? 'Hide' : 'Show'}</span>`; btn.addEventListener('click', () => { state.showCleared = !state.showCleared; render(); }); billsEl.appendChild(btn); if (state.showCleared) cleared.forEach(b => billsEl.appendChild(renderBillRow(b, state.activeCycle))); }
       }
@@ -2353,7 +2376,7 @@
       closePotModal();
       render();
     });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.38').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.39').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

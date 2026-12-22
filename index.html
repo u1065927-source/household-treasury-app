@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.41</title>
+  <title>Treasury · v4.8.42</title>
   <style>
     :root {
       --bg: #050811;
@@ -851,7 +851,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.41</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.42</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1494,8 +1494,11 @@
       const cat = norm(t.category || '');
       const subCat = norm(t.subCategory || t.subcategory || '');
       const txType = norm(t.txType || '');
+      const desc = norm(t.desc || '');
       if (cat === 'housing' || cat === 'bills' || cat === 'debts' || cat === 'child maintenance' || subCat === 'debts') return false;
-      return cat === 'transfer' || txType === 'transfer' || txType === 'internal transfer';
+      const isTransferCat = cat === 'transfer' || txType === 'transfer' || txType === 'internal transfer';
+      if (!isTransferCat) return false;
+      return /\b(curotto|anthony|lisa|ashton)\b/.test(desc);
     }
 
     function openInsightModal(title, html) {
@@ -2453,7 +2456,7 @@
       closePotModal();
       render();
     });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.41').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.42').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();

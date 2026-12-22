@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.40</title>
+  <title>Treasury · v4.8.41</title>
   <style>
     :root {
       --bg: #050811;
@@ -798,6 +798,34 @@
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
+
+    /* === v4.8.41 Persistent Cached Snapshot Warning === */
+    .cache-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.48);
+      color: #fbbf24;
+    }
+    .cache-banner.show { display: flex; }
+    .cache-banner-main { flex: 1; min-width: 0; }
+    .cache-banner-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    [data-theme*="light"] .cache-banner,
+    [data-theme="arctic-aurora"] .cache-banner,
+    [data-theme="ivory-gold"] .cache-banner,
+    [data-theme="mint-ledger"] .cache-banner,
+    [data-theme="blush-quartz"] .cache-banner,
+    [data-theme="apricot-day"] .cache-banner {
+      color: #92400e;
+      background: rgba(245, 158, 11, 0.14);
+    }
   </style>
 </head>
 <body>
@@ -823,7 +851,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.40</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.41</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -834,6 +862,13 @@
       </div>
     </header>
     <div class="banner" id="statusBanner"></div>
+    <div class="cache-banner" id="cacheBanner" role="status" aria-live="polite">
+      <div class="cache-banner-main" id="cacheBannerText">Showing cached snapshot — not live yet.</div>
+      <div class="cache-banner-actions">
+        <button class="btn warn" id="cacheRetryBtn" type="button" style="padding:4px 9px;font-size:11px;">Retry</button>
+        <button class="btn" id="cacheDismissBtn" type="button" style="padding:4px 7px;font-size:11px;" title="Hide until next sync">✕</button>
+      </div>
+    </div>
 
     <div class="reorder-bar" id="reorderBar">
       <span>Use <strong>↑ ↓</strong> or drag <strong>⋮⋮</strong> to reorder</span>
@@ -1586,23 +1621,59 @@
       return res.json();
     }
     let liveSyncCompleted = false;
+    let isShowingCachedSnapshot = false;
+    let cacheBannerDismissedForSession = false;
+    function formatCacheAge(iso) {
+      if (!iso) return 'unknown time';
+      const dt = new Date(iso);
+      if (isNaN(dt.getTime())) return 'unknown time';
+      const mins = Math.max(0, Math.round((Date.now() - dt.getTime()) / 60000));
+      if (mins < 1) return 'just now';
+      if (mins < 60) return mins + 'm ago';
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return hrs + 'h ' + (mins % 60) + 'm ago';
+      return Math.floor(hrs / 24) + 'd ago';
+    }
+    function updateCacheBanner(reason) {
+      const el = document.getElementById('cacheBanner');
+      const txt = document.getElementById('cacheBannerText');
+      if (!el || !txt) return;
+      if (!isShowingCachedSnapshot || cacheBannerDismissedForSession || !state.data) {
+        el.classList.remove('show');
+        return;
+      }
+      const age = formatCacheAge(state.data.generatedAt);
+      const suffix = reason ? ' (' + reason + ')' : '';
+      txt.textContent = '⚠️ Cached version · Last synced ' + age + suffix;
+      el.classList.add('show');
+    }
     async function syncDashboard() {
       showBanner(''); const btn = document.getElementById('syncBtn'); btn.textContent = '…';
       let syncedOk = false;
+      let errReason = '';
       try {
         const json = await apiCall('getDashboardData');
         if (!json || !json.ok || !isValidDashboard(json.data)) {
+          errReason = 'incomplete payload';
           showBanner('Sync returned an incomplete payload — keeping last good snapshot.');
         } else {
           state.data = json.data;
           saveJson(CACHE_KEY, json.data);
           syncedOk = true;
           liveSyncCompleted = true;
+          isShowingCachedSnapshot = false;
+          cacheBannerDismissedForSession = false;
+          updateCacheBanner('');
         }
       } catch (err) {
-        showBanner('Sync failed (' + err.message + ') — showing last cached snapshot.');
+        errReason = err && err.message ? err.message : 'network error';
+        showBanner('Sync failed (' + errReason + ') — showing last cached snapshot.');
       } finally {
         btn.textContent = '↻';
+        if (!syncedOk && state.data) {
+          isShowingCachedSnapshot = true;
+          updateCacheBanner(errReason);
+        }
         const st = document.getElementById('splashStatus');
         if (st && !splashDismissed) {
           if (syncedOk) st.textContent = 'Vault ready · Reconciled';
@@ -2382,7 +2453,7 @@
       closePotModal();
       render();
     });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.40').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.41').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();
@@ -2415,7 +2486,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
       dismissSplash(false);
     }, 7500);
 
-    if (state.data) { render(); }
+    document.getElementById('cacheRetryBtn')?.addEventListener('click', () => { cacheBannerDismissedForSession = false; syncDashboard(); });
+    document.getElementById('cacheDismissBtn')?.addEventListener('click', () => { cacheBannerDismissedForSession = true; updateCacheBanner(''); });
+    if (state.data) {
+      isShowingCachedSnapshot = true;
+      render();
+      updateCacheBanner('syncing live');
+    }
     syncDashboard();
   </script>
 </body>

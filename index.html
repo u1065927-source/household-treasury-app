@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.45</title>
+  <title>Treasury · v4.8.46</title>
   <style>
     :root {
       --bg: #050811;
@@ -851,7 +851,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.45</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.46</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1008,6 +1008,11 @@
             <div class="acct-foot"><span id="hsbcDue" style="color:var(--muted);">Due £0.00</span><span id="hsbcNet">Net £0.00</span></div>
           </div>
         </div>
+      </section>
+
+      <section class="card hidden" id="confirmCard">
+        <div class="card-head"><span class="label">Needs your confirmation</span></div>
+        <div id="confirmList"></div>
       </section>
 
       <section class="card" data-section="up-next" draggable="false">
@@ -2038,7 +2043,7 @@
       document.getElementById('nonFuelCash').textContent = gbp(d.nonFuelCash); document.getElementById('activeDueSub').textContent = 'Due: ' + gbp(rec.upcomingCommitments);
       document.getElementById('fuelReserve').textContent = gbp(d.fuelReserve);
       const fuelCap = d.fuelReserveMeta ? Number(d.fuelReserveMeta.fuelCap || 0) : 0, fuelSpent = d.fuelReserveMeta ? Number(d.fuelReserveMeta.spentInCycle || 0) : 0, estPct = d.fuelReserveMeta ? Number(d.fuelReserveMeta.estFullnessPct || 0) : 0;
-      document.getElementById('fuelGaugeText').textContent = gbp(fuelSpent) + ' / ' + gbp(fuelCap) + ' · ' + estPct + '%';
+      document.getElementById('fuelGaugeText').textContent = 'Spent ' + gbp(fuelSpent) + ' of ' + gbp(fuelCap) + ' cap';
       document.getElementById('pendingOverlayTotal').textContent = gbp(r2(rec.overlayTotal + rec.holdsTotal)); document.getElementById('pendingOverlayCount').textContent = rec.overlay.length + ' paid · ' + rec.holds.length + ' hold';
       const totalPool = Math.max(1, rec.upcomingCommitments + rec.overlayTotal + rec.holdsTotal + Number(d.fuelReserve || 0));
       document.getElementById('barBills').style.width = ((rec.upcomingCommitments / totalPool) * 100).toFixed(1) + '%';
@@ -2060,6 +2065,41 @@
       const upNext = rec.cycleA.filter(b => b.uiStatus === 'Pending').slice(0, 4);
       if (!upNext.length) upNextEl.innerHTML = '<div class="empty">All Cycle A bills cleared or marked paid</div>';
       else upNext.forEach(b => upNextEl.appendChild(renderBillRow(b, 'A')));
+      const confirmCard = document.getElementById('confirmCard');
+      const confirmList = document.getElementById('confirmList');
+      const nearMisses = (d.nearMisses || []).filter(nm => nm.matchKey && nm.candidate);
+      if (confirmCard && confirmList) {
+        confirmCard.classList.toggle('hidden', !nearMisses.length);
+        confirmList.innerHTML = '';
+        nearMisses.forEach(nm => {
+          const row = document.createElement('div'); row.className = 'row';
+          row.innerHTML = '<div class="row-l"><div class="row-title">Is this the ' + nm.bill + ' payment?</div><div class="row-sub">' + nm.candidate.desc + ' · ' + nm.candidate.date + ' · ' + nm.candidate.reason + '</div></div>';
+          const yes = document.createElement('button'); yes.className = 'btn'; yes.type = 'button'; yes.textContent = 'Yes, ' + gbp(nm.candidate.amount);
+          yes.addEventListener('click', async () => {
+            yes.disabled = true;
+            const res = await apiCall('confirmMatch', [{ key: nm.matchKey, name: nm.bill, cycle: nm.cycle, amount: nm.candidate.amount, matchedTx: nm.candidate.desc + ' (' + nm.candidate.date + ')' }]).catch(() => null);
+            if (res && res.ok) syncDashboard(); else { yes.disabled = false; showBanner('Could not confirm — try again.'); }
+          });
+          const no = document.createElement('button'); no.className = 'btn'; no.type = 'button'; no.textContent = 'Not this';
+          no.addEventListener('click', async () => {
+            no.disabled = true;
+            const res = await apiCall('rejectMatch', [{ key: nm.matchKey, name: nm.bill, cycle: nm.cycle, matchedTx: nm.candidate.desc }]).catch(() => null);
+            if (res && res.ok) syncDashboard(); else { no.disabled = false; showBanner('Could not save — try again.'); }
+          });
+          const btns = document.createElement('div'); btns.style.display = 'flex'; btns.style.gap = '6px'; btns.appendChild(yes); btns.appendChild(no);
+          row.appendChild(btns); confirmList.appendChild(row);
+        });
+      }
+      ceilingEl.style.cursor = 'pointer';
+      ceilingEl.onclick = () => {
+        const bd = d.ceilingBreakdown || {};
+        openInsightModal('Real Cash Ceiling — how it adds up',
+          '<div class="row"><div class="row-l"><div class="row-title">Non-fuel cash</div></div><span class="amt">' + gbp(bd.nonFuelCash ?? d.nonFuelCash) + '</span></div>' +
+          '<div class="row"><div class="row-l"><div class="row-title">Bills still to pay</div></div><span class="amt">-' + gbp(bd.upcomingCommitments ?? rec.upcomingCommitments) + '</span></div>' +
+          '<div class="row"><div class="row-l"><div class="row-title">Paid, waiting for bank</div></div><span class="amt">-' + gbp(bd.overlayTotal ?? rec.overlayTotal) + '</span></div>' +
+          '<div class="row"><div class="row-l"><div class="row-title">Holds</div></div><span class="amt">-' + gbp(bd.holdsTotal ?? rec.holdsTotal) + '</span></div>' +
+          '<div class="row"><div class="row-l"><div class="row-title"><strong>Real Cash Ceiling</strong></div></div><span class="amt"><strong>' + gbp(rec.realCashCeiling) + '</strong></span></div>');
+      };
 
       const holdsCard = document.getElementById('holdsCard'); holdsCard.classList.toggle('hidden', rec.holds.length === 0);
       document.getElementById('holdsBadge').textContent = String(rec.holds.length);

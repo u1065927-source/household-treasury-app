@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.42</title>
+  <title>Treasury · v4.8.43</title>
   <style>
     :root {
       --bg: #050811;
@@ -851,7 +851,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.42</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.43</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1487,7 +1487,7 @@
       const todayIso = getTodayIso(d);
       const txs = d.recentTransactions || [];
       const inCycle = txs.filter(t => (!startIso || !t.date || t.date >= startIso) && (!todayIso || !t.date || t.date <= todayIso));
-      return { txs: inCycle.length ? inCycle : txs, isCycleScoped: inCycle.length > 0 };
+      return { txs: inCycle, isCycleScoped: Boolean(startIso) };
     }
     function isAtmTx(t) { return Boolean(t.isAtm) || /atm|cash/i.test(String(t.txType || '')) || norm(t.category) === 'cash'; }
     function isTransferTx(t) {
@@ -1707,8 +1707,10 @@
       const barclaysDue = r2(cycleA.filter(b => /barclays/i.test(b.account)).reduce((s, b) => s + b.remaining, 0));
       const hsbcDue = r2(cycleA.filter(b => /hsbc/i.test(b.account)).reduce((s, b) => s + b.remaining, 0));
       const nonFuelCash = Number(data.nonFuelCash || 0);
-      const realCashCeiling = r2(nonFuelCash - upcomingCommitments - holdsTotal);
       const overlayTotal = r2(overlay.reduce((s, x) => s + Number(x.amount || 0), 0));
+      // Marked-paid bills have remaining=0 above, but the money has not cleared
+      // the bank yet, so it must still come off the ceiling.
+      const realCashCeiling = r2(nonFuelCash - upcomingCommitments - overlayTotal - holdsTotal);
       return { cycleA, cycleB, upcomingCommitments, barclaysDue, hsbcDue, realCashCeiling, overlay, overlayTotal, holds, holdsTotal };
     }
     function markPaid(bill, cycleKey) {

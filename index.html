@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <title>Treasury · v4.8.46</title>
+  <title>Treasury · v4.8.47</title>
   <style>
     :root {
       --bg: #050811;
@@ -452,15 +452,6 @@
     }
 
   
-    .chore-filter-bar{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none;}
-    .chore-filter-bar::-webkit-scrollbar{display:none;}
-    .filter-chip{flex-shrink:0;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;}
-    .filter-chip.active{background:var(--accent);color:#050811;border-color:transparent;}
-    .chore-move-btn{padding:4px 7px;font-size:12px;line-height:1;min-width:28px;}
-    .chore-move-btn:disabled{opacity:.3;cursor:default;}
-  
-    .chore-section-head{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
-    .chore-section-toggle{background:transparent;border:none;color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;padding:2px 4px;}
   
     /* === v4.8.19 Pronounced Texture, Deeper Transparency & Floating Elevation === */
     body {
@@ -851,7 +842,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Treasury <span class="ver-pill">v4.8.46</span></h1>
+        <h1>Treasury <span class="ver-pill">v4.8.47</span></h1>
         <div class="sub" id="cycleLabel">Loading cycle…</div>
       </div>
       <div class="actions">
@@ -1076,67 +1067,9 @@
       </section>
     </main>
 
-    <main id="viewChores" class="hidden">
-      <section class="card">
-        <div class="card-head"><span class="label">Household Chores</span><span class="sub" id="choreCount">0 tasks</span></div>
-        <input class="input" id="choreTask" placeholder="Add chore (e.g. Take bins out)…" />
-        <div class="grid-2" style="margin-bottom:8px;">
-          <input class="input" id="choreAssigned" placeholder="Assigned (Shared)" style="margin:0;" />
-          <input class="input" id="choreDue" placeholder="Rollover due (e.g. Mon,Thu / Sun / 1st)" style="margin:0;" />
-        </div>
-        <select class="input" id="choreFreq" style="margin-bottom:8px;">
-          <option value="Daily">Daily</option>
-          <option value="Twice Weekly">Twice Weekly</option>
-          <option value="Weekly" selected>Weekly</option>
-          <option value="Twice Monthly">Twice Monthly</option>
-          <option value="Monthly">Monthly</option>
-        </select>
-        <button class="btn primary" id="addChoreBtn" type="button" style="width:100%;">+ Add Chore</button>
-        <div id="choreFilterBar" class="chore-filter-bar"></div>
-        <div id="choresList" style="margin-top:8px;"></div>
-        <div id="choresCompletedTodayWrap" class="hidden">
-          <div class="chore-section-head">
-            <span id="choresCompletedTodayLabel">Completed Today (0)</span>
-          </div>
-          <div id="choresCompletedToday"></div>
-        </div>
-        <div id="choresHistoryWrap" class="hidden">
-          <div class="chore-section-head">
-            <span id="choresHistoryLabel">Completed History (0)</span>
-            <button class="chore-section-toggle" id="toggleChoreHistoryBtn" type="button">Show</button>
-          </div>
-          <div id="choresHistoryList" class="hidden"></div>
-        </div>
-      </section>
-    </main>
   </div>
 
   
-  <div class="modal-backdrop hidden" id="editChoreModal">
-    <div class="modal">
-      <div class="card-head" style="margin-bottom:10px;">
-        <span class="label">Edit Chore</span>
-        <button class="btn ghost" id="closeEditChoreBtn" type="button" style="padding:4px 8px;">✕</button>
-      </div>
-      <input type="hidden" id="editChoreId" />
-      <input class="input" id="editChoreTask" placeholder="Chore task…" />
-      <div class="grid-2" style="margin-bottom:10px;">
-        <input class="input" id="editChoreAssigned" placeholder="Assigned" style="margin:0;" />
-        <input class="input" id="editChoreDue" placeholder="Rollover due (e.g. Mon,Thu / Sun / 1st)" style="margin:0;" />
-      </div>
-      <select class="input" id="editChoreFreq" style="margin-bottom:12px;">
-        <option value="Daily">Daily</option>
-        <option value="Twice Weekly">Twice Weekly</option>
-        <option value="Weekly">Weekly</option>
-        <option value="Twice Monthly">Twice Monthly</option>
-        <option value="Monthly">Monthly</option>
-      </select>
-      <div style="display:flex;gap:8px;">
-        <button class="btn ghost" id="cancelEditChoreBtn" type="button" style="flex:1;">Cancel</button>
-        <button class="btn primary" id="saveEditChoreBtn" type="button" style="flex:1;">Save Changes</button>
-      </div>
-    </div>
-  </div>
   <div class="modal-backdrop hidden" id="potModal">
     <div class="modal">
       <div class="card-head" style="margin-bottom:10px;">
@@ -1286,16 +1219,6 @@
         </span>
         <span>Feed</span>
       </button>
-      <button data-view="chores" type="button">
-        <span class="ico" aria-hidden="true">
-          <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 3.2L16.7 5.5L20.2 5.2L21.1 8.6L24.2 10.5L23 13.9L24.2 17.3L21.1 19.2L20.2 22.6L16.7 22.3L14 24.6L11.3 22.3L7.8 22.6L6.9 19.2L3.8 17.3L5 13.9L3.8 10.5L6.9 8.6L7.8 5.2L11.3 5.5Z" opacity="0.45" />
-            <circle cx="14" cy="13.9" r="6.8" />
-            <path d="M10.7 14.1L13.1 16.5L17.6 11.7" stroke="var(--ok)" stroke-width="2.1" />
-          </svg>
-        </span>
-        <span>Chores</span>
-      </button>
     </nav>
   </div>
 
@@ -1412,8 +1335,6 @@
     const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
     function loadJson(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v === null ? fallback : v; } catch { return fallback; } }
     function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
-    const CHORE_FILTER_KEY = 'ht_chore_filter_v1';
-    const CHORE_ORDER_KEY = 'ht_chore_order_v1';
     const CUSTOM_POTS_KEY = 'ht_custom_pots_v1';
     function getCustomPots() {
       const list = loadJson(CUSTOM_POTS_KEY, []);
@@ -1431,31 +1352,9 @@
     function saveBasePotOverrides(o) {
       saveJson(BASE_POT_OVERRIDES_KEY, o);
     }
-    let choreFilter = localStorage.getItem(CHORE_FILTER_KEY) || 'All';
-    let showChoreHistory = false;
     function getTodayIsoLocal() {
       const n = new Date();
       return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
-    }
-    function getOrderedChores(chores) {
-      const saved = loadJson(CHORE_ORDER_KEY, []);
-      if (!Array.isArray(saved) || !saved.length) return [...chores];
-      const rank = new Map(saved.map((id, idx) => [String(id), idx]));
-      return [...chores].sort((a, b) => {
-        const ra = rank.has(String(a.id)) ? rank.get(String(a.id)) : 999999;
-        const rb = rank.has(String(b.id)) ? rank.get(String(b.id)) : 999999;
-        return ra - rb;
-      });
-    }
-    function moveChoreOrder(choreId, delta) {
-      const base = getOrderedChores((state.data && state.data.chores) || []);
-      const ids = base.map(c => String(c.id));
-      const i = ids.indexOf(String(choreId));
-      const j = i + delta;
-      if (i === -1 || j < 0 || j >= ids.length) return;
-      [ids[i], ids[j]] = [ids[j], ids[i]];
-      saveJson(CHORE_ORDER_KEY, ids);
-      render();
     }
 
     function getTodayIso(d) {
@@ -1474,18 +1373,6 @@
       let y = now.getFullYear();
       if (mi > now.getMonth() + 1) y -= 1;
       return y + '-' + String(mi + 1).padStart(2, '0') + '-' + String(Number(m[1])).padStart(2, '0');
-    }
-    function formatChoreDue(raw) {
-      const s = String(raw || '').trim();
-      if (!s) return '';
-      if (/GMT|UTC|\d{4}-\d{2}-\d{2}/.test(s)) {
-        const dt = new Date(s);
-        if (!isNaN(dt.getTime())) {
-          const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-          return dt.getDate() + ' ' + months[dt.getMonth()];
-        }
-      }
-      return s;
     }
     function getWindowTxs(d) {
       const startIso = getCycleAStartIso(d);
@@ -1621,7 +1508,7 @@
     function switchView(viewName) {
       state.activeView = viewName;
       document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
-      ['Overview', 'Bills', 'Feed', 'Chores'].forEach(k => document.getElementById('view' + k).classList.toggle('hidden', k.toLowerCase() !== viewName));
+      ['Overview', 'Bills', 'Feed'].forEach(k => document.getElementById('view' + k).classList.toggle('hidden', k.toLowerCase() !== viewName));
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
     const TOKEN_KEY = 'ht_api_token_v1';
@@ -2138,111 +2025,6 @@
       document.getElementById('txCount').textContent = txs.length + ' shown';
       document.getElementById('txList').innerHTML = txs.length ? txs.map(tx => `<div class="row"><div class="row-l"><div class="row-title">${tx.desc}</div><div class="row-sub">${tx.date} · ${tx.category}</div></div><div class="amt ${tx.isCredit ? 'num-ok' : ''}">${tx.isCredit ? '+' : '-'}${gbp(tx.amount)}</div></div>`).join('') : '<div class="empty">No transactions match your search.</div>';
 
-      const rawChores = d.chores || [];
-      const people = ['All', ...new Set(rawChores.map(c => (c.assigned || '').trim()).filter(Boolean))];
-      if (!people.includes(choreFilter)) choreFilter = 'All';
-      const filterBarEl = document.getElementById('choreFilterBar');
-      if (filterBarEl) {
-        filterBarEl.innerHTML = people.map(p => `<button class="filter-chip ${choreFilter === p ? 'active' : ''}" data-chore-filter="${p.replace(/"/g, '&quot;')}" type="button">${p}</button>`).join('');
-        filterBarEl.querySelectorAll('[data-chore-filter]').forEach(btn => btn.addEventListener('click', () => {
-          choreFilter = btn.dataset.choreFilter;
-          localStorage.setItem(CHORE_FILTER_KEY, choreFilter);
-          render();
-        }));
-      }
-      const orderedChores = getOrderedChores(rawChores);
-      const filteredChores = choreFilter === 'All' ? orderedChores : orderedChores.filter(c => (c.assigned || '').trim().toLowerCase() === choreFilter.toLowerCase());
-      const todayIso = (d && d.todayIso) || getTodayIsoLocal();
-      const activeChores = filteredChores.filter(c => !c.done);
-      const completedToday = filteredChores.filter(c => c.done && String(c.lastUpdated || '').slice(0, 10) === todayIso);
-      const completedHistory = filteredChores.filter(c => c.done && String(c.lastUpdated || '').slice(0, 10) !== todayIso);
-
-      document.getElementById('choreCount').textContent = choreFilter === 'All'
-        ? `${activeChores.length} active · ${completedToday.length} done today`
-        : `${activeChores.length} active (${choreFilter})`;
-
-      const renderChoreRow = (c, idx, listLen, allowMove) => {
-        const moveBtns = (allowMove && choreFilter === 'All')
-          ? `<button class="btn ghost chore-move-btn" data-move="${c.id}" data-delta="-1" ${idx === 0 ? 'disabled' : ''} type="button" aria-label="Move up">↑</button><button class="btn ghost chore-move-btn" data-move="${c.id}" data-delta="1" ${idx === listLen - 1 ? 'disabled' : ''} type="button" aria-label="Move down">↓</button>`
-          : '';
-        const dateSub = c.done && c.lastUpdated ? ` · Done ${c.lastUpdated}` : (formatChoreDue(c.due) ? ' · ' + formatChoreDue(c.due) : '');
-        return `<div class="row"><div class="row-l"><div class="row-title" style="text-decoration:${c.done ? 'line-through' : 'none'};opacity:${c.done ? 0.55 : 1};">${c.task}</div><div class="row-sub">${c.assigned || 'Unassigned'}${dateSub}</div></div><div class="row-r">${moveBtns}<button class="btn ghost chore-move-btn" data-edit="${c.id}" type="button" aria-label="Edit chore">✎</button><button class="btn ${c.done ? 'warn' : 'primary'}" data-toggle="${c.id}" data-done="${!c.done}" type="button">${c.done ? 'Undo' : 'Done'}</button><button class="btn bad" data-del="${c.id}" type="button">✕</button></div></div>`;
-      };
-
-      const normFreq = (f) => {
-        const s = String(f || '').trim().toLowerCase();
-        if (s.startsWith('day') || s === 'daily') return 'Daily';
-        if (s.includes('twice week') || s.includes('2x week') || s.includes('bi-weekly')) return 'Twice Weekly';
-        if (s.includes('twice') || s.includes('fortnight') || s.includes('biweekly') || s.includes('2x')) return 'Twice Monthly';
-        if (s.startsWith('mon') || s === 'monthly') return 'Monthly';
-        return 'Weekly';
-      };
-      const choresEl = document.getElementById('choresList');
-      if (!activeChores.length) {
-        choresEl.innerHTML = '<div class="empty">All caught up — no active chores.</div>';
-      } else {
-        const groups = ['Daily', 'Twice Weekly', 'Weekly', 'Twice Monthly', 'Monthly'];
-        choresEl.innerHTML = groups.map((g) => {
-          const items = activeChores.filter(c => normFreq(c.frequency || c.freq) === g);
-          if (!items.length) return '';
-          return `<div class="chore-section-head"><span>${g} (${items.length})</span></div>` +
-            items.map((c, idx) => renderChoreRow(c, idx, items.length, true)).join('');
-        }).join('');
-      }
-
-      const todayWrap = document.getElementById('choresCompletedTodayWrap');
-      const todayEl = document.getElementById('choresCompletedToday');
-      document.getElementById('choresCompletedTodayLabel').textContent = `Completed Today (${completedToday.length})`;
-      todayWrap.classList.toggle('hidden', completedToday.length === 0);
-      todayEl.innerHTML = completedToday.map((c, idx) => renderChoreRow(c, idx, completedToday.length, false)).join('');
-
-      const histWrap = document.getElementById('choresHistoryWrap');
-      const histEl = document.getElementById('choresHistoryList');
-      const histBtn = document.getElementById('toggleChoreHistoryBtn');
-      document.getElementById('choresHistoryLabel').textContent = `Completed History (${completedHistory.length})`;
-      histWrap.classList.toggle('hidden', completedHistory.length === 0);
-      histEl.classList.toggle('hidden', !showChoreHistory);
-      histBtn.textContent = showChoreHistory ? 'Hide' : 'Show';
-      histEl.innerHTML = completedHistory.map((c, idx) => renderChoreRow(c, idx, completedHistory.length, false)).join('');
-
-      document.getElementById('viewChores').querySelectorAll('[data-move]').forEach(btn => btn.addEventListener('click', () => moveChoreOrder(btn.dataset.move, Number(btn.dataset.delta))));
-      document.getElementById('viewChores').querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => openEditChoreModal(btn.dataset.edit)));
-      document.getElementById('viewChores').querySelectorAll('[data-toggle]').forEach(btn => btn.addEventListener('click', async () => {
-        const id = btn.dataset.toggle;
-        const nextDone = btn.dataset.done === 'true';
-        const c = (state.data && state.data.chores || []).find(x => String(x.id) === String(id));
-        if (!c) return;
-        const prevDone = c.done;
-        const prevUpdated = c.lastUpdated;
-        c.done = nextDone;
-        c.lastUpdated = (state.data && state.data.todayIso) || getTodayIsoLocal();
-        render();
-        try {
-          const res = await apiCall('toggleChore', [id, nextDone]);
-          if (res && res.ok === false) throw new Error(res.error || 'Failed to update chore');
-        } catch (err) {
-          c.done = prevDone;
-          c.lastUpdated = prevUpdated;
-          render();
-          console.error('toggleChore failed:', err);
-        }
-      }));
-      document.getElementById('viewChores').querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', async () => {
-        const id = btn.dataset.del;
-        const list = (state.data && state.data.chores) || [];
-        const idx = list.findIndex(x => String(x.id) === String(id));
-        if (idx === -1) return;
-        const [removed] = list.splice(idx, 1);
-        render();
-        try {
-          const res = await apiCall('deleteChore', [id]);
-          if (res && res.ok === false) throw new Error(res.error || 'Failed to delete chore');
-        } catch (err) {
-          list.splice(idx, 0, removed);
-          render();
-          console.error('deleteChore failed:', err);
-        }
-      }));
     }
 
     applyTheme(state.theme); applySectionOrder(); initDragAndDrop();
@@ -2397,56 +2179,6 @@
     document.querySelectorAll('[data-acct]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-acct]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); state.acctFilter = btn.dataset.acct; render(); }));
     document.querySelectorAll('[data-txfilter]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-txfilter]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); state.txFilter = btn.dataset.txfilter; render(); }));
     document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
-    function openEditChoreModal(id) {
-      const chores = (state.data && state.data.chores) || [];
-      const c = chores.find(x => String(x.id) === String(id));
-      if (!c) return;
-      document.getElementById('editChoreId').value = c.id;
-      document.getElementById('editChoreTask').value = c.task || '';
-      document.getElementById('editChoreAssigned').value = c.assigned || '';
-      document.getElementById('editChoreDue').value = c.due || '';
-      document.getElementById('editChoreFreq').value = c.freq || c.frequency || 'Weekly';
-      document.getElementById('editChoreModal').classList.remove('hidden');
-    }
-    function closeEditChoreModal() {
-      document.getElementById('editChoreModal').classList.add('hidden');
-    }
-    document.getElementById('closeEditChoreBtn').addEventListener('click', closeEditChoreModal);
-    document.getElementById('cancelEditChoreBtn').addEventListener('click', closeEditChoreModal);
-    document.getElementById('editChoreModal').addEventListener('click', e => { if (e.target.id === 'editChoreModal') closeEditChoreModal(); });
-    document.getElementById('saveEditChoreBtn').addEventListener('click', async () => {
-      const id = document.getElementById('editChoreId').value;
-      const task = document.getElementById('editChoreTask').value.trim();
-      const assigned = document.getElementById('editChoreAssigned').value.trim() || 'Shared';
-      const due = document.getElementById('editChoreDue').value.trim();
-      const freq = document.getElementById('editChoreFreq').value.trim() || 'Weekly';
-      if (!task) return;
-      // Preserve position in local choreOrder when replacing ID if backend falls back to delete+add
-      const order = loadJson(CHORE_ORDER_KEY, []);
-      const oldIdx = Array.isArray(order) ? order.indexOf(String(id)) : -1;
-      try {
-        const res = await apiCall('updateChore', [id, task, assigned, freq, due]);
-        if (res && res.error) throw new Error(res.error);
-      } catch (e) {
-        // Fallback so editing works even before adding editChore to Apps Script:
-        // preserve done state? Just delete + add cleanly.
-        await apiCall('deleteChore', [id]);
-        await apiCall('addChore', [task, assigned, freq, due]);
-      }
-      closeEditChoreModal();
-      await syncDashboard();
-    });
-    document.getElementById('toggleChoreHistoryBtn').addEventListener('click', () => {
-      showChoreHistory = !showChoreHistory;
-      document.getElementById('choresHistoryList').classList.toggle('hidden', !showChoreHistory);
-      document.getElementById('toggleChoreHistoryBtn').textContent = showChoreHistory ? 'Hide' : 'Show';
-    });
-    document.getElementById('addChoreBtn').addEventListener('click', async () => {
-      const task = document.getElementById('choreTask').value.trim(); if (!task) return;
-      const freq = document.getElementById('choreFreq')?.value || 'Weekly';
-      await apiCall('addChore', [task, document.getElementById('choreAssigned').value.trim() || 'Shared', freq, document.getElementById('choreDue').value.trim()]);
-      document.getElementById('choreTask').value = ''; syncDashboard();
-    });
     let _potSelectedCats = new Set();
     function renderPotCatChips() {
       const wrap = document.getElementById('potCatChips');
@@ -2529,7 +2261,7 @@
       closePotModal();
       render();
     });
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.42').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=4.8.47').catch(() => {}));
     
     const SPLASH_MIN_MS = 2400;
     const splashOpenedAt = Date.now();
